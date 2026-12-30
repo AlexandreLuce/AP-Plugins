@@ -38,12 +38,15 @@ python tools/apx.py deposer ../AudioPiTx                  # y écrire les plugin
 le projet** depuis le dernier dépôt : reporter d'abord ce changement ici. Ensuite, dans le projet :
 `python3 web/audiopitx_update.py --manifest . release.json` (ou `audiopirx_update.py`), ses contrôles, puis valider.
 
+`deposer` prend les fichiers tels qu'ils sont dans le dossier, chantiers compris : valider ou mettre de côté les
+changements en cours avant de le lancer.
+
 Sous Windows, définir `PYTHONUTF8=1`. L'essai croisé demande numpy, node et un navigateur (Chromium, Chrome ou Edge) ; ce
 qui manque est signalé « SAUTÉ ».
 
 ## Raccorder un projet (une fois)
 
-Préparé, **pas encore appliqué**. [`integration/`](integration) contient pour chaque projet un correctif (contrôle qui signale un
+**Fait le 2026-12-31 dans les deux projets**, gardé pour mémoire. [`integration/`](integration) contient pour chaque projet un correctif (contrôle qui signale un
 plugin modifié sur place, note dans sa documentation) et l'état de ses plugins au moment de l'import.
 
 ```sh
