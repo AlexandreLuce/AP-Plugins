@@ -115,8 +115,12 @@ def empreinte(b):
 
 
 def suivi(depot):
+    """Dernier dépôt ; avant le premier : les fichiers du projet au moment de l'import, pour voir s'ils ont changé depuis."""
     b = lire(os.path.join(depot, "plugins", SUIVI))
-    return json.loads(b) if b else {"commit": None, "fichiers": {}}
+    if b:
+        return json.loads(b)
+    b = lire(os.path.join(ROOT, "integration", HOTES[quel_hote(depot)] + ".depart.json"))
+    return dict(json.loads(b), commit=None) if b else {"commit": None, "fichiers": {}}
 
 
 def comparer(depot):
@@ -162,7 +166,7 @@ def etat(depot):
     s = suivi(depot)["commit"]
     print(f"{HOTES[hote]} : {len(voulu)} fichiers communs, dernier dépôt : {s or 'jamais'}")
     for rel, (quoi, local) in ecarts.items():
-        print(f"  {quoi:22} {rel}" + ("   (modifié là-bas)" if local and s else ""))
+        print(f"  {quoi:22} {rel}" + ("   (modifié là-bas)" if local else ""))
     print("  à jour" if not ecarts else f"  {len(ecarts)} écart(s)")
     return bool(ecarts)
 

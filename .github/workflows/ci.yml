@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Source et outil
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/apx.py controler
+      - run: python3 tests/test_apx.py
+      - name: ruff (outil, puis versions générées)
+        run: |
+          pipx run ruff check --output-format concise tools tests
+          for h in tx rx; do
+            python3 tools/apx.py generer $h "$RUNNER_TEMP/$h"
+            pipx run ruff check --output-format concise --config ruff.toml "$RUNNER_TEMP/$h"
+          done
+
+  croise:
+    name: Essai croisé dans ${{ matrix.projet }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        projet: [AudioPiTx, AudioPiRx]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: AP-Plugins
+      - uses: actions/checkout@v4
+        with:
+          repository: AlexandreLuce/${{ matrix.projet }}
+          path: ${{ matrix.projet }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy ffmpeg
+      - run: /usr/bin/python3 AP-Plugins/tests/essai_croise.py ${{ matrix.projet }}

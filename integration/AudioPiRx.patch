@@ -1,0 +1,63 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 5ca0e79..d1119a1 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -47,6 +47,8 @@ jobs:
+         run: python3 tests/test_upgrade.py
+       - name: Python (page web, plugins, agent Bluetooth, lecteur Sendspin)
+         run: python3 -m py_compile web/*.py plugins/*/*.py engine/*.py bluetooth/*.py sendspin/*.py
++      - name: Plugins identiques à ceux déposés par AP-Plugins
++        run: python3 tests/test_ap_plugins.py
+       - name: Manifestes des plugins
+         run: for f in plugins/*/plugin.json plugins/*/codes.json; do [ -f "$f" ] && python3 -m json.tool "$f" > /dev/null || exit 1; done
+       - name: Scripts shell
+diff --git a/README.md b/README.md
+index 80e90ad..f8a6816 100644
+--- a/README.md
++++ b/README.md
+@@ -288,6 +288,9 @@ en VBAN direct, environ 15 ms de bout en bout dans AudioPiRx.
+ 
+ ## Plugins
+ 
++Les plugins fournis et leur kit sont communs avec AudioPiTx et se modifient dans
++[AP-Plugins](https://github.com/AlexandreLuce/AP-Plugins) ; ceux de `plugins/` en sont générés, ne pas les changer ici.
++
+ Onglet Plugins de la page : installation depuis le catalogue (fourni avec AudioPiRx) ou depuis une archive ZIP.
+ Une archive venue d'une adresse est d'abord examinée sans rien installer : nom, version, droits demandés, paquets
+ Debian et dépendances Python, empreinte SHA-256 ; elle n'est installée (ces octets-là) qu'après confirmation. Les
+diff --git a/tests/test_ap_plugins.py b/tests/test_ap_plugins.py
+new file mode 100644
+index 0000000..3eaf680
+--- /dev/null
++++ b/tests/test_ap_plugins.py
+@@ -0,0 +1,30 @@
++#!/usr/bin/env python3
++"""Plugins venus d'AP-Plugins (dépôt commun à AudioPiTx et AudioPiRx) : inchangés depuis leur dernier dépôt ?
++
++Ils se modifient là-bas (AP-Plugins/plugins, AP-Plugins/sdk), puis « tools/apx.py deposer » les écrit ici ; une correction
++faite ici serait perdue pour l'autre projet, et refusée au dépôt suivant. plugins/ap-plugins.json donne leurs empreintes."""
++import hashlib, json, os, sys
++
++ICI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugins")
++
++
++def main():
++    with open(os.path.join(ICI, "ap-plugins.json"), encoding="utf-8") as f:
++        note = json.load(f)
++    bad = 0
++    for rel, attendu in note["fichiers"].items():
++        try:
++            with open(os.path.join(ICI, *rel.split("/")), "rb") as f:
++                vu = hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()
++        except FileNotFoundError:
++            vu = None
++        if vu != attendu:
++            bad += 1
++            print(f"ÉCHEC plugins/{rel} : {'absent' if vu is None else 'modifié ici'} (à changer dans AP-Plugins)")
++    print(f"{len(note['fichiers'])} fichiers d'AP-Plugins ({note['commit'][:12]}), {bad} défaut(s)")
++    return int(bool(bad))
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
++    sys.exit(main())
