@@ -10,7 +10,7 @@ modifié), la version générée y est déposée, puis :
 
     python tests/essai_croise.py ../AudioPiTx ../AudioPiRx
 """
-import ast, concurrent.futures, glob, importlib.util, io, os, shutil, subprocess, sys, tarfile, tempfile, time
+import ast, concurrent.futures, glob, importlib.util, io, os, re, shutil, subprocess, sys, tarfile, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -19,8 +19,12 @@ import apx  # noqa: E402
 # (commande, programme requis, module Python requis)
 CONTROLES = {
     "tx": [("tools/langues.py", None, None), ("tools/test_html.py", None, None), ("tools/ir/test_irproto.py", None, None),
-           ("tools/test_autoeq.py", None, "numpy"), ("tools/test_pages_plugins.py", None, "numpy")],
-    "rx": [("tests/test_plugins.py", None, None), ("tests/check_pages.py", "node", None)],
+           ("tools/test_bt_appareils.py", None, None), ("tools/test_bt_codec.py", None, None),
+           ("tools/test_bt_connexion.py", None, None), ("tools/test_autoeq.py", None, "numpy"),
+           # un navigateur par plugin : quatre fois plus vite qu'à la suite
+           *((f"tools/test_pages_plugins.py {p}", None, "numpy") for p in ("midi", "ir", "analyzer", "recorder"))],
+    "rx": [("tests/test_plugins.py", None, None), ("tests/check_pages.py", "node", None), ("tests/test_web.py", None, None),
+           ("tests/test_api.py", None, None)],
 }
 MANIFESTES = """
 import glob, os, sys
@@ -90,13 +94,13 @@ def controle(depot, tmp, script, prog, module):
         module if module and importlib.util.find_spec(module) is None else None
     if manque:                              # dans la CI tout est installé : un contrôle sauté est un défaut
         return f"SAUTÉ {script} ({manque} absent)", bool(os.environ.get("CI"))
-    t, base = time.monotonic(), os.path.join(tmp, script.replace("/", "-"))
-    code, texte = lancer([script], prete(depot, base + "-apres"))
+    t, base = time.monotonic(), os.path.join(tmp, re.sub(r"[/ ]", "-", script))
+    code, texte = lancer(script.split(), prete(depot, base + "-apres"))
     if not code:
         sauts = [x.strip() for x in texte.splitlines() if "saut" in x.lower() or "absent :" in x.lower()]
         return f"ok    {script} ({time.monotonic() - t:.0f} s)" + (f"  {sauts[0][:100]}" if sauts else ""), False
     fin = "\n".join("    " + x for x in texte.strip().splitlines()[-25:])
-    if lancer([script], prete(depot, base + "-avant", False))[0]:
+    if lancer(script.split(), prete(depot, base + "-avant", False))[0]:
         return f"DÉJÀ  {script} : échoue aussi sans les plugins d'ici\n{fin}", False
     return f"ÉCHEC {script}\n{fin}", True
 
@@ -113,7 +117,7 @@ def manifestes(depot, tmp, nom):
 def essais(depots):
     rates = 0
     with tempfile.TemporaryDirectory(prefix="ap-plugins-", ignore_cleanup_errors=True) as tmp, \
-            concurrent.futures.ThreadPoolExecutor(4) as pool:
+            concurrent.futures.ThreadPoolExecutor(max(2, min(8, (os.cpu_count() or 2) // 2))) as pool:
         suites = []
         for d in depots:
             hote = apx.quel_hote(d)

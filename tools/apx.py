@@ -24,8 +24,9 @@ import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOTES = {"tx": "AudioPiTx", "rx": "AudioPiRx"}
-# La page d'AudioPiRx est en français seulement et n'installe pas lang.js : pas de dictionnaires pour lui
-EXCLUS = {"tx": (), "rx": (r"(^|/)lang/",)}
+# AudioPiRx : sa page est en français seulement et n'installe pas lang.js, donc pas de dictionnaires ; et il n'a pas
+# encore ce que demandent ces plugins (clé USB pour l'enregistreur, dépôt ZeroTier), ou n'a pas été essayé avec eux
+EXCLUS = {"tx": (), "rx": (r"(^|/)lang/", r"^(bluetooth|discord|recorder|zerotier)/")}
 SUIVI = "ap-plugins.json"                   # dans plugins/ du projet : commit d'origine et empreinte de chaque fichier
 IGNORE = re.compile(r"(^|/)(__pycache__|\.[^/]+)(/|$)")
 REPERE = re.compile(r"^\s*(?:#|//|<!--)\s*\[(tx|rx|/)\]\s*(?:-->)?\s*$")
