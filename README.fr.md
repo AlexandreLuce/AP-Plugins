@@ -29,25 +29,57 @@ est générée**. Une correction faite ici arrive dans les deux.
 - Un plugin a **un seul numéro de version**, le même dans les deux projets. L'augmenter à chaque changement, même s'il ne
   touche qu'un côté : c'est lui qui propose la mise à jour sur le Pi.
 
-## Au quotidien
+## Le cœur
+
+[`coeur/`](coeur) garantit que chaque plugin tient dans les deux projets, et permet d'en développer plusieurs à la fois. Tout se
+lance par [`tools/apx.py`](tools/apx.py), avec Python seul.
+
+- **Contrats** : ce que chaque projet offre vraiment aux plugins (droits, réglages du son et leurs bornes, traitements, matériel),
+  extrait de son code dans [`coeur/contrats/`](coeur/contrats).
+- **Contrôle** : chaque plugin face aux deux contrats. Appel sans le droit déclaré, réglage inconnu, fonction absente du SDK, deux
+  plugins sur le même port, changement sans nouvelle version.
+- **Chantiers** : un dossier et une branche par plugin en cours, pour que personne ne travaille dans le même dossier.
+- **Banc** : tous les plugins ensemble, sans Pi, sur un faux AudioPiTx et un faux AudioPiRx qui jouent un son et refusent ce que les
+  vrais refuseraient. Il ne remplace pas un essai sur un Pi : ni matériel, ni bac à sable, ni mesure de charge.
+
+### Développer
 
 ```sh
-python tools/apx.py controler                             # la source : repères, manifestes, noms
-python tests/test_apx.py                                  # l'outil lui-même
-python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
-python tools/apx.py etat ../AudioPiTx                     # ce qui diffère dans un projet
-python tools/apx.py deposer ../AudioPiTx                  # y écrire les plugins
+python tools/apx.py chantier mon-plugin       # dossier ../AP-Plugins-chantiers/mon-plugin, branche plugin/mon-plugin (modèle s'il est nouveau)
+python tools/apx.py banc mon-plugin midi      # ces plugins, des deux côtés : http://127.0.0.1:8800/ et :8801/, relancés à chaque changement
+python tools/apx.py banc --chantiers          # tous les plugins, avec ceux en cours dans chaque chantier
+python tools/apx.py chantiers                 # travaux en cours, fichiers touchés par plusieurs, conflits à prévoir
+python tools/apx.py chantier mon-plugin --fermer   # une fois publié : retire le dossier et la branche
 ```
 
-`deposer` note l'empreinte de chaque fichier dans `plugins/ap-plugins.json` et **refuse d'écraser un plugin modifié dans
-le projet** depuis le dernier dépôt : reporter d'abord ce changement ici. Ensuite, dans le projet :
-`python3 web/audiopitx_update.py --manifest . release.json` (ou `audiopirx_update.py`), ses contrôles, puis valider.
+Le banc coupe le réseau aux plugins, pour qu'aucune LED ni aucun appareil ne réagisse ; `--reseau` les laisse passer.
 
-`deposer` prend les fichiers tels qu'ils sont dans le dossier, chantiers compris : valider ou mettre de côté les
-changements en cours avant de le lancer.
+### Contrôler
 
-Sous Windows, définir `PYTHONUTF8=1`. L'essai croisé demande numpy, node et un navigateur (Chromium, Chrome ou Edge) ; ce
-qui manque est signalé « SAUTÉ ».
+```sh
+python tools/apx.py controler --depuis origin/main        # tous les plugins face aux deux contrats
+python tools/apx.py controler --chantiers                 # de même, avec tous les chantiers
+python tools/apx.py banc --essai                          # chaque plugin tourne, sert sa page, accepte ses actions
+python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lui-même
+python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
+python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, quand le projet change ce qu'il offre
+```
+
+### Livrer
+
+```sh
+python tools/apx.py versions                  # chaque plugin : ici, publié, dans chaque projet
+python tools/apx.py etat ../AudioPiTx         # ce qui diffère dans un projet
+python tools/apx.py deposer ../AudioPiTx      # y écrire les plugins
+```
+
+`deposer` livre **ce qui est publié** (`origin/main`), jamais un travail en cours ; `--dossier` prend le dossier tel qu'il est. Il note
+l'empreinte de chaque fichier dans `plugins/ap-plugins.json` et **refuse d'écraser un plugin modifié dans le projet** depuis le dernier
+dépôt : reporter d'abord ce changement ici. Ensuite, dans le projet : `python3 web/audiopitx_update.py --manifest . release.json` (ou
+`audiopirx_update.py`), ses contrôles, et valider.
+
+Sous Windows, définir `PYTHONUTF8=1`. L'essai croisé demande numpy, node et un navigateur (Chromium, Chrome ou Edge) ; ce qui manque
+est signalé « SAUTÉ », au banc aussi.
 
 ## Raccorder un projet (une fois)
 
@@ -86,14 +118,16 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `recorder` Enregistreur | ✓ | | demande la clé USB des plugins, absente du récepteur |
 | `zerotier` Accès à distance ZeroTier | ✓ | | demande le dépôt ZeroTier géré par la page |
 
-Ouvrir un plugin à l'autre projet : retirer son nom d'`EXCLUS` dans [`tools/apx.py`](tools/apx.py), puis lancer l'essai croisé.
+Chaque plugin dit où il est livré dans son `ap.json` : `{"tx": "livre", "rx": "essai"}` (`essai` : généré pour les essais, jamais
+déposé ; `absent` : pas pour ce projet). Sans ce fichier, il est en essai dans les deux.
 Les traductions (`lang/`) ne sont livrées qu'à AudioPiTx, la page d'AudioPiRx étant en français seulement.
 
 ## Participer
 
-Corrections et nouveaux plugins sont les bienvenus, en français ou en anglais : une *pull request* ici, un sujet à la fois, avec un
-nouveau numéro de version et le Pi sur lequel c'est essayé. Pour savoir comment un plugin est fait :
-[Écrire un plugin](https://github.com/AlexandreLuce/AudioPiTx/wiki/Écrire-un-plugin).
+Corrections et nouveaux plugins sont les bienvenus, en français ou en anglais : voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais),
+la [feuille de route](TODO.md) et, pour savoir comment un plugin est fait,
+[Écrire un plugin](https://github.com/AlexandreLuce/AudioPiTx/wiki/Écrire-un-plugin). Pour une faille de sécurité, le formulaire privé :
+[SECURITY.md](SECURITY.md#sécurité).
 
 Un plugin personnel peut aussi rester dans votre propre dépôt : il s'installe en collant son adresse dans l'onglet **Plugins**.
 

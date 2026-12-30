@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: AudioPiTx
+    url: https://github.com/AlexandreLuce/AudioPiTx/issues
+    about: Problems with the transmitter itself (audio engine, web page, streams, installation)
+  - name: AudioPiRx
+    url: https://github.com/AlexandreLuce/AudioPiRx/issues
+    about: Problems with the receiver itself (audio engine, web page, zones, installation)
+  - name: Plugin documentation (wiki)
+    url: https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugins
+    about: Settings of each plugin, and how to write one
