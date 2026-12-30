@@ -15,21 +15,36 @@ from .source import HOTES, Erreur, ecrire, fiche, generer, lire, plugins, source
 ICI = os.path.dirname(os.path.abspath(__file__))
 PORT = {"tx": 8800, "rx": 8801}             # la fausse page de chaque projet (+2 par banc déjà lancé)
 DECALAGE = {"tx": 0, "rx": 100}             # pages des plugins : les deux projets à la fois sur un même PC (+200 par banc)
+VERROU = 8890                               # port tenu par chaque banc en marche, un par rang
 FREQ, TAILLE = 48000, 1 << 17               # flux audio : trames de l'anneau
 SYSTEME = {"fcntl", "termios", "grp", "pwd", "spwd"}        # modules que Windows n'a pas
 
 
+def seul(s):
+    """Port pour ce programme seul : sans cela, Windows laisse un second banc prendre le même."""
+    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+
+
+class Serveur(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        seul(self.socket)
+        super().server_bind()
+
+
 def rang_libre():
-    """Rang de ce banc sur ce PC : plusieurs chantiers peuvent avoir chacun le leur."""
+    """(rang de ce banc sur ce PC, verrou à fermer à la fin) : plusieurs chantiers peuvent avoir chacun le leur."""
     for n in range(5):
-        for p in PORT.values():
-            try:
-                socket.create_connection(("127.0.0.1", p + 2 * n), 0.3).close()
-                break
-            except OSError:
-                pass
-        else:
-            return n
+        s = socket.socket()
+        seul(s)
+        try:
+            s.bind(("127.0.0.1", VERROU + n))
+            return n, s
+        except OSError:
+            s.close()
     raise Erreur("cinq bancs tournent déjà")
 
 
@@ -209,10 +224,9 @@ class Page:
                 except ValueError:
                     self.send_error(400)
         try:
-            self.srv = ThreadingHTTPServer(("127.0.0.1", self.port), Requete)
+            self.srv = Serveur(("127.0.0.1", self.port), Requete)
         except OSError as e:
-            raise Erreur(f"port {self.port} pris : un autre banc tourne ? ({e})") from None
-        self.srv.daemon_threads = True
+            raise Erreur(f"port {self.port} pris : un autre programme s'en sert ({e})") from None
         self.moteur = Moteur(self)
 
     def generer(self):
@@ -428,11 +442,12 @@ def verifier(page, dire=print):
 
 
 def lancer(hotes, voulus, essai=False, reseau=False, source=sources):
-    src, rang = source(), rang_libre()
+    src = source()
     inconnus = set(voulus) - set(plugins(src))
     if inconnus:
         raise Erreur(f"plugin inconnu : {', '.join(sorted(inconnus))}")
     pages = []
+    rang, verrou = rang_libre()
     try:
         for h in hotes:
             ids = [p for p in plugins(src) if (not voulus or p in voulus) and fiche(src, p)[h] != "absent"]
@@ -475,4 +490,5 @@ def lancer(hotes, voulus, essai=False, reseau=False, source=sources):
     finally:
         for p in pages:
             p.arreter()
+        verrou.close()
 

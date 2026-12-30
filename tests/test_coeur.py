@@ -186,9 +186,19 @@ while not ap.stopping.is_set():
 
     def setUp(self):
         src = essai(manifeste={"api": ["eq"]}, main=self.PROG)
-        self.p = banc.Page("tx", ["essayeur"], source=lambda: src, rang=banc.rang_libre())
+        rang, verrou = banc.rang_libre()
+        self.addCleanup(verrou.close)
+        self.p = banc.Page("tx", ["essayeur"], source=lambda: src, rang=rang)
         self.addCleanup(self.p.arreter)
         self.p.demarrer()
+
+    def test_deux_bancs(self):
+        """Un second banc ne prend ni le rang ni le port du premier."""
+        rang, verrou = banc.rang_libre()
+        self.addCleanup(verrou.close)
+        self.assertNotEqual(rang, self.p.rang)
+        with self.assertRaises(OSError):
+            banc.Serveur(("127.0.0.1", self.p.port), None)
 
     def test_page(self):
         """La fausse page refuse ce que la vraie refuserait, et le plugin ne sort pas de ce PC."""
