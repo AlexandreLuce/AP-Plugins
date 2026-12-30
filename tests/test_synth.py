@@ -137,7 +137,8 @@ def child(tree, run):
     for lv in (None, {}, {"synth": 0, "stall": 1}, {"synth": 0, "zones": [{"eq": 0}]}, {"synth": 0}, {"synth": 1, "zones": [{"eq": 0}, {"eq": 1}]}):
         ap.level = lambda lv=lv: lv
         said.append(y.engine()[0])
-    check(said == ["off", "old", "stall", "zones", "ok", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
+    # récepteur : « stall » dit seulement qu'aucune source ne joue, le synthé s'entend
+    check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
     y.S["fwd"] = {}
     a = y.keyboard()
     y.S["fwd"] = {"synth": True, "connected": True}
