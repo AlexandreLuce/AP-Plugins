@@ -166,7 +166,7 @@ def etat(depot):
     return bool(ecarts)
 
 
-def deposer(depot, force=False):
+def deposer(depot, force=False, dire=print):
     hote, voulu, ecarts = comparer(depot)
     touches = [r for r, (quoi, local) in ecarts.items() if local and quoi != "inconnu de la source"]
     if touches and not force:
@@ -177,10 +177,10 @@ def deposer(depot, force=False):
         if quoi == "retiré de la source":
             os.remove(os.path.join(depot, "plugins", *rel.split("/")))
         elif quoi == "inconnu de la source":
-            print(f"  laissé en place, inconnu de la source : {rel}")
+            dire(f"  laissé en place, inconnu de la source : {rel}")
     note = {"source": "AP-Plugins", "commit": commit(), "fichiers": {r: empreinte(b) for r, b in voulu.items()}}
     ecrire(os.path.join(depot, "plugins"), {SUIVI: (json.dumps(note, indent=1, ensure_ascii=False) + "\n").encode()})
-    print(f"{HOTES[hote]} : {sum(r in voulu for r in ecarts)} fichier(s) écrit(s). Reste à régénérer son release.json, "
+    dire(f"{HOTES[hote]} : {sum(r in voulu for r in ecarts)} fichier(s) écrit(s). Reste à régénérer son release.json, "
           "à lancer ses contrôles et à valider.")
 
 

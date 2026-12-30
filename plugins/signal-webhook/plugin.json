@@ -1,7 +1,7 @@
 {
   "id": "signal-webhook",
   "name": "Alerte de signal",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": "AudioPiXx",
   "category": "control",
 // [tx]

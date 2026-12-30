@@ -1,11 +1,7 @@
 {
   "id": "peq",
   "name": "Égaliseur paramétrique",
-// [tx]
   "version": "1.2.2",
-// [rx]
-  "version": "1.2.0",
-// [/]
   "author": "AudioPiXx",
   "category": "tone",
 // [tx]

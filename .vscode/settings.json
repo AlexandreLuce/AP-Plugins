@@ -1,0 +1,4 @@
+{
+  "files.associations": { "**/plugins/*/plugin.json": "jsonc" },
+  "files.eol": "\n"
+}
