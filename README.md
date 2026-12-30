@@ -29,6 +29,7 @@ est générée**. Une correction faite ici arrive dans les deux.
 ```sh
 python tools/apx.py controler                             # la source : repères, manifestes, noms
 python tests/test_apx.py                                  # l'outil lui-même
+python tests/test_synth.py                                # le synthé et sa liaison avec la surface MIDI
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
 python tools/apx.py etat ../AudioPiTx                     # ce qui diffère dans un projet
 python tools/apx.py deposer ../AudioPiTx                  # y écrire les plugins
@@ -72,6 +73,7 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `peq` Égaliseur paramétrique | ✓ | ✓ | le gain de sortie fait partie de l'égaliseur du récepteur |
 | `signal-webhook` Alerte de signal | ✓ | ✓ | textes |
 | `siren` Sirène dub | ✓ | ✓ | aucune |
+| `synth` Synthé analogique | ✓ | ✓ | textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
 | `wled` WLED Audio Sync | ✓ | ✓ | textes |
 | `bluetooth` Émetteur Bluetooth | ✓ | | |
 | `discord` Discord | ✓ | | à essayer sur le récepteur |
