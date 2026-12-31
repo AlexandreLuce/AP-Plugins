@@ -32,25 +32,20 @@ livraison.
   - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé
   - [ ] `midi` 2.8.0 : touches transmises à plusieurs instruments ; programme commun « TB-303 + TR-808 » du MPK mini (emplacement 1) et
     son bouton d'appel commun
-  - [ ] **à décider par l'utilisateur** : essai de la TB-303 seule sur les deux Pi, et par quelle session (celle de la TR-808 devait le faire).
-    Versions figées pour cet essai : AP-Plugins `b405a39`, AudioPiTx `5431a0d`, AudioPiRx `f5dd15d` ; leurs contrôles n'ont plus de rouge
-    que l'approbation et ce que corrige le point 30
   - [ ] essai et mesures sur un Pi de chaque projet, écoute, approbation, livraison
   - [ ] au prochain changement du plugin : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
     TR-808 existe déjà (point 26)
+- [ ] **16. TR-808, boîte à rythmes** (`tr808` 1.0.0, avec `midi` 2.9.0 ; reprise le 2026-12-31 à la demande de l'utilisateur, avec la
+  TB-303). Écrite et relue ; branches `plugin/tr808` des trois dépôts, qui contiennent aussi la TB-303
+  - [ ] un Pi à la fois, avec l'accord de l'utilisateur, sauvegarde et retour en arrière : contrôles réservés à Linux (DSP, API, contrat,
+    sécurité, prise locale, moteur isolé, dates extrêmes), puis mesures à trois instruments, limiteur compris, comparées à la version
+    publiée, du son en lecture
+  - [ ] écoute, approbation, livraison
 - [ ] **17. Les instruments ensemble** : `synth`, `tb303`, puis `tr808`, jouent en même temps sur le Pi le plus lent, sans coupure du son.
   Condition de l'approbation de la TB-303 (à deux) et de la TR-808 (à trois)
 
-### En pause
+### À décider
 
-- [ ] **16. TR-808, boîte à rythmes** (`tr808` 1.0.0, avec `midi` 2.9.0 ; en pause depuis le 2026-12-31, à la demande de l'utilisateur).
-  Développement fini et relu ; rien n'est installé sur les Pi. Commits : AP-Plugins `dd370fa`, AudioPiTx `6089e91`, AudioPiRx `6f708ba`,
-  branches `plugin/tr808`, sur le PC seulement : ne pas fermer ces trois chantiers. Pour reprendre :
-  - [ ] reprendre les `main` et `plugin/tb303` du moment, refaire le dépôt d'essai et les contrôles ; relire ce qui a changé
-  - [ ] avec l'accord de l'utilisateur, redemandé (essai, son dans les enceintes, Pi où le laisser pour l'écoute) : un Pi à la fois, avec
-    sauvegarde et retour en arrière ; contrôles réservés à Linux (DSP, API, contrat, sécurité, prise locale, moteur isolé, dates extrêmes),
-    puis mesures à trois instruments, limiteur compris, comparées à la version publiée du moment, du son en lecture
-  - [ ] écoute, approbation, livraison
 - [ ] **26. Départ calé de la TB-303 et de la TR-808** (à décider par l'utilisateur) : aujourd'hui, chacune part à son propre instant et à
   son propre tempo. Il manque de quoi partager le repère et le tempo ; les moteurs savent déjà compter à partir d'un repère commun
 - [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
