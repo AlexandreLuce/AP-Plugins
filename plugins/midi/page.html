@@ -105,7 +105,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:va
 .mleft{display:grid;grid-template-columns:1fr 1fr;gap:.6cqw;align-content:space-between}
 .mleft h6{grid-column:1/-1;margin:0;text-align:center;font:600 max(8px,.85cqw) var(--mono);color:#c9ced8;border-bottom:1px solid #555b66;padding-bottom:.2cqw}
 .mleft button,.mleft span{display:grid;align-content:center;min-height:3cqw;font:600 max(8px,.85cqw)/1.15 system-ui;color:#c9ced8;background:#0c0d10;border:1px solid #6d7480;border-radius:.4cqw;padding:.3cqw;text-align:center;min-width:0;overflow-wrap:anywhere}
-.mleft span{opacity:.6}.mleft .lit{opacity:1;color:#fff;border-color:#ef4444;background:rgba(239,68,68,.28)}.mwarn{margin:.8cqw 0 0;font-size:13px;color:#fbbf24}.mk1 .mkn{gap:.75cqw}.mleft .r{color:#ff5a5a}.mleft button{cursor:pointer}.mleft button br{display:none}.mleft button b{color:var(--text);font-weight:600}
+.mleft span{opacity:.6}.mleft .lit{opacity:1;color:#fff;border-color:#ef4444;background:rgba(239,68,68,.28)}.mwarn{margin:.8cqw 0 0;font-size:13px;color:#fbbf24}.mk1 .mkn{gap:.75cqw}.mleft .r{color:#ff5a5a}.mleft button{cursor:pointer}.mleft button br{display:none}.mleft i{font-style:normal}.mleft button b{color:var(--text);font-weight:600}
 .mleft button.on{color:#fff;border-color:#ef4444;background:rgba(239,68,68,.28)}.mleft button.hot{border-color:var(--knob);color:var(--knob)}
 .mk1 .mpad{height:11cqw;border-radius:.5cqw;background:#101114;box-shadow:inset 0 0 0 .22cqw #7d8490}.mk1 .mpad.hot{background:linear-gradient(160deg,#ff6b6b,#b91c1c)}
 .mname{text-align:right;font:800 2cqw/1 system-ui;color:#ff4d4d;letter-spacing:-.02em;margin:0 .6cqw .6cqw}
@@ -210,11 +210,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--faint);fon
       <button class="btn sm" type="button" data-call="acid">TB-303 + TR-808</button></div>
     <div class="progs" id="progs"></div>
     <details class="hint"><summary>Aide-mémoire du MPK mini, d'après la notice d'Akai</summary><ul>
-      <li><b>PROGRAM</b> + PROG 1 à 4 : choisir un programme.</li>
-      <li><b>ON/OFF</b> : arpégiateur ; maintenu avec une touche légendée en rouge : vitesse, sens ou nombre d'octaves. <b>TAP TEMPO</b> : son tempo.</li>
-      <li><b>SUSTAIN</b> : prolonge les notes tenues ; arpégiateur en marche : le fait continuer sans les touches.</li>
-      <li><b>OCTAVE ▼ ▲</b> : quatre octaves de chaque côté ; les deux ensemble : retour au centre.</li>
-      <li><b>PAD BANK 1 / 2</b> : les pads envoient des notes ; <b>CC</b> et <b>PROG CHANGE</b> : ils envoient autre chose et ne jouent plus la boîte à rythmes.</li>
+      <li>« PROGRAM » + PROG 1 à 4 : choisir un programme.</li>
+      <li>« ON/OFF » : arpégiateur ; maintenu avec une touche légendée en rouge : vitesse, sens ou nombre d'octaves. « TAP TEMPO » : son tempo.</li>
+      <li>« SUSTAIN » : prolonge les notes tenues ; arpégiateur en marche : le fait continuer sans les touches.</li>
+      <li>« OCTAVE ▼ ▲ » : quatre octaves de chaque côté ; les deux ensemble : retour au centre.</li>
+      <li>« PAD BANK 1 / 2 » : les pads envoient des notes ; « CC » et « PROG CHANGE » : ils envoient autre chose et ne jouent plus la boîte à rythmes.</li>
     </ul></details>
     <p class="hint"><b>Programme Synthé</b> : le clavier joue le synthé ; boutons : coupure, résonance, enveloppe, déclin, attaque, relâchement, glissé, niveau ; pads A : préréglages 1 à 8. <b>Programme Sirène</b> : le clavier joue la sirène, à la hauteur de la touche ; boutons : hauteur, vitesse, profondeur, glissé, relâchement, tonalité, départ vers l'écho, niveau ; pads A : sons 8 bits 1 à 8. <b>Programme TB-303 + TR-808</b> : le clavier joue ou transpose la basse acid ; boutons : coupure, résonance, enveloppe, déclin, accent, saturation, tempo, volume ; les seize pads jouent la boîte à rythmes 808, selon la force de la frappe. Le dessin ci-dessus montre le programme choisi, pads B compris. Ces trois programmes ont leurs propres canaux : ils ne changent rien aux correspondances des autres. Ils s'appellent ici, depuis leurs cartes dans la console, ou d'un pad associé à leur fonction (B7 et B8 sur les programmes Synthé et Sirène).</p>
     <p class="hint"><b>Changements de programme reçus</b> (Program Change, sans fonction associée) : sur le canal 10, celui des pads, 1 à 16 : programmes de la boîte à rythmes 808 ; sur les autres, ou sans elle, 1 à 16 : motifs de la basse acid, 17 à 24 : ses sons. Sur le MPK mini, le bouton PROG CHANGE les fait envoyer par les pads.</p>
@@ -308,7 +308,7 @@ function drawBoard() {
     if (TAGS[n]) tags.push(`<span class="${n > 20 ? "p" : ""}${n - 20 === B.prog ? " cur" : ""}" style="left:${(white ? w + .5 : w) / 15 * 100}%" data-t="${TAGS[n]}"></span>`);
     if (white) w++;
   }
-  const side = i => `<button type="button" class="${i.fixed ? "fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}">${esc(i.label)}<br><b>${i.fn ? esc(i.short) : "libre"}</b></button>`;
+  const side = i => `<button type="button" class="${i.fixed ? "fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}">${B.model === "mk1" ? '<i data-t="SUSTAIN"></i>' : esc(i.label)}<br><b>${i.fn ? esc(i.short) : "libre"}</b></button>`;
   const mk1 = B.model === "mk1", t = x => `<span data-t="${x}"></span>`;
   const bk = (n, name) => `<button type="button" data-bank="${n}" class="${bank === n ? "on" : ""}" aria-label="Pads · banque ${"AB"[n]}" data-t="${name}"></button>`;
   const h = `<div class="mpk${mk1 ? " mk1" : ""}"><div class="mtop">

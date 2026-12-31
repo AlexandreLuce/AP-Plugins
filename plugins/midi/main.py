@@ -2545,7 +2545,7 @@ def board(e):
             "pads": [item(k, f"Pad {i + 1}", "pad") for i, k in enumerate(ph["pads"][:16])],
             "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader") if not g else None,       # le premier modèle n'a pas de manette
             "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob") if not g else None,
-            "sustain": item(("cc", kch, 64), "SUSTAIN" if g else "Pédale", "button")}
+            "sustain": item(("cc", kch, 64), "Pédale", "button")}
 
 
 # [rx]
