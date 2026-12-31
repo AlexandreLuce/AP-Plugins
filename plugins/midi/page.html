@@ -80,7 +80,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:va
 .jbt{display:grid;gap:.5cqw;margin-top:.8cqw}
 .jbt button,.mbt span,.mbt button{font:600 max(9px,.95cqw)/1.2 system-ui;color:var(--muted);background:#1a1f29;border:1px solid var(--line);border-radius:.6cqw;padding:.45cqw .5cqw;text-align:center;min-width:0;overflow-wrap:anywhere}
 .jbt button,.mbt button{cursor:pointer}.jbt button b{color:var(--text);font-weight:600}.jbt button.hot{border-color:var(--knob);color:var(--knob)}
-.mbt{display:flex;gap:.5cqw;margin-bottom:.9cqw;align-items:center;flex-wrap:wrap}.mbt span{opacity:.45}.mbt button.on{color:#fff;border-color:#ef4444;background:rgba(239,68,68,.22)}
+.mbt{display:flex;gap:.5cqw;margin-bottom:.9cqw;align-items:center;flex-wrap:wrap}.mbt span{opacity:.45}.mpk [data-t]::before{content:attr(data-t)}.mbt button.on{color:#fff;border-color:#ef4444;background:rgba(239,68,68,.22)}
 .mpads{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw}
 .mpad{position:relative;height:9.6cqw;border-radius:.8cqw;padding:.5cqw;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:linear-gradient(160deg,#3a3f4a,#22262f);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 .3cqw .8cqw rgba(0,0,0,.5);transition:background .15s,box-shadow .15s;overflow:hidden}
 .mpad:hover,.mkn:hover{outline:1px solid var(--acc)}
@@ -99,7 +99,7 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:va
 .mk.b{height:60%;background:linear-gradient(#333,#000);z-index:1;border:1px solid #000}
 .mk.on{background:linear-gradient(var(--acc2),var(--acc))}
 .mk span{position:absolute;left:0;right:0;bottom:.5cqw;text-align:center;font:600 max(8px,.9cqw) var(--mono);color:#777}
-.mfoot{display:flex;justify-content:space-between;gap:1cqw;margin-top:1cqw}
+.plays::before{content:"♪ "}.mfoot{display:flex;justify-content:space-between;gap:1cqw;margin-top:1cqw}
 /* tableau des correspondances */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{text-align:left;color:var(--faint);font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -277,7 +277,6 @@ function drawBoard() {
   $("#bwrap").hidden = !B;
   if (!B) return;
   for (const i of [...B.knobs, B.bend, B.mod]) if (i.v != null && !(i.key in LV)) LV[i.key] = i.v;
-  const at = i => `data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}"${i.fixed ? ' data-fixed="1"' : ""}`;
   const fn = i => `<span class="mfn${i.fn ? "" : " none"}">${i.fn ? esc(i.short) : "libre"}</span>`;
   const pads = [4, 5, 6, 7, 0, 1, 2, 3].map(n => B.pads[n + 8 * bank]);
   const low = B.low + shift, keys = [];
@@ -286,14 +285,14 @@ function drawBoard() {
     keys.push(`<div class="mk ${white ? "w" : "b"}" data-note="${low + n}" style="left:${(white ? w : w - .3) / 15 * 100}%;width:${(white ? 1 : .6) / 15 * 100}%">${n % 12 ? "" : `<span>${TR("Do")} ${Math.floor((low + n) / 12) - 1}</span>`}</div>`);
     if (white) w++;
   }
-  const side = i => `<button type="button" class="${i.fixed ? "fixed" : ""}" ${at(i)}>${esc(i.label)}<br><b>${i.fn ? esc(i.short) : "libre"}</b></button>`;
+  const side = i => `<button type="button" class="${i.fixed ? "fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}">${esc(i.label)}<br><b>${i.fn ? esc(i.short) : "libre"}</b></button>`;
   const h = `<div class="mpk"><div class="mtop">
-    <div><div class="joy" id="joy" title="Joystick"><i></i></div><div class="jbt">${side(B.bend)}${side(B.mod)}${side(B.sustain)}</div></div>
-    <div><div class="mbt"><button type="button" data-bank="0" class="${bank ? "" : "on"}">PADS A</button><button type="button" data-bank="1" class="${bank ? "on" : ""}">PADS B</button><span>CC</span><span>PROG CHANGE</span><span>PROG SELECT</span></div>
-      <div class="mpads">${pads.map(i => `<div class="mpad${i.fixed ? " fixed" : ""}" ${at(i)} title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div>
-    <div class="mkns">${B.knobs.map(i => `<div class="mkn${i.fixed ? " fixed" : ""}" ${at(i)} title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span><i></i>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div>
+    <div><div class="joy" id="joy"><i></i></div><div class="jbt">${side(B.bend)}${side(B.mod)}${side(B.sustain)}</div></div>
+    <div><div class="mbt"><button type="button" data-bank="0" class="${bank ? "" : "on"}" aria-label="Pads · banque A" data-t="PADS A"></button><button type="button" data-bank="1" class="${bank ? "on" : ""}" aria-label="Pads · banque B" data-t="PADS B"></button><span data-t="CC"></span><span data-t="PROG CHANGE"></span><span data-t="PROG SELECT"></span></div>
+      <div class="mpads">${pads.map(i => `<div class="mpad${i.fixed ? " fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}" title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div>
+    <div class="mkns">${B.knobs.map(i => `<div class="mkn${i.fixed ? " fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}" title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span><i></i>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div>
     <div class="mkeys">${keys.join("")}</div>
-    <div class="mfoot mlab"><span>${B.prog ? `PROG ${B.prog}` : "MPK mini"}</span><span>${B.plays ? "♪ " + esc(B.plays) : esc(TR("clavier : aucun instrument en marche"))}</span></div></div>`;
+    <div class="mfoot mlab"><span data-t="PROG" style="visibility:${B.prog ? "visible" : "hidden"}"> ${B.prog}</span><span${B.plays ? ' class="plays"' : ""}>${esc(B.plays || TR("clavier : aucun instrument en marche"))}</span></div></div>`;
   if ($("#board").dataset.h !== h) { $("#board").innerHTML = h; $("#board").dataset.h = h; paint(); if (picker) openPicker(picker, true); }
 }
 function paint() {

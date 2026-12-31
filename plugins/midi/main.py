@@ -2534,7 +2534,7 @@ def board(e):
     return {"model": "mk2" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + 12 * (g["octave"] if g else 0),
             "plays": ins, "knobs": [item(k, f"K{i + 1}", "knob") for i, k in enumerate(ph["knobs"][:8])],
             "pads": [item(k, f"Pad {i + 1}", "pad") for i, k in enumerate(ph["pads"][:16])],
-            "bend": item(("pb", kch, 0), "Joystick ◀ ▶", "fader"), "mod": item(("cc", kch, 1), "Joystick ▲ ▼", "knob"),
+            "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader"), "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob"),
             "sustain": item(("cc", kch, 64), "Pédale", "button")}
 
 
@@ -2869,8 +2869,10 @@ class FarPage(Page):
         q = urllib.parse.parse_qs(query[:600])
         name, where = ("".join(c for c in q.get(k, [""])[0] if c.isprintable()).strip()[:60] for k in ("name", "by"))
         self.close_connection = True
-        self.wfile.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-                          f"Sec-WebSocket-Accept: {distance.accept_key(h['Sec-WebSocket-Key'])}\r\n\r\n").encode())
+        self.send_response(101)
+        for k, v in (("Upgrade", "websocket"), ("Connection", "Upgrade"), ("Sec-WebSocket-Accept", distance.accept_key(h["Sec-WebSocket-Key"]))):
+            self.send_header(k, v)
+        self.end_headers()
         ln = distance.Link(self.connection, name or "Contrôleur MIDI", where or "un autre appareil")
         ap.log(f"Contrôleur à distance : {ln.name} ({ln.where}, {self.client_address[0]})")
         MIDI.attach(ln)
@@ -2959,7 +2961,7 @@ def main():
         elif S["device"]:
             text, ok = f"{S['model'] or S['device']} prêt" + (" : apprentissage en cours" if S["learn"] else ""), True
         else:
-            text, ok = "Aucun contrôleur MIDI : en brancher un en USB, sur le Pi ou sur un autre appareil (page du plugin)", None
+            text, ok = "Aucun contrôleur MIDI : brancher un contrôleur USB (MPK mini, APC mini, nanoKONTROL2…)", None
         shown = S["prog"]
         ap.status(text, ok, data={"connected": bool(S["device"]), **dict.fromkeys(INSTR, True), **mpk_data()}, **items)
 

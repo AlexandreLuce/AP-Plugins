@@ -64,8 +64,8 @@ def _oid(txt):
 
 
 def _pem(name, der):
-    b = base64.b64encode(der).decode()
-    return f"-----BEGIN {name}-----\n" + "\n".join(b[i:i + 64] for i in range(0, len(b), 64)) + f"\n-----END {name}-----\n"
+    b = base64.b64encode(der)
+    return b"-----BEGIN %b-----\n%b\n-----END %b-----\n" % (name, b"\n".join(b[i:i + 64] for i in range(0, len(b), 64)), name)
 
 
 def make_certificate(names):
@@ -89,7 +89,7 @@ def make_certificate(names):
         s = pow(k, -1, N) * (e + r * d) % N
     cert = _der(0x30, body, algo, _der(3, b"\0", _der(0x30, _int(r), _int(s))))
     key = _der(0x30, _int(1), _der(4, d.to_bytes(32, "big")), _der(0xA0, curve), _der(0xA1, _der(3, b"\0", point)))
-    return _pem("EC PRIVATE KEY", key), _pem("CERTIFICATE", cert)
+    return _pem(b"EC PRIVATE KEY", key), _pem(b"CERTIFICATE", cert)
 
 
 def context(folder):
@@ -105,8 +105,8 @@ def context(folder):
             pass
         host = "".join(c for c in socket.gethostname() if c.isascii() and (c.isalnum() or c == "-")) or "audiopixx"
         tmp = path + ".tmp"
-        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:       # clé privée : au plugin seul
-            f.write("".join(make_certificate([host, host + ".local"])))
+        with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:       # clé privée : au plugin seul
+            f.write(b"".join(make_certificate([host, host + ".local"])))
         os.replace(tmp, path)
     raise OSError("certificat illisible")
 

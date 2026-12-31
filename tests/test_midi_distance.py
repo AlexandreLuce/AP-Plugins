@@ -136,7 +136,7 @@ def verify(cert_pem, D):
             at += n & 0x7F
             n = int.from_bytes(b[2:at], "big")
         return b[at:at + n], b[:at + n], b[at + n:]
-    der = ssl.PEM_cert_to_DER_cert(cert_pem)
+    der = ssl.PEM_cert_to_DER_cert(cert_pem.decode())
     inside, _, _ = tlv(der)
     _, body, rest = tlv(inside)
     _, _, rest = tlv(rest)
