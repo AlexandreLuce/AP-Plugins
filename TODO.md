@@ -83,7 +83,11 @@ livraison.
 - [ ] **21. Enregistreur sur le récepteur** : demande d'abord qu'AudioPiRx donne la clé USB aux plugins (`storage`)
 - [ ] **22. Relais ou prise connectée de l'ampli** : allumé quand une zone joue (récepteur)
 - [ ] **23. Touches de pré-écoute dans `midi`** : quand AudioPiRx aura la pré-écoute
-- [ ] **33. Sampler type MPC1000** : nouveau plugin, à définir
+- [ ] **33. Sampler type MPC1000** : nouveau plugin, à définir. À prévoir avant de commencer :
+  - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `tb303`, `tr808` et le nouveau limiteur
+    ensemble, le moteur atteint déjà 92 % du temps d'une période dans les pires moments
+  - stockage des sons : AudioPiRx ne donne pas encore la clé USB aux plugins (point 21)
+  - moteurs d'AudioPiTx et d'AudioPiRx à changer aussi : chantier dans les trois dépôts, le cœur prévenu avant ; ports 8944 à 8946 déjà pris
 
 ### Fait
 
