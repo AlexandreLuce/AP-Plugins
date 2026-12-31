@@ -81,6 +81,7 @@ python tools/apx.py approbations                          # ce qui est livré sa
 
 ```sh
 python tools/apx.py suite                     # travaux en cours dans les trois dépôts, et quoi faire maintenant, dans l'ordre
+python tools/apx.py pi 192.168.1.20            # ce qui est installé sur un Pi, face aux versions publiées (lecture seule)
 python tools/apx.py livrer                    # prépare la mise à jour de chaque projet dans un dossier à part (--pousser : la pousse)
 python tools/apx.py versions                  # chaque plugin : ici, publié, dans chaque projet
 python tools/apx.py etat ../AudioPiTx         # ce qui diffère dans un projet
