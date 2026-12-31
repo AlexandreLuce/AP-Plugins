@@ -37,7 +37,9 @@ jobs:
       - run: python3 tests/test_sdk.py
       - run: python3 tests/test_synth.py
       - run: python3 tests/test_mpk.py
+      - run: python3 tests/test_tb303.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
+      - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tb303" tests/test_tb303.c -lm && "$RUNNER_TEMP/test_tb303"
       - run: python3 tests/test_coeur.py
       - run: python3 tests/test_coordination.py
       - run: python3 tests/test_approbation.py Code Mesures Approbations.test_empreinte
