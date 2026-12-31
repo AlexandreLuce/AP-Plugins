@@ -16,10 +16,24 @@ def suivi(depot):
     return dict(json.loads(b), commit=None) if b else {"commit": None, "fichiers": {}}
 
 
-def comparer(depot, src=None):
-    """(projet, version générée, {chemin : (état, modifié là-bas depuis le dernier dépôt)})."""
+def en_essai(depot, src=None, nommes=()):
+    """Plugins « essai » pour ce projet à déposer sur une branche d'essai : ceux que son moteur inclut (il ne compilerait pas sans eux),
+    et ceux qu'on nomme. Les autres restent ici."""
+    src, hote = sources() if src is None else src, quel_hote(depot)
+    possibles = {p for p in plugins(src) if fiche(src, p)[hote] == "essai"}
+    if set(nommes) - possibles:
+        raise Erreur(f"pas en essai pour {HOTES[hote]} : {', '.join(sorted(set(nommes) - possibles))}")
+    return sorted(possibles & {*nommes, *(r.split("/")[0] for r in requis(depot))})
+
+
+def comparer(depot, src=None, essai=()):
+    """(projet, version générée, {chemin : (état, modifié là-bas depuis le dernier dépôt)}). essai : plugins « essai » à compter aussi ;
+    rien par défaut, pour qu'un tel plugin arrivé dans un main se voie."""
     hote = quel_hote(depot)
+    src = sources() if src is None else src
     voulu, connu = generer(hote, src), suivi(depot)["fichiers"]
+    if essai:
+        voulu.update(generer(hote, src, ("essai",), essai))
     ecarts = {}
     for rel in sorted(set(voulu) | set(connu)):
         ici = lire(os.path.join(depot, "plugins", *rel.split("/")))
@@ -40,9 +54,12 @@ def comparer(depot, src=None):
 
 
 def etat(depot, src=None):
-    hote, voulu, ecarts = comparer(depot, src)
-    s = suivi(depot)["commit"]
+    note = suivi(depot)
+    essai, s = note.get("non_approuves", ()), note["commit"]
+    hote, voulu, ecarts = comparer(depot, src, essai)
     print(f"{HOTES[hote]} : {len(voulu)} fichiers communs, dernier dépôt : {s or 'jamais'}")
+    if essai:
+        print(f"  dépôt d'essai, pas pour son main ; pas approuvés : {', '.join(essai)}")
     besoin = requis(depot)
     for rel, (quoi, local) in ecarts.items():
         print(f"  {quoi:22} {rel}" + ("   (modifié là-bas)" if local else "")
@@ -52,15 +69,16 @@ def etat(depot, src=None):
 
 
 def deposer(depot, force=False, dire=print, src=None, commit=None, essai=()):
-    """Écrit les plugins livrés de « src » (le dossier de travail par défaut) dans ce projet. essai : plugins pas approuvés, notés comme
-    tels : les contrôles du projet les refusent, une branche d'essai ne peut donc pas finir dans son main."""
-    hote, voulu, ecarts = comparer(depot, src)
+    """Écrit les plugins livrés de « src » (le dossier de travail par défaut) dans ce projet. essai : plugins pas approuvés, ou encore
+    « essai » dans leur fiche, notés comme tels : les contrôles du projet les refusent, une branche d'essai ne peut donc pas finir dans
+    son main."""
+    hote, voulu, ecarts = comparer(depot, src, essai)
     # même avec --force : retirer un fichier que le moteur inclut l'empêcherait de compiler
     perdus = [f"{r} (inclus par {p})" for r, p in sorted(requis(depot).items()) if ecarts.get(r, ("",))[0] == "retiré de la source"]
     if perdus:
         raise Erreur(f"{HOTES[hote]} ne compilerait plus sans ces fichiers, qui ne lui sont pas livrés :\n  " + "\n  ".join(perdus)
                      + f"\nPasser leur plugin à « livre » pour {hote} dans son ap.json, une fois essayé sur un Pi, ou retirer d'abord "
-                     "cette inclusion du projet. Rien n'a été écrit.")
+                     "cette inclusion du projet. Sur une branche d'essai seulement : --essai. Rien n'a été écrit.")
     from .coordination import avance       # ici : coordination se sert de ce module
     recul = None if force else avance(depot, sources() if src is None else src, commit or git("rev-parse", "HEAD"))
     if recul:
@@ -84,6 +102,8 @@ def deposer(depot, force=False, dire=print, src=None, commit=None, essai=()):
     ecrire(os.path.join(depot, "plugins"), {SUIVI: (json.dumps(note, indent=1, ensure_ascii=False) + "\n").encode()})
     dire(f"{HOTES[hote]} : {sum(r in voulu for r in ecarts)} fichier(s) écrit(s), source {commit[:12]}. Reste à régénérer son "
          "release.json, à lancer ses contrôles et à valider.")
+    if essai:
+        dire(f"  dépôt d'essai, pas pour son main : ses contrôles refuseront {', '.join(sorted(essai))}, pas approuvé(s).")
 
 
 def tableau():
