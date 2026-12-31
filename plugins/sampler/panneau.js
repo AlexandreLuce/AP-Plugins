@@ -143,9 +143,9 @@ function Mpc(root, opt) {
       if (copy !== "pad") fingers.set(e.pointerId, p);
       strike(p, full ? 127 : Math.round(lim(40 + 95 * (e.clientY - r.top) / r.height, 40, 127)));
     });
-    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, e => { const p = fingers.get(e.pointerId); if (p === undefined) return; fingers.delete(e.pointerId); if (get("hold", p)) push({hit: [p, 0]}); });
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, e => { const p = fingers.get(e.pointerId); if (p === undefined) return; fingers.delete(e.pointerId); push({hit: [p, 0]}); });      // toujours : seul le moteur sait si le son est tenu
     b.addEventListener("contextmenu", e => e.preventDefault());
-    b.addEventListener("click", e => { if (e.detail) return; const p = n(); strike(p, full ? 127 : 100); if (get("hold", p)) setTimeout(() => push({hit: [p, 0]}), 400); });      // au clavier de l'ordinateur
+    b.addEventListener("click", e => { if (e.detail) return; const p = n(); strike(p, full ? 127 : 100); setTimeout(() => push({hit: [p, 0]}), 400); });      // au clavier de l'ordinateur
   }
 
   /* pad choisi : son, forme d'onde et ses trois repères */

@@ -131,9 +131,11 @@ def child(tree, run):
     n = block()["nhit"]
     y.command({"hit": [1, 90]}); y.command({"hit": [1, 0]}); y.command({"hit": [0, 127]}); y.command({"hit": [0, 0]})
     b = block()
-    check(b["nhit"] == n + 3 and [b["hit"][(n + i) % 16] for i in range(3)] == [1 | 90 << 8, 0 | 127 << 8, 0], "frappes et leur force ; seul un son tenu attend d'être relâché", b["nhit"] - n)
+    check(b["nhit"] == n + 4 and [b["hit"][(n + i) % 16] for i in range(4)] == [1 | 90 << 8, 1, 0 | 127 << 8, 0], "frappes et leur force, chacune avec son relâchement", b["nhit"] - n)
+    y.command({"hit": [1, 0]}); y.command({"hit": [0, 0]})
+    check(block()["nhit"] == n + 4, "relâchement sans frappe : rien n'est envoyé")
     y.command({"hit": [0, 100]}); y.command({"pad": [0, {"hold": 0}]}); y.command({"hit": [0, 0]})
-    check(block()["hit"][(n + 4) % 16] == 0 and block()["nhit"] == n + 5 and not y.DOWN, "pad retouché pendant qu'il est tenu : le relâchement part quand même")
+    check(block()["hit"][(n + 5) % 16] == 0 and block()["nhit"] == n + 6 and not y.DOWN, "pad retouché pendant qu'il est tenu : le relâchement part quand même")
     y.command({"pad": [0, {"hold": 1}]}); y.command({"hit": [0, 100]}); n = block()["nhit"]; y.command({"run": 0})
     check(block()["nhit"] == n + 1 and not y.DOWN, "arrêt demandé deux fois : les sons tenus sont relâchés")
 
@@ -154,6 +156,10 @@ def child(tree, run):
     check(e["pas"] == e["pat0"] == 16 and e["pat"] == song()["pat"] != d["pat"] and e["start"] == d["start"] + 7 * 250_000_000 and e["tempo"] == 124, "programme changé en jouant : à la mesure suivante, avec son tempo", e["pas"])
     st = json.loads(y.state())
     check(st["prog"] == 4 and st["seq"]["prog"] == 9 and st["seq"]["len"] == 384, "la page sait que l'autre programme joue encore")
+    held = [y.PROGS[i - 1]["pads"][0][y.PK["hold"]] for i in (9, 4)]
+    n = block()["nhit"]; y.command({"hit": [0, 100]}); y.midi((0x90, 9, 36 + 24, 90)); y.command({"hit": [0, 0]}); y.midi((0x80, 9, 36 + 24, 0))
+    b = block()
+    check(held == [1, 0] and b["nhit"] == n + 4 and [b["hit"][(n + i) % 16] for i in (2, 3)] == [0, 24] and not y.DOWN, "pad tenu dans le programme qui joue encore, pas dans celui choisi : relâché", (held, b["nhit"] - n))
     clock[0] = e["start"] + 1
     st = json.loads(y.state())
     check(st["seq"]["prog"] == 4 and st["seq"]["x"] == 0 and st["seq"]["len"] == 768, "mesure atteinte : le nouveau joue")
@@ -213,13 +219,13 @@ def child(tree, run):
     n = block()["nhit"]
     m(0x90, 9, 36, 127); m(0x90, 9, 99, 64); m(0x90, 0, 36, 100); m(0x90, 9, 36, 0); m(0x80, 9, 36, 0); m(0x90, 9, 100, 90); m(0x90, 9, 35, 90)
     b = block()
-    check(b["nhit"] == n + 2 and [b["hit"][(n + i) % 16] for i in range(2)] == [127 << 8, 63 | 64 << 8], "pads : canal 10, notes 36 à 99 ; les autres ignorées", b["nhit"] - n)
+    check(b["nhit"] == n + 3 and [b["hit"][(n + i) % 16] for i in range(3)] == [127 << 8, 63 | 64 << 8, 0], "pads : canal 10, notes 36 à 99 ; les autres ignorées", b["nhit"] - n)
     m(0x80, 9, 99, 0)
-    check(block()["nhit"] == n + 3, "note relâchée : un son tenu s'arrête")
+    check(block()["nhit"] == n + 4 and 63 not in y.DOWN, "note relâchée : un son tenu s'arrête")
     m(0xC0, 9, 6); a = y.S["prog"]; m(0xC0, 9, 40); m(0xC0, 3, 2)
     check(a == 7 and y.S["prog"] == 7, "Program Change : programme 7 ; numéro trop grand ou autre canal : ignoré")
     y.datagram(b"m\xc3\x0a"); y.datagram(b"m\x90\x24\x40")
-    check(y.S["prog"] == 11 and block()["nhit"] == n + 4, "transmis par le plugin MIDI : pris quel que soit le canal")
+    check(y.S["prog"] == 11 and block()["nhit"] == n + 5, "transmis par le plugin MIDI : pris quel que soit le canal")
     y.command({"sel": 8}); m(0xB0, 2, 70, 127); m(0xB0, 2, 71, 0)
     check(y.cur()["pads"][8][1:3] == [100, -24], "boutons du contrôleur : niveau et hauteur du pad choisi")
     y.command({"learn": "swing"}); m(0xB0, 0, 21, 127)
@@ -349,6 +355,75 @@ def child(tree, run):
         check(block()["nhit"] == n + 1 and y.S["prog"] == 8, "prise locale : frappe et commande reçues, messages abîmés ignorés")
     else:
         print("info  prise locale : Linux seulement")
+
+    # contrôleur perdu pendant une note tenue ; arrêt du plugin
+    class Faux:                                                                # le module os, avec un contrôleur qui répond « todo »
+        O_NONBLOCK = 0
+
+        def __init__(self, *todo):
+            self.todo = list(todo)
+
+        def __getattr__(self, k):
+            return getattr(os, k)
+
+        def open(self, *a):
+            return 99
+
+        def close(self, fd):
+            pass
+
+        def read(self, fd, n):
+            if self.todo:
+                return self.todo.pop(0)
+            raise BlockingIOError
+
+    def lost(plugin, *todo):
+        """Le lecteur, une seconde par tour : ce que dit le plugin MIDI à chacun, puis l'arrêt. Rend les pads encore enfoncés."""
+        stop, plugin = threading.Event(), list(plugin)
+
+        def said():
+            if len(plugin) == 1:
+                stop.set()
+            return plugin.pop(0)
+        keep = y.os, y.select, y.devices, y.midi_plugin, y.ap.stopping, time.monotonic
+        sec[0] = keep[5]() + 100
+        y.command({"hit": [0, 100]})                                           # un doigt sur la page, pendant ce temps
+        y.os, y.select, y.devices, y.midi_plugin, y.ap.stopping = Faux(*todo), type("S", (), {"select": lambda r, *a: (r, [], [])}), lambda: [("x", "MPK")], said, stop
+        y.S["fwd"], y.OTHERS = None, {}
+        time.monotonic = lambda: sec.__setitem__(0, sec[0] + 1) or sec[0]
+        try:
+            y.reader()
+        finally:
+            y.os, y.select, y.devices, y.midi_plugin, y.ap.stopping, time.monotonic = keep
+        left = sorted(y.DOWN)
+        y.hit(0, 0); y.let_go()
+        return left
+
+    y.command({"run": 0}); y.DOWN.clear()
+    note, n = b"\x99\x3b\x64", block()["nhit"]                                 # pad 23
+    check(lost([None] * 2, note) == [0, 23] and block()["nhit"] == n + 4, "contrôleur branché : la note reste tenue")
+    n = block()["nhit"]
+    check(lost([None] * 4, note, b"") == [0] and block()["nhit"] == n + 4, "contrôleur débranché : ses notes sont relâchées, pas celles de la page")
+    check(lost([None, None, {"connected": True}], note) == [0], "contrôleur laissé au plugin MIDI : de même")
+    y.datagram(b"m" + note)
+    check(lost([{"connected": True}] * 2) == [0, 23], "note transmise par le plugin MIDI : tenue")
+    y.datagram(b"m" + note)
+    check(lost([{"connected": True}, {"connected": False}]) == [0], "son contrôleur débranché : relâchée")
+    y.datagram(b"m" + note)
+    check(lost([{"connected": True}, None]) == [0], "plugin MIDI arrêté : relâchée")
+    y.datagram(b"m" + note)
+    check(lost([{"connected": False}] * 3) == [0, 23], "note jouée à distance, sans contrôleur : tenue")
+
+    y.SOUNDS["id"] = 5
+    y.ENGINE.write(); a = block()["bank"]
+    y.ap.stopping, y.serve, y.listener = threading.Event(), lambda: None, lambda: None
+    y.ap.stopping.set()
+    y.hit(23, 100)
+    y.main()
+    y.prepare()                                                                # la fabrication finit après l'arrêt
+    y.ENGINE.write()
+    b = block()
+    check(a == 5 and b["bank"] == 0 and b["run"] == 0 and not y.DOWN, "arrêt du plugin : tout est relâché, la mémoire de la banque aussi", b["bank"])
     sys.stdout.flush()
     os._exit(bool(FAILS))
 

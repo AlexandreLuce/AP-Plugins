@@ -166,7 +166,7 @@ S = {"prog": 1, "sel": 0, "device": None, "error": "", "learn": None, "engine": 
      "busy": None, "taps": [], "undo": None, "kit": 0.0, "rev": 1}
 SOUNDS = {"id": 0, "len": [], "peaks": []}               # la banque prête : numéro (0 : pas encore), longueur et contour de chaque son
 OUT = {"seq": 0, "nhit": 0, "hit": [0] * 16}
-DOWN = {}                                                # pads tenus : {pad: relâché d'office à cet instant, ou None}
+DOWN = {}                                                # pads enfoncés : {pad: relâché d'office à cet instant, ou None (MIDI)}
 TAKES = {}                                               # notes tenues en cours d'enregistrement : {pad: (instant, 96e, force, programme)}
 CHANGED = threading.Event()                              # état à republier
 
@@ -440,6 +440,8 @@ def prepare():
         replace(BANK, bank)
         n, peaks = kit.outline(bank)
         with LOCK:
+            if ap.stopping.is_set():                     # l'arrêt a déjà rendu la banque
+                return
             SOUNDS.update(id=kit.check(bank), len=n, peaks=peaks)
             S["kit"] = 1.0
             S["rev"] += 1
@@ -459,19 +461,28 @@ def progress(part):
 
 # ------------------------------------------------------------------ jeu en direct et enregistrement
 def hit(n, vel, limit=None):
-    """Pad frappé, ou relâché (force 0). limit : au plus ce temps tenu, pour une page qui perdrait la liaison."""
+    """Pad frappé, ou relâché (force 0). limit : au plus ce temps tenu, pour une page qui perdrait la liaison.
+    Toute frappe est suivie de son relâchement, même pour un son joué une fois : le moteur seul sait si celui qui sonne est tenu. Il joue
+    encore l'ancien programme jusqu'à la mesure suivante."""
     with LOCK:
-        if not vel and n not in DOWN and not cur()["pads"][n][PK["hold"]]:
-            return                                       # un son joué une fois n'attend pas d'être relâché
+        if not vel and n not in DOWN:
+            return
         OUT["hit"][OUT["nhit"] % 16] = n | vel << 8
         OUT["nhit"] = OUT["nhit"] + 1 & 0xFFFFFFFF
         DOWN.pop(n, None)
-        if vel and cur()["pads"][n][PK["hold"]]:
+        if vel:
             DOWN[n] = limit and time.monotonic() + limit
         ENGINE.write()
         if S["rec"]:
             record(n, vel)
         CHANGED.set()
+
+
+def let_go():
+    """Le contrôleur n'est plus là : ses pads enfoncés ne seront jamais relâchés. Ceux de la page gardent leur limite."""
+    with LOCK:
+        for n in [n for n, t in DOWN.items() if t is None]:
+            hit(n, 0)
 
 
 def record(n, vel):
@@ -892,12 +903,15 @@ def reader():
     while not ap.stopping.is_set():
         if time.monotonic() - t >= 1:
             t = time.monotonic()
-            S["fwd"] = midi_plugin()
+            was, S["fwd"] = S["fwd"], midi_plugin()
+            if was is not None and S["fwd"] is None or was and was.get("connected") and S["fwd"].get("connected") is False:
+                let_go()                                 # plugin MIDI arrêté, ou son contrôleur débranché
             S["busy"] = next((n for p, n in OTHERS.items() if os.path.isdir(os.path.join(RUNS, "audiopixx-plugin-" + p))), None)
             free = S["fwd"] is None and S["busy"] is None
             if not free and fd is not None:
                 os.close(fd)
                 fd, S["device"] = None, None
+                let_go()
                 ap.log("Contrôleur laissé à", S["busy"] or "la Surface de contrôle MIDI")
             if free and fd is None:
                 d = next((d for d in devices() if DEVICE.lower() in ("auto", "") or DEVICE.lower() in d[1].lower()), None)
@@ -924,6 +938,7 @@ def reader():
             ap.log(f"Contrôleur MIDI perdu ({S['device']} : {e.strerror or e})")
             os.close(fd)
             fd, S["device"] = None, None
+            let_go()
             continue
         for ev in parser.feed(buf):
             try:
@@ -1176,6 +1191,7 @@ def main():
             SEQ.play(0)
             for n in list(DOWN):
                 hit(n, 0)
+            SOUNDS["id"] = 0                             # le moteur rend la mémoire de la banque, s'il lit encore ce bloc
             ENGINE.write()
         if S["dirty"]:
             save()
