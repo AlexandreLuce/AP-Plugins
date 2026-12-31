@@ -39,6 +39,7 @@ class Coordination(unittest.TestCase):
             shutil.copytree(os.path.join(ROOT, x), os.path.join(o, "AP-Plugins", x), ignore=shutil.ignore_patterns("__pycache__"))
         for h, nom in source.HOTES.items():
             source.ecrire(os.path.join(o, nom), {r: b.encode() for r, b in faux_projet(h).items()})
+        self.approuver(os.path.join(o, "AP-Plugins"))       # dans cette copie : un plugin qui attend la sienne ne fait échouer que le garant
         for nom in ("AP-Plugins", *source.HOTES.values()):
             ici = os.path.join(o, nom)
             self.git(ici, "init", "-q", "-b", "main")
