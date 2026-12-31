@@ -108,7 +108,8 @@ python tools/apx.py deposer ../AudioPiTx      # write the plugins into it
 
 `deposer` delivers **what is published** (`origin/main`), never work in progress; `--dossier` takes the folder as it is. It records the
 fingerprint of each file in `plugins/ap-plugins.json` and **refuses to overwrite a plugin changed in the project** since the last
-delivery: bring that change here first. Then, in the project: `python3 web/audiopitx_update.py --manifest . release.json` (or
+delivery: bring that change here first. It also refuses, even with `--force`, to remove a file that the audio engine of the project
+includes. Then, in the project: `python3 web/audiopitx_update.py --manifest . release.json` (or
 `audiopirx_update.py`), its checks, and commit.
 
 On Windows, set `PYTHONUTF8=1`. The cross test needs numpy, node and a browser (Chromium, Chrome or Edge); whatever is missing is

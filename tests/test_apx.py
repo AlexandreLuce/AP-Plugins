@@ -64,6 +64,32 @@ class Depot(unittest.TestCase):
         apx.deposer(self.d, dire=muet)
         self.assertEqual(apx.comparer(self.d)[2], {})
 
+    def test_inclus_par_le_moteur(self):
+        """Un fichier que le moteur inclut n'est jamais retiré, même avec --force, et rien d'autre n'est écrit."""
+        src = apx.sources()
+        src.update({"son/plugin.json": b'{"id": "son", "version": "1.0.0"}', "son/son.h": b'#include "note.h"\n', "son/note.h": b"",
+                    "son/ap.json": b'{"tx": "livre", "rx": "livre"}'})
+        apx.deposer(self.d, dire=muet, src=src)
+        os.makedirs(os.path.join(self.d, "engine"))
+        moteur = os.path.join(self.d, "engine", "moteur.c")
+        self.ecrire(moteur, '#include <stdio.h>\n#include "../plugins/son/son.h"\n')
+        src["son/ap.json"] = b'{"tx": "livre", "rx": "essai"}'
+        src["delay/main.py"] += b"# suite\n"
+        for force in (False, True):
+            with self.assertRaisesRegex(apx.Erreur, r"son/note\.h \(inclus par plugins/son/son\.h\)\s+son/son\.h \(inclus par engine/moteur\.c\)"):
+                apx.deposer(self.d, force=force, dire=muet, src=src)
+        ici = os.getcwd()
+        self.addCleanup(os.chdir, ici)
+        os.chdir(os.path.dirname(self.d))
+        with self.assertRaises(apx.Erreur):                   # chemin relatif, avec des « / » : l'usage normal
+            apx.deposer("../" + os.path.basename(os.getcwd()) + "/" + os.path.basename(self.d), dire=muet, src=src)
+        os.chdir(ici)
+        self.assertTrue(os.path.isfile(os.path.join(self.d, "plugins", "son", "son.h")))
+        self.assertNotIn(b"# suite", apx.lire(self.f))
+        self.ecrire(moteur, "/* plus d'inclusion */\n")
+        apx.deposer(self.d, dire=muet, src=src)
+        self.assertFalse(os.path.exists(os.path.join(self.d, "plugins", "son", "son.h")))
+
     def test_plugin_propre_au_projet(self):
         """Un plugin que la source ne connaît pas n'est ni signalé ni touché."""
         p = os.path.join(self.d, "plugins", "zerotier")
