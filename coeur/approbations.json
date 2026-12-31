@@ -163,17 +163,17 @@
  },
  "ir": {
   "tx": {
-   "version": "1.1.3",
-   "empreinte": "5932d992b1bc5e0649e6532a2cee55e391a7c3e5b0e0bb6c705cbcd71bdd6dec",
+   "version": "1.1.4",
+   "empreinte": "bf1c16f59320185e00347752b72a9fbc0ee9ced65bacf8146030ee6f94ba7f6f",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "1.1.4, relecture par une autre session que l'auteur : tout le changement depuis la 1.1.3 (lecture de telecommande.json et de home-assistant.json), pas le reste du plugin. 16 fichiers abîmés essayés avec ce code, SDK et fcntl simulés : il démarre toujours. Mesures et page faites sous Linux par la CI (0560186), sans défaut. Pas essayé sur un Pi, ni avec une LED ou un broker MQTT.",
    "mesures": "pas faites sous win32 : voir la CI"
   },
   "rx": {
-   "version": "1.1.3",
-   "empreinte": "29eab4ab2a1026d22f28e08c88b6b820647de0e78a775c03b3553e028cf9632f",
+   "version": "1.1.4",
+   "empreinte": "1b45ab0dcfdd7ceed5da3aa5e38a64ecac4a761a8f080e8595111876fcd3ca94",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "1.1.4, relecture par une autre session que l'auteur : tout le changement depuis la 1.1.3 (lecture de telecommande.json et de home-assistant.json), pas le reste du plugin. 16 fichiers abîmés essayés avec ce code, SDK et fcntl simulés : il démarre toujours. Mesures et page faites sous Linux par la CI (0560186), sans défaut. Pas essayé sur un Pi, ni avec une LED ou un broker MQTT.",
    "mesures": "pas faites sous win32 : voir la CI"
   }
  },
