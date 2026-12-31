@@ -79,6 +79,8 @@ def un_plugin(pid, fichiers, c, sdk):
         for x in m.get(champ) or ():
             if x not in c[champ]:
                 bad.append(f"{nom} : « {champ} » « {x} » n'existe pas dans ce projet")
+    if any(r.startswith(pid + "/") and r.endswith((".h", ".c")) for r in fichiers) and pid not in c["moteur"]:
+        bad.append(f"{pid} : son son est fait par le moteur audio, et celui de ce projet ne l'inclut pas")
     for rel, b in fichiers.items():
         if rel.startswith(pid + "/"):
             try:

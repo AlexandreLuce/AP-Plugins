@@ -16,6 +16,9 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
 - [x] **4. Sécurité et participation** (2026-12-31, sur le modèle d'AudioPiTx) : signalement privé des failles, analyse du code,
   recherche de secrets, `SECURITY.md`, `CONTRIBUTING.md`, formulaires de tickets
 
+- [x] **12. Le cœur garant des projets** (2026-12-31) : aucun plugin livré sans approbation, liée à son contenu exact ; examen du code, du
+  contrat et mesures sur le banc ; `suite` et `livrer` coordonnent les trois dépôts, jamais en arrière
+
 ## Plugins
 
 - [ ] **5. Synthé analogique** (`synth` 1.0.0, avec `midi` 2.6.0 ; écrit, sur la branche `synth`). Dans l'ordre : fusionner la branche
@@ -38,8 +41,13 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
 - [ ] **11. Dépôt signé** : aujourd'hui, `ap-plugins.json` dit d'où viennent les plugins, et chaque projet signe ses mises à jour
   (AudioPiTx) ; vérifier qu'un dépôt vient bien d'un commit publié pendant les contrôles de chaque projet
 
+- [ ] **13. Verrou dans les projets aussi** : leurs contrôles refuseraient un plugin de `plugins/` qui n'est pas approuvé ici. Aujourd'hui,
+  ils vérifient seulement que les fichiers sont ceux qui ont été déposés
+- [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31 (déjà publiés avant le garant)
+
 ## Règles
 
+- Aucun plugin n'entre dans un projet sans approbation (`apx.py approuver`), donnée par une autre session que celle qui l'a écrit.
 - Un plugin se modifie ici, jamais dans `plugins/` d'un projet.
 - Une nouvelle version à chaque changement, la même pour les deux projets.
 - `livre` dans `ap.json` seulement après un essai sur un vrai Pi de ce projet.

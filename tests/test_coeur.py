@@ -155,7 +155,7 @@ class Depot(unittest.TestCase):
         self.assertEqual(self.apx("controler", "--depuis", "origin/main")[0], 0)
 
     def test_depose_ce_qui_est_publie(self):
-        """Un travail en cours dans le dossier ne part jamais dans un projet, sauf --dossier."""
+        """Un travail en cours dans le dossier ne part jamais dans un projet, sauf --dossier et --essai."""
         p = os.path.join(self.haut, "AudioPiRx")
         source.ecrire(p, {"web/audiopirx_plugins.py": b""})
         self.changer(self.d, "plugins/delay/main.py", '"""', '"""En cours. ')
@@ -164,7 +164,11 @@ class Depot(unittest.TestCase):
         self.assertNotIn(b"En cours", source.lire(f))
         self.assertFalse(os.path.exists(os.path.join(p, "plugins", "discord")))
         self.assertEqual(self.apx("etat", p)[0], 0)
-        self.assertEqual(self.apx("deposer", p, "--dossier")[0], 0)
+        code, t = self.apx("deposer", p, "--dossier")        # changé, donc plus approuvé
+        self.assertNotEqual(code, 0)
+        self.assertIn("delay : changé depuis son approbation", t)
+        self.assertNotIn(b"En cours", source.lire(f))
+        self.assertEqual(self.apx("deposer", p, "--dossier", "--essai")[0], 0)
         self.assertIn(b"En cours", source.lire(f))
 
 

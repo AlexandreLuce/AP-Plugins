@@ -179,6 +179,27 @@ def quel_hote(depot):
     raise Erreur(f"{depot} : ni AudioPiTx ni AudioPiRx (web/…_plugins.py absent)")
 
 
+def requis(depot):
+    """{fichier de plugins/ : programme du projet qui l'inclut} : sans lui, le moteur audio ne compile plus."""
+    depot = os.path.abspath(depot)          # chemins comparables, même pour « ../AudioPiTx » sous Windows
+    haut, out, vus = os.path.join(depot, "plugins"), {}, set()
+    a_lire = []
+    for d, dossiers, noms in os.walk(depot):
+        dossiers[:] = [x for x in dossiers if not x.startswith(".") and os.path.join(d, x) != haut]
+        a_lire += [os.path.join(d, f) for f in noms if f.endswith((".c", ".h"))]
+    while a_lire:
+        p = a_lire.pop()
+        if p in vus:
+            continue
+        vus.add(p)
+        for m in re.finditer(rb'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', lire(p) or b"", re.M):
+            cible = os.path.normpath(os.path.join(os.path.dirname(p), m.group(1).decode("utf-8", "replace")))
+            if cible.startswith(haut + os.sep):
+                out.setdefault(os.path.relpath(cible, haut).replace(os.sep, "/"), os.path.relpath(p, depot).replace(os.sep, "/"))
+                a_lire.append(cible)        # ce fichier peut en inclure d'autres
+    return out
+
+
 def dossier_principal():
     """Le premier dossier de travail du dépôt (celui des chantiers en est un autre)."""
     for ligne in git("worktree", "list", "--porcelain").splitlines():

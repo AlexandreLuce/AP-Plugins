@@ -4,7 +4,7 @@ Deux personnes, ou deux sessions, ne travaillent jamais dans le même dossier : 
 celui-ci, dans AP-Plugins-chantiers/ID, sur la branche plugin/ID partie de ce qui est publié."""
 import os, re, shutil
 
-from .source import ROOT, Erreur, dossier_principal, ecrire, git, lire, publie, sources
+from .source import HOTES, ROOT, Erreur, dossier_principal, ecrire, git, lire, projets, publie, sources
 
 ID = re.compile(r"[a-z0-9][a-z0-9-]{1,31}\Z")
 MODELE = os.path.join(ROOT, "coeur", "modele")
@@ -12,6 +12,27 @@ MODELE = os.path.join(ROOT, "coeur", "modele")
 
 def dossier(pid):
     return os.path.join(dossier_principal() + "-chantiers", pid)
+
+
+def lies(pid):
+    """{projet : (son dépôt, dossier du chantier lié)}"""
+    return {h: (d, f"{d}-{pid}") for h, d in projets().items()}
+
+
+def lier(pid, dire=print):
+    """Le même chantier dans chaque projet, pour un plugin qui demande quelque chose de neuf au moteur ou à la page."""
+    for h, (d, ou) in lies(pid).items():
+        if os.path.isdir(ou):
+            dire(f"{HOTES[h]} : déjà ouvert, {ou}")
+            continue
+        git("fetch", "-q", "origin", ici=d)
+        branche = "plugin/" + pid
+        if git("rev-parse", "-q", "--verify", "refs/heads/" + branche, ici=d):
+            git("worktree", "add", ou, branche, ici=d, exige=True)
+        else:
+            base = "origin/main" if git("rev-parse", "-q", "--verify", "origin/main", ici=d) else "main"
+            git("worktree", "add", "--no-track", "-b", branche, ou, base, ici=d, exige=True)
+        dire(f"{HOTES[h]} : {ou}, branche {branche}")
 
 
 def ouvrir(pid, dire=print):
@@ -47,6 +68,12 @@ def fermer(pid, dire=print):
         raise Erreur(f"changements non validés dans {d} : rien n'est retiré")
     if git("rev-list", "--count", f"{publie()}..HEAD", ici=d) != "0":
         raise Erreur(f"la branche {branche} n'est pas encore dans {publie()} : rien n'est retiré")
+    for h, (dd, ou) in lies(pid).items():
+        if os.path.isdir(ou) and git("branch", "--show-current", ici=ou) == branche:
+            if git("status", "--porcelain", ici=ou) or git("rev-list", "--count", "origin/main..HEAD", ici=ou) != "0":
+                raise Erreur(f"travail pas encore dans le main de {HOTES[h]} : {ou}. Rien n'est retiré")
+            git("worktree", "remove", ou, ici=dd, exige=True)
+            git("branch", "-D", branche, ici=dd)
     git("worktree", "remove", d, exige=True)
     git("branch", "-D", branche)            # vérifié ci-dessus : tout est publié
     if os.path.isdir(os.path.dirname(d)) and not os.listdir(os.path.dirname(d)):

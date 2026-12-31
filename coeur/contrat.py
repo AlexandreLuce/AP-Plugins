@@ -1,11 +1,11 @@
 """Le contrat d'un projet : ce qu'il offre aux plugins. Extrait de son code, jamais écrit à la main.
 
 contrats/AudioPiTx.json : droits d'API et leurs adresses, traitements (dsp), matériel, supports, groupes, catégories,
-réglages du son (bornes, valeur par défaut), réglages des zones, commit d'origine. contrats/audiopitx_bus.py : son lecteur
+plugins que le moteur connaît, réglages du son (bornes, valeur par défaut), réglages des zones, commit d'origine. contrats/audiopitx_bus.py : son lecteur
 du flux audio, pour que le banc tourne sans les dépôts."""
-import json, os, subprocess, sys, tempfile
+import contextlib, io, json, os, subprocess, sys, tarfile, tempfile
 
-from .source import Erreur, HOTES, ROOT, ecrire, git, lire, quel_hote
+from .source import Erreur, HOTES, ROOT, ecrire, git, lire, quel_hote, requis
 
 DOSSIER = os.path.join(ROOT, "coeur", "contrats")
 # Lancé dans le dépôt du projet : ses modules chargés pour de vrai, et relus
@@ -32,6 +32,19 @@ print("CONTRAT" + json.dumps({
 """
 
 
+@contextlib.contextmanager
+def arbre(depot, ref):
+    """Copie temporaire d'un projet à ce commit : son dossier de travail, où quelqu'un travaille peut-être, n'est pas lu."""
+    with tempfile.TemporaryDirectory(prefix="ap-projet-", ignore_cleanup_errors=True) as t:
+        la = [x for x in git("ls-tree", "--name-only", ref, ici=depot).splitlines() if x in ("web", "engine", "plugins")]
+        b = git("archive", ref, *la, ici=depot, brut=True) if "web" in la else b""
+        if not b:
+            raise Erreur(f"{depot} : {ref} illisible")
+        with tarfile.open(fileobj=io.BytesIO(b)) as f:
+            f.extractall(t, filter="data")
+        yield t
+
+
 def extraire(depot):
     """(projet, contrat) lus dans ce dépôt, tel qu'il est dans son dossier."""
     hote = quel_hote(depot)
@@ -45,7 +58,9 @@ def extraire(depot):
     ligne = next((x for x in r.stdout.splitlines() if x.startswith("CONTRAT")), None)
     if r.returncode or not ligne:
         raise Erreur(f"{nom} : contrat illisible\n{r.stderr.strip()[-1500:]}")
-    return hote, json.loads(ligne[7:])
+    c = json.loads(ligne[7:])
+    # plugins dont le son est fait par le moteur de ce projet : il inclut leur fichier .h
+    return hote, {**c, "moteur": sorted({r.split("/")[0] for r in requis(depot)})}
 
 
 def charger(hote):

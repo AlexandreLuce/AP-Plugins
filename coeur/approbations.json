@@ -1,0 +1,366 @@
+{
+ "analyzer": {
+  "tx": {
+   "version": "1.3.1",
+   "empreinte": "bd3f941997feef7747f04a4fead5795929e88e6e6c969444124176d40c832bfa",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 2.5,
+    "memoire": 48.3,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.3.1",
+   "empreinte": "a891a2fa5e419a6016d6e019c03b05795f8d19ea205de7f77c91b2337d0a66f1",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 2.7,
+    "memoire": 48.5,
+    "requetes": 0.0
+   }
+  }
+ },
+ "autoeq": {
+  "tx": {
+   "version": "1.0.2",
+   "empreinte": "b5f03e1fe586340f047d5cbdf1bbde64a3bf6865daf519e721b44a31833a64a9",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 35.1,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.2",
+   "empreinte": "541d938bbcccfd43106ea76da148dfd9e62860d82f5bed228d8c8139e3356ff8",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 35.2,
+    "requetes": 0.0
+   }
+  }
+ },
+ "bluetooth": {
+  "tx": {
+   "version": "0.3.5",
+   "empreinte": "e320b6c9c6c5328bee2b58cd67eae0a939daf4f8201750a76c638b6034845d7e",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "pas faites sous win32 : voir la CI"
+  }
+ },
+ "delay": {
+  "tx": {
+   "version": "1.0.2",
+   "empreinte": "4b9cc4b8d69750a1522b0d3960684f65e9e66eddd302c3d606b8f84de5fee93b",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.0,
+    "memoire": 21.7,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.2",
+   "empreinte": "7072e41dac6f9eed859ac069e90bc0809193b003295c8478bf98351d0da066be",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.7,
+    "requetes": 0.0
+   }
+  }
+ },
+ "discord": {
+  "tx": {
+   "version": "1.1.0",
+   "empreinte": "21f6e29c6736dc67aac5ca018ca897eab86520aea5a530e2e97bec8212a2e687",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "pas faites sous win32 : voir la CI"
+  }
+ },
+ "echo": {
+  "tx": {
+   "version": "1.1.0",
+   "empreinte": "99291c77cd0e0c4d67183e99ac3bb5f1612e99c4b10d63d16e4feafc63a3678b",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.7,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.1.0",
+   "empreinte": "68faf41716dc1c26f0c84eb1f9aad2de9e83d80d8284fd2e9a037e0c5e1e3ba3",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.9,
+    "requetes": 0.0
+   }
+  }
+ },
+ "eq10": {
+  "tx": {
+   "version": "1.2.0",
+   "empreinte": "0fe19cd4dbce639e878c539b8fed548f82c732539dcb5e6e08551371c6ec5c47",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.5,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.2.0",
+   "empreinte": "a3d3009306e9208b8ddc51c03486abe827bf95c7ce495cb71d52abd331121475",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.0,
+    "memoire": 21.6,
+    "requetes": 0.0
+   }
+  }
+ },
+ "filter": {
+  "tx": {
+   "version": "2.0.2",
+   "empreinte": "f8f8e62f8eb98d3084ce8bead9734fad2f500e973c55bcc5ad3872c7df72684d",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.0,
+    "memoire": 21.8,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "2.0.2",
+   "empreinte": "a0f1b123b6234b9b414b98e635a8f1fd28937db2c6962e3f2b8ee8bedbc4c531",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.9,
+    "requetes": 0.0
+   }
+  }
+ },
+ "ir": {
+  "tx": {
+   "version": "1.1.3",
+   "empreinte": "5932d992b1bc5e0649e6532a2cee55e391a7c3e5b0e0bb6c705cbcd71bdd6dec",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "pas faites sous win32 : voir la CI"
+  },
+  "rx": {
+   "version": "1.1.3",
+   "empreinte": "29eab4ab2a1026d22f28e08c88b6b820647de0e78a775c03b3553e028cf9632f",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "pas faites sous win32 : voir la CI"
+  }
+ },
+ "midi": {
+  "tx": {
+   "version": "2.5.1",
+   "empreinte": "5cbacbc94e724e16eaa74ead2ab0d3b434f36a6edf126b30cdd592d69ba7e5b2",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.6,
+    "memoire": 33.0,
+    "requetes": 0.5
+   }
+  },
+  "rx": {
+   "version": "2.5.1",
+   "empreinte": "1c5fee8cf0ef565b42560e3287c82d6481a00db05ecf82137f4c0e716913c6ca",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.6,
+    "memoire": 33.6,
+    "requetes": 0.5
+   }
+  }
+ },
+ "mixer": {
+  "tx": {
+   "version": "1.0.0",
+   "empreinte": "5b0660de81b8383d434f265cfdfa410ec9ab7baa2468d07d5d248d9041f87ca7",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 22.0,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.0",
+   "empreinte": "9b629fe08e41e17b1b53ba725984e68099a277db2f45133eb9b344f82dac8f4d",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 22.1,
+    "requetes": 0.0
+   }
+  }
+ },
+ "peq": {
+  "tx": {
+   "version": "1.2.2",
+   "empreinte": "3b9540232175adee8baac626cfb0c053121b51bbc41ed34df3caf0b886b30243",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.0,
+    "memoire": 21.7,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.2.2",
+   "empreinte": "0a7398898480d97123c2bb381d53273aa4c98931c9b063d13a46653124865b60",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 21.8,
+    "requetes": 0.0
+   }
+  }
+ },
+ "recorder": {
+  "tx": {
+   "version": "1.5.2",
+   "empreinte": "a38c8d1f64b7ebb357be51099d544662b7f78357dd0e5e7c56b90765f28b8742",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.0,
+    "memoire": 26.6,
+    "requetes": 0.0
+   }
+  }
+ },
+ "sdk": {
+  "tx": {
+   "version": "1.7.1",
+   "empreinte": "9adb9c3032abe7b807c2b2a657e787be39cc7c229b30b92742730a05f932c424",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "faites par les plugins"
+  },
+  "rx": {
+   "version": "1.7.1",
+   "empreinte": "4bfb0091a3080398805a58d1cf6ceac245266a7b2ece10ec9b8fc1b614bbe91e",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": "faites par les plugins"
+  }
+ },
+ "signal-webhook": {
+  "tx": {
+   "version": "1.0.3",
+   "empreinte": "495c16344a90b924b70fe21cf0972976df30734effdbe6eccab21cc237867eb4",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.4,
+    "memoire": 22.1,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.3",
+   "empreinte": "6976aa5ca1163a922d3981e9c58b2d49f14888d98d2350016ac0b7a29b331125",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 1.2,
+    "memoire": 22.4,
+    "requetes": 0.0
+   }
+  }
+ },
+ "siren": {
+  "tx": {
+   "version": "1.2.0",
+   "empreinte": "c8e2c3c396b66058161d6fed6378e4fd8addc6779918abfb1f713b02f3197afb",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.4,
+    "memoire": 22.7,
+    "requetes": 0.9
+   }
+  },
+  "rx": {
+   "version": "1.2.0",
+   "empreinte": "e0ea483942d9d2b8bd4faebbc4a42bb82d5896bf609503453539ceadd4fcecea",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 22.7,
+    "requetes": 1.0
+   }
+  }
+ },
+ "wled": {
+  "tx": {
+   "version": "1.0.3",
+   "empreinte": "b621ddebc6db17a05b2fce87cd350ea242bd29da0502bdcb2f87e019c27287e8",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 2.5,
+    "memoire": 38.8,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.3",
+   "empreinte": "209f2951419453aa3516d02f15ea7f872def715e8678c5eb600f5caa25e85a18",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 2.7,
+    "memoire": 38.8,
+    "requetes": 0.0
+   }
+  }
+ },
+ "zerotier": {
+  "tx": {
+   "version": "0.1.1",
+   "empreinte": "4be38fb65181bcacb83a9f018e021d5bcff8e43b1d85aa795e6af94af241e4f9",
+   "date": "2026-12-31",
+   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "mesures": {
+    "processeur": 0.2,
+    "memoire": 22.6,
+    "requetes": 0.0
+   }
+  }
+ }
+}

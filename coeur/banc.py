@@ -65,7 +65,7 @@ class Moteur(threading.Thread):
 
     def __init__(self, page):
         super().__init__(daemon=True)
-        self.page, self.fin = page, threading.Event()
+        self.page, self.fin, self.abime = page, threading.Event(), False
         nom = page.nom.lower()
         self.niveau = os.path.join(page.dossier, "shm", nom + "-level")
         self.flux = os.path.join(page.dossier, "audio")
@@ -103,6 +103,15 @@ class Moteur(threading.Thread):
                           for n in range(1, 5)]
         remplacer(self.niveau, json.dumps(d))
 
+    def intact(self):
+        """L'anneau contient-il toujours ce que ce moteur y a écrit ? (un plugin n'a qu'à le lire)"""
+        fin = self.pos - FREQ // 10         # loin de l'écriture en cours
+        for pos in range(max(0, fin - TAILLE // 2), fin, 1024):
+            a, b = pos % FREQ, pos % TAILLE
+            if a + 64 < FREQ and b + 64 < TAILLE and self.mm[4096 + b * 8:4096 + (b + 64) * 8] != self.son[a * 8:(a + 64) * 8]:
+                return False
+        return self.mm[:8] == b"APXBUS1\0"
+
     def run(self):
         depart, tour = time.monotonic(), 0
         while not self.fin.wait(0.02):
@@ -116,6 +125,8 @@ class Moteur(threading.Thread):
             tour += 1
             if tour % 3 == 0:
                 self.niveaux()
+            if tour % 20 == 0 and not self.intact():        # relu souvent : ce moteur récrit tout l'anneau en moins de 3 s
+                self.abime = True
         self.publier(0)
 
 
@@ -147,7 +158,10 @@ class Plugin:
                     N + "_BUS": os.path.join(p.dossier, "audio"), N + "_API": f"http://127.0.0.1:{p.port}",
                     N + "_API_TOKEN": self.jeton if self.m.get("api") else "", N + "_USB_STATE": os.path.join(p.dossier, "usb.json"),
                     N + "_USB_MOUNT": os.path.join(p.dossier, "usb"), N + "_WEB_AUTH": os.path.join(p.dossier, "web-auth")})
-        exe = [sys.executable if self.m["exec"][0] == "python3" else self.m["exec"][0], *self.m["exec"][1:]]
+        py = sys.executable
+        if os.name == "nt" and sys._base_executable != py:      # environnement virtuel : son python.exe n'est qu'un lanceur, le vrai
+            env["__PYVENV_LAUNCHER__"], py = py, sys._base_executable           # programme serait un autre, ni mesuré ni arrêté
+        exe = [py if self.m["exec"][0] == "python3" else self.m["exec"][0], *self.m["exec"][1:]]
         self.debut = time.time()
         with open(self.journal, "ab") as j:
             self.proc = subprocess.Popen(exe, cwd=self.dossier, env=env, stdout=j, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -173,6 +187,7 @@ class Plugin:
         return (lire(self.journal) or b"").decode("utf-8", "replace").splitlines()[-n:]
 
     def action(self, act):
+        self.page.commandes.add(self.pid)
         remplacer(os.path.join(self.run, "cmd"), act)
 
     def manque(self):
@@ -197,6 +212,7 @@ class Page:
         self.eq = {k: v[2] for k, v in self.c["eq"].items()}
         self.zones = {k: v[2] for k, v in self.c["zones"].items()}
         self.chip = False
+        self.appels, self.ecrits, self.commandes = {}, {}, set()       # par plugin : requêtes, réglages écrits, actions demandées
         self.refus = {}                     # plugin -> ce que la vraie page aurait refusé ou ignoré
         os.makedirs(os.path.join(self.dossier, "shm"))
         remplacer(os.path.join(self.dossier, "usb.json"), '{"state": "none"}')
@@ -302,6 +318,9 @@ class Page:
         if droit not in (qui.m.get("api") or []):
             raise Erreur(f"droit « {droit} » non déclaré")
         with self.verrou:
+            self.appels[qui.pid] = self.appels.get(qui.pid, 0) + 1
+            if methode == "POST" and qui.pid not in self.commandes:         # personne ne le lui a demandé
+                self.ecrits.setdefault(qui.pid, []).append(f"{chemin} {', '.join(map(str, corps or {}))}")
             if chemin == "/api/eq":
                 for k, v in (corps or {}).items():
                     b = self.c["eq"].get(k)

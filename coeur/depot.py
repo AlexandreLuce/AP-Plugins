@@ -1,8 +1,8 @@
 """Écriture des plugins livrés dans un projet, et état des versions partout."""
-import json, os, re
+import json, os
 
 from .source import (HOTES, IGNORE, ROOT, Erreur, dossier_principal, ecrire, empreinte, fiche, generer, git, lire, plugins,
-                     projets, publie, quel_hote, sources, versions)
+                     projets, publie, quel_hote, requis, sources, versions)
 
 SUIVI = "ap-plugins.json"                   # dans plugins/ du projet : commit d'origine et empreinte de chaque fichier
 
@@ -14,27 +14,6 @@ def suivi(depot):
         return json.loads(b)
     b = lire(os.path.join(ROOT, "integration", HOTES[quel_hote(depot)] + ".depart.json"))
     return dict(json.loads(b), commit=None) if b else {"commit": None, "fichiers": {}}
-
-
-def requis(depot):
-    """{fichier de plugins/ : programme du projet qui l'inclut} : sans lui, le moteur audio ne compile plus."""
-    depot = os.path.abspath(depot)          # chemins comparables, même pour « ../AudioPiTx » sous Windows
-    haut, out, vus = os.path.join(depot, "plugins"), {}, set()
-    a_lire = []
-    for d, dossiers, noms in os.walk(depot):
-        dossiers[:] = [x for x in dossiers if not x.startswith(".") and os.path.join(d, x) != haut]
-        a_lire += [os.path.join(d, f) for f in noms if f.endswith((".c", ".h"))]
-    while a_lire:
-        p = a_lire.pop()
-        if p in vus:
-            continue
-        vus.add(p)
-        for m in re.finditer(rb'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', lire(p) or b"", re.M):
-            cible = os.path.normpath(os.path.join(os.path.dirname(p), m.group(1).decode("utf-8", "replace")))
-            if cible.startswith(haut + os.sep):
-                out.setdefault(os.path.relpath(cible, haut).replace(os.sep, "/"), os.path.relpath(p, depot).replace(os.sep, "/"))
-                a_lire.append(cible)        # ce fichier peut en inclure d'autres
-    return out
 
 
 def comparer(depot, src=None):
@@ -81,6 +60,11 @@ def deposer(depot, force=False, dire=print, src=None, commit=None):
         raise Erreur(f"{HOTES[hote]} ne compilerait plus sans ces fichiers, qui ne lui sont pas livrés :\n  " + "\n  ".join(perdus)
                      + f"\nPasser leur plugin à « livre » pour {hote} dans son ap.json, une fois essayé sur un Pi, ou retirer d'abord "
                      "cette inclusion du projet. Rien n'a été écrit.")
+    from .coordination import avance       # ici : coordination se sert de ce module
+    recul = None if force else avance(depot, sources() if src is None else src, commit or git("rev-parse", "HEAD"))
+    if recul:
+        raise Erreur(f"{HOTES[hote]} est en avance, y déposer reviendrait en arrière : {recul}.\nFusionner d'abord ce travail ici "
+                     "(apx.py suite), ou --force.")
     touches = [r for r, (quoi, local) in ecarts.items() if local and quoi != "inconnu de la source"]
     if touches and not force:
         raise Erreur(f"modifiés dans {HOTES[hote]} et pas dans la source :\n  " + "\n  ".join(touches)

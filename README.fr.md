@@ -38,6 +38,9 @@ lance par [`tools/apx.py`](tools/apx.py), avec Python seul.
   extrait de son code dans [`coeur/contrats/`](coeur/contrats).
 - **Contrôle** : chaque plugin face aux deux contrats. Appel sans le droit déclaré, réglage inconnu, fonction absente du SDK, deux
   plugins sur le même port, changement sans nouvelle version.
+- **Approbation** : aucun plugin n'entre dans AudioPiTx ou AudioPiRx sans elle. Il est examiné (code, contrat, mesures pendant que
+  tous les autres tournent) pour s'assurer qu'il ne perturbe ni le moteur audio, ni la page web, ni les réglages, ni les autres plugins.
+  Elle est liée au contenu exact : un octet change, elle tombe.
 - **Chantiers** : un dossier et une branche par plugin en cours, pour que personne ne travaille dans le même dossier.
 - **Banc** : tous les plugins ensemble, sans Pi, sur un faux AudioPiTx et un faux AudioPiRx qui jouent un son et refusent ce que les
   vrais refuseraient. Il ne remplace pas un essai sur un Pi : ni matériel, ni bac à sable, ni mesure de charge.
@@ -65,9 +68,19 @@ python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une
 python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, quand le projet change ce qu'il offre
 ```
 
+### Approuver
+
+```sh
+python tools/apx.py examiner midi                         # peut-il perturber un des projets ? code, contrat, mesures
+python tools/apx.py approuver midi --motif "…"            # de même, puis note l'approbation (par un autre que son auteur)
+python tools/apx.py approbations                          # ce qui est livré sans être approuvé tel quel
+```
+
 ### Livrer
 
 ```sh
+python tools/apx.py suite                     # travaux en cours dans les trois dépôts, et quoi faire maintenant, dans l'ordre
+python tools/apx.py livrer                    # prépare la mise à jour de chaque projet dans un dossier à part (--pousser : la pousse)
 python tools/apx.py versions                  # chaque plugin : ici, publié, dans chaque projet
 python tools/apx.py etat ../AudioPiTx         # ce qui diffère dans un projet
 python tools/apx.py deposer ../AudioPiTx      # y écrire les plugins

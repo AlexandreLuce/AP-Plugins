@@ -35,6 +35,8 @@ jobs:
           python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py
       - run: python3 tests/test_coeur.py
+      - run: python3 tests/test_coordination.py
+      - run: python3 tests/test_approbation.py Code Mesures Approbations.test_empreinte
       - name: ruff (outil, puis versions générées)
         run: |
           pipx run ruff check --output-format concise coeur tools tests
@@ -52,6 +54,20 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy flac ffmpeg
       - run: /usr/bin/python3 tools/apx.py banc --essai
 
+  garant:
+    # rouge tant qu'un plugin changé n'est pas examiné et approuvé : rien n'entrerait dans AudioPiTx ou AudioPiRx
+    name: Approbation des plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy flac ffmpeg
+      - name: Aucun plugin ne perturbe le cœur des projets
+        run: /usr/bin/python3 tools/apx.py examiner
+      - name: Chaque plugin livré est approuvé, tel qu'il est
+        if: always()
+        run: /usr/bin/python3 tools/apx.py approbations
+
   croise:
     name: Essai croisé dans ${{ matrix.projet }}
     runs-on: ubuntu-latest
@@ -64,9 +80,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: AP-Plugins
+      - name: Branche liée du projet (même nom que celle-ci), sinon son main
+        id: liee
+        env:
+          BRANCHE: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git check-ref-format --branch "$BRANCHE" >/dev/null
+          git ls-remote --exit-code --heads https://github.com/AlexandreLuce/${{ matrix.projet }} "refs/heads/$BRANCHE" >/dev/null || BRANCHE=main
+          echo "ref=$BRANCHE" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.projet }} : $BRANCHE"
       - uses: actions/checkout@v7
         with:
           repository: AlexandreLuce/${{ matrix.projet }}
+          ref: ${{ steps.liee.outputs.ref }}
           path: ${{ matrix.projet }}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy ffmpeg
       - name: Plugins face à ce que ce projet offre aujourd'hui

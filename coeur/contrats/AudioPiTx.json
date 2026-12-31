@@ -137,5 +137,6 @@
   "sir_wave": [0, 3, 2]
  },
  "eq_page": ["dly_on", "eq_on", "flt_on", "fx_on", "geq_on", "mix_on", "sir_on"],
- "zones": {}
+ "zones": {},
+ "moteur": []
 }
