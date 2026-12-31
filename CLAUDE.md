@@ -21,6 +21,9 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
    **Avant d'écrire quoi que ce soit, vérifier les autres sessions** (règle de l'utilisateur, 2026-12-31) : la liste des sessions
    ouvertes, `suite`, les fichiers déjà changés dans leurs dossiers, en lecture seule. Puis annoncer aux sessions concernées les fichiers
    qu'on va toucher, et attendre leur réponse s'ils sont aussi à elles.
+   **Le cœur est le chef d'orchestre** (règle de l'utilisateur, 2026-12-31) : avant une étape qui touche les autres (fusion, livraison,
+   essai sur un Pi, version), annoncer son plan à la session qui tient le cœur, suivre l'ordre qu'elle donne, puis lui rendre compte.
+   Elle ordonne le travail ; elle ne remplace pas l'accord de l'utilisateur.
 2. **Un plugin, un chantier** : `apx.py chantier ID`, et travailler dans son dossier, jamais dans celui d'une autre session. S'il faut
    aussi changer un moteur ou une page web : `--projets`, qui ouvre des branches liées, de même nom.
 3. **Approbation** : la session qui a écrit un plugin ne l'approuve pas. Celle qui tient le cœur relit tout le changement, puis
