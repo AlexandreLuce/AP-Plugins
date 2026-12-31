@@ -75,7 +75,8 @@ python tools/apx.py deposer ../AudioPiTx      # y écrire les plugins
 
 `deposer` livre **ce qui est publié** (`origin/main`), jamais un travail en cours ; `--dossier` prend le dossier tel qu'il est. Il note
 l'empreinte de chaque fichier dans `plugins/ap-plugins.json` et **refuse d'écraser un plugin modifié dans le projet** depuis le dernier
-dépôt : reporter d'abord ce changement ici. Ensuite, dans le projet : `python3 web/audiopitx_update.py --manifest . release.json` (ou
+dépôt : reporter d'abord ce changement ici. Il refuse aussi, même avec `--force`, de retirer un fichier que le moteur audio du projet
+inclut. Ensuite, dans le projet : `python3 web/audiopitx_update.py --manifest . release.json` (ou
 `audiopirx_update.py`), ses contrôles, et valider.
 
 Sous Windows, définir `PYTHONUTF8=1`. L'essai croisé demande numpy, node et un navigateur (Chromium, Chrome ou Edge) ; ce qui manque
