@@ -86,7 +86,9 @@ livraison.
 - [ ] **33. Sampler type MPC1000** : écrit et relu (branches `plugin/sampler` des trois dépôts), pas encore approuvé
   - [x] moteur entier mesuré sur le Pi 3 d'AudioPiRx (2026-12-31, 64 bits, 96 kHz, une zone, limiteur poussé, les trois instruments et seize voix) :
     25 minutes, 0 coupure ; seize voix ajoutent environ 5 points de charge. Des périodes dépassent 100 % un court instant, avec ou sans le sampler
-  - [ ] programme Sampler du MPK mini (`midi` 2.11.0), écoute par l'utilisateur, essai sur le Pi d'AudioPiTx, approbation
+  - [x] programme Sampler du MPK mini (`midi` 2.11.0) écrit : sa carte le joue par « Jouer avec », sans rien écrire dans le MPK ; essayé avec un
+    MPK simulé, pas encore avec le vrai
+  - [ ] écoute par l'utilisateur, essai du vrai MPK et sur le Pi d'AudioPiTx, approbation
   - pas mesuré : 32 bits en moteur entier, plusieurs zones, Pi 2
   - noté avant de commencer :
     - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `tb303`, `tr808` et le nouveau limiteur
