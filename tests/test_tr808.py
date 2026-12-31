@@ -175,6 +175,8 @@ def child(tree, run):
     check(all(any(q["steps"][0]) and q["steps"][0] != q["steps"][1] for q in y.FACTORY[:15]), "programmes d'usine : A et B différentes, le dernier vide")
 
     # moteur et contrôleur annoncés
+    said = [y.engine({"tr808": [], "proto": p})[0] for p in ({"tr808": y.VOICE_OUT.MAGIC}, {"tr808": y.VOICE_OUT.MAGIC - 1}, {"tr808": y.VOICE_OUT.MAGIC + 1}, {}, 3)]
+    check(said == ["ok", "old", "plugin", "ok", "ok"], "moteur et plugin de versions différentes : dit lequel mettre à jour", said)
     said = [y.engine(lv)[0] for lv in (None, {}, {"tr808": [], "stall": 1}, {"tr808": [], "zones": [{"eq": 0}]}, {"tr808": []}, {"tr808": [], "zones": [{"eq": 0}, {"eq": 1}]})]
     check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
     said = []
