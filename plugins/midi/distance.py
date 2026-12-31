@@ -7,7 +7,7 @@ Un navigateur ne donne le MIDI qu'à une page sûre (HTTPS). Ce fichier apporte 
   secure()       un serveur HTTP existant passe en TLS, la négociation dans le fil de chaque connexion ;
   Link           la liaison WebSocket : messages MIDI dans les deux sens, en binaire, et surveillance de la liaison.
 """
-import base64, collections, datetime, hashlib, json, os, secrets, select, socket, ssl, struct, threading, time
+import base64, collections, hashlib, json, os, secrets, select, socket, ssl, struct, threading, time
 
 # ------------------------------------------------------------------ certificat (courbe P-256, FIPS 186-5 ; X.509, RFC 5280)
 P = 2**256 - 2**224 + 2**192 + 2**96 - 1
