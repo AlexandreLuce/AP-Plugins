@@ -75,6 +75,15 @@ def child(tree, run):
         bank = f.read()
     ident = struct.unpack_from("<I", bank, 4)[0]
     check(block()["bank"] == ident == kit.check(bank) != 0 and y.S["kit"] == 1 and len(bank) < 8 << 20 and seen[-1] == 1, "kit fabriqué, annoncé au moteur une fois écrit", len(bank))
+    kit.gentle(None)
+    whole, naps = one()[0], []                                                      # d'un trait, puis avec des pauses : la même banque
+    kit.gentle(lambda d: (naps.append(d), time.sleep(d)))
+    t = time.perf_counter()
+    paced, t = one()[0], time.perf_counter() - t
+    naps.sort()
+    check(whole == paced == bank and ident == 0xE3296CB8, "kit : le même à l'octet près, avec ou sans pauses, et celui de la version 1", f"{ident:08x}")
+    check(len(naps) > 50 and sum(naps) > .42 * t and naps[len(naps) * 9 // 10] < .05, "fabrication : au repos la moitié du temps, travail en petits morceaux",
+          f"{len(naps)} pauses, {sum(naps):.1f} s sur {t:.1f}, morceau {1000 * naps[len(naps) * 9 // 10]:.0f} ms")
     n = len(seen)
     y.prepare()
     check(len(seen) == n and y.SOUNDS["id"] == ident, "second démarrage : repris du fichier")
@@ -420,7 +429,8 @@ def child(tree, run):
     y.ap.stopping.set()
     y.hit(23, 100)
     y.main()
-    y.prepare()                                                                # la fabrication finit après l'arrêt
+    t = threading.Thread(target=y.prepare)                                     # la fabrication finit après l'arrêt
+    t.start(); t.join()
     y.ENGINE.write()
     b = block()
     check(a == 5 and b["bank"] == 0 and b["run"] == 0 and not y.DOWN, "arrêt du plugin : tout est relâché, la mémoire de la banque aussi", b["bank"])
