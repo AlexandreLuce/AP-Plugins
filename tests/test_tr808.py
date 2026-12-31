@@ -163,6 +163,20 @@ def child(tree, run):
     v, p = dict(y.V), json.dumps(y.PROGS)
     y.V.update(y.DEFAULT); y.PROGS.clear(); y.S["prog"] = 9; y.load()
     check(os.stat(y.SAVE_FILE).st_mtime_ns == st and y.V == v and json.dumps(y.PROGS) == p and y.S["prog"] == 2, "état gardé d'un démarrage à l'autre ; rien d'écrit s'il n'a pas changé")
+    # enregistrements en même temps, puis impossible, puis de nouveau possible
+    logs, y.ap.log = [], lambda *a: logs.append(a)
+    th = [threading.Thread(target=lambda i=i: [(y.V.update(level=-(i * 10 + k) % 50 - 53), y.save()) for k in range(20)]) for i in range(4)]
+    [t.start() for t in th]; [t.join() for t in th]
+    y.save()
+    check(json.loads(read(y.SAVE_FILE))["v"]["level"] == y.V["level"] and not logs and not y.S["error"], "quatre enregistrements en même temps : aucun raté", logs[:2])
+    dest, y.SAVE_FILE = y.SAVE_FILE, os.path.join(y.SAVE_FILE + ".absent", "x")
+    y.save()
+    a, y.SAVE_FILE = y.S["error"], dest
+    y.save()
+    b, y.UNSAVED[0], y.S["error"] = y.S["error"], "vieille", "autre"
+    y.save()
+    check("non enregistrés" in a and b == "" and y.S["error"] == "autre", "enregistrement raté : dit, puis effacé dès qu'il réussit ; une autre erreur reste", (a, b, y.S["error"]))
+    y.S["error"] = ""
     for bad in ('{"progs": 3}', '{"progs": [{"name": "x", "steps": [[1], [2]], "values": {}}], "v": {}, "prog": 1, "cc": {}}', "[", '{"v": {}, "prog": 99, "progs": [], "cc": {"bdl": 5}}',
                 '{"progs": [], "v": {"level": Infinity}, "prog": 1, "cc": {}}', '{"progs": [], "v": {}, "prog": 1, "cc": {"bdl": Infinity}}', '{"progs": [], "v": {"level": 1' + "0" * 400 + '}, "prog": 1, "cc": {}}',
                 '{"progs": [{"name": "x", "steps": [[Infinity], [2]], "values": {}}], "v": {}, "prog": 1, "cc": {}}', "[" * 9000):
@@ -209,6 +223,38 @@ def child(tree, run):
              req("POST", u, '{"set":{"bdl":1' + "0" * 400 + "}}", ok)[0], req("POST", u, "[" * 4000, ok)[0], req("POST", u, " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", u)[0]]
     check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["bdl"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
     srv.shutdown()
+
+    # messages reçus par la prise : aucun n'arrête le fil qui les lit (fausse prise : l'essai passe aussi sous Windows)
+    class Fil:
+        AF_UNIX = SOCK_DGRAM = 0
+        todo = [b'j{"set":{"level":1' + b"0" * 400 + b"}}", b'j{"hit":"bd","vel":1' + b"0" * 400 + b"}", b"j" + b"[" * 4000, b"j{\xff", b"m\x90", b"panne", b'j{"set":{"bdl":37}}']
+
+        def socket(self, *a):
+            return self
+
+        def bind(self, path):
+            open(path, "w").close()
+
+        def recv(self, n):
+            if not self.todo:
+                y.ap.stopping.set()
+                raise OSError("fini")
+            return self.todo.pop(0)
+    real, on, one = y.socket, y.ap.stopping, y.datagram
+
+    def datagram(b):
+        if b == b"panne":
+            raise ZeroDivisionError("défaut imprévu")
+        one(b)
+    y.socket, y.ap.stopping, y.datagram = Fil(), threading.Event(), datagram
+    try:
+        y.listener()
+        died = ""
+    except Exception as e:
+        died = repr(e)
+    y.socket, y.ap.stopping, y.datagram = real, on, one
+    os.unlink(y.SOCK)
+    check(not died and y.V["bdl"] == 37 and not Fil.todo, "prise locale : nombre démesuré, message abîmé, défaut imprévu : le suivant passe quand même", died)
 
     socket = __import__("socket")
     # plugin MIDI : mêmes bornes, chaque fonction est une commande acceptée
