@@ -48,9 +48,11 @@ def child(tree, run):
             d.MIDI.sysq.append(r)
             d.MIDI.sysev.set()
     d.MIDI.send = send
-    syn, eq, gate = [], [], []
-    d.syn_on = lambda: True
-    d.syn_send = lambda x: syn.append(bytes(x)) or True
+    syn, eq, gate, bas, bass = [], [], [], [], {"on": True}
+    d.INSTR["synth"].on = lambda: True
+    d.INSTR["synth"].send = lambda x: syn.append(bytes(x)) or True
+    d.INSTR["tb303"].on = lambda: bass["on"]
+    d.INSTR["tb303"].send = lambda x: bas.append(bytes(x)) or True
     d.eq_read = lambda: {"gain": 0.0, "sir_wave": 0}
     d.ap.set_eq = lambda **k: eq.append(k)
     d.ap.api = lambda m, p, b=None, **k: gate.append(b) or {"gate": (b or {}).get("gate", 0)}
@@ -65,9 +67,9 @@ def child(tree, run):
                        {"fn": "gain", "type": "cc", "ch": -1, "num": 70, "mode": "abs"}]
     d.rebuild()
     before = json.dumps(mine)
-    known = [f for k in d.MPK_KINDS.values() for f in k["knobs"] + k["pads"]]
+    known = [f for k in d.MPK_KINDS.values() for f in k["knobs"] + k["pads"] if f]
     check(all(f in d.FUNCS for f in known) and all(d.FUNCS[f]["kind"] == "knob" for k in d.MPK_KINDS.values() for f in k["knobs"])
-          and all(d.FUNCS[f]["kind"] != "knob" for k in d.MPK_KINDS.values() for f in k["pads"]) and all(len(k["pads"]) == 16 and len(k["knobs"]) == 8 for k in d.MPK_KINDS.values()),
+          and all(d.FUNCS[f]["kind"] != "knob" for k in d.MPK_KINDS.values() for f in k["pads"] if f) and all(len(k["pads"]) == 16 and len(k["knobs"]) == 8 for k in d.MPK_KINDS.values()),
           "fonctions des programmes : toutes connues, 8 boutons et 16 pads")
     check(d.mpk_data() == {}, "sans MPK mini : rien pour la console")
     try:
@@ -81,14 +83,14 @@ def child(tree, run):
     for p in range(1, 5):
         d.MIDI.read_prog(p)
     d.MIDI.read_active()
-    check(d.mpk_data() == {"mpk_prog": 4, "mpk_main": 4, "mpk_synth": -2, "mpk_siren": -3}, "MPK neuf : emplacements 2 et 3 proposés", d.mpk_data())
+    check(d.mpk_data() == {"mpk_prog": 4, "mpk_main": 4, "mpk_synth": -2, "mpk_siren": -3, "mpk_acid": -1}, "MPK neuf : emplacements 2, 3 et 1 proposés", d.mpk_data())
     d.mpk_press("synth")
     check("pas encore écrit" in d.S["last"][1] and dev["prog"] == orig and dev["on"] == 4, "depuis un pad : un programme absent n'est jamais écrit", d.S["last"])
     d.mpk_press("synth", True)
     check(dev["on"] == 2 and d.mpk_kind(d.mpk_decode(dev["prog"][2])) == "synth" and all(dev["prog"][p] == orig[p] for p in (1, 3, 4)), "programme Synthé : écrit en 2 et choisi, les autres intacts")
     check(dev["prog"][2][0] == 2 and dev["prog"][2][3:14] == orig[2][3:14], "octave et arpégiateur gardés")
     d.mpk_press("siren", True)
-    check(dev["on"] == 3 and d.mpk_data() == {"mpk_prog": 3, "mpk_main": 4, "mpk_synth": 2, "mpk_siren": 3}, "programme Sirène : écrit en 3 et choisi", d.mpk_data())
+    check(dev["on"] == 3 and d.mpk_data() == {"mpk_prog": 3, "mpk_main": 4, "mpk_synth": 2, "mpk_siren": 3, "mpk_acid": -1}, "programme Sirène : écrit en 3 et choisi", d.mpk_data())
     d.mpk_press("synth", True)
     d.mpk_press("main", True)
     check(dev["on"] == 4 and sum(x[4] == 0x61 for x in dev["sent"] if x[1:4] == head) == 2, "déjà écrits : appelés sans être réécrits ; retour au principal")
@@ -129,6 +131,39 @@ def child(tree, run):
     d.handle((0x80, 9, 76, 0)); drain()
     check(held and not d.SIREN["held"], "programme Sirène : pad B1, tenue")
 
+    # programme commun TB-303 + TR-808 : clavier canal 14 pour la basse, pads sans fonction ; changements de programme
+    d.mpk_press("acid")
+    check("pas encore écrit" in d.S["last"][1] and dev["prog"][1] == orig[1], "programme commun : jamais écrit depuis un pad")
+    d.mpk_press("acid", True)
+    check(dev["on"] == 1 and d.mpk_data() == {"mpk_prog": 1, "mpk_main": 4, "mpk_synth": 2, "mpk_siren": 3, "mpk_acid": 1} and dev["prog"][4] == orig[4]
+          and d.read_backup()["1"] == orig[1], "programme commun : écrit en 1, original sauvegardé, le principal intact", d.mpk_data())
+    syn.clear(); bas.clear()
+    b = cc(13, 76, 0)
+    check(not b[0] and not b[1] and [json.loads(x[1:]) for x in bas] == [{"set": {"tempo": 40}}], "programme commun : K7 règle le tempo de la basse", (b, bas))
+    bas.clear(); syn.clear()
+    for ev in ((0x90, 13, 48, 100), (0x80, 13, 48, 0), (0x90, 15, 50, 100), (0x80, 15, 50, 0), (0x90, 0, 52, 90), (0x80, 0, 52, 0), (0x90, 9, 100, 90), (0x80, 9, 100, 0)):
+        d.handle(ev)
+    check(bas == [b"m\x9d\x30\x64", b"m\x8d\x30\x00"] and syn == [b"m\x9f\x32\x64", b"m\x8f\x32\x00", b"m\x90\x34\x5a", b"m\x80\x34\x00"],
+          "canal 14 : la basse ; 16 et les autres : le synthé ; pads du programme commun : rien", (bas, syn))
+    bas.clear(); syn.clear()
+    for ch in (9, 0, 15):
+        d.handle((0xC0, ch, 5))
+    check(bas == [b"m\xc9\x05", b"m\xc0\x05", b"m\xcf\x05"] and not syn, "changement de programme : à la basse, quel que soit le canal", (bas, syn))
+    d.do_action({"action": "assign", "key": "pc:0:5", "fn": "tb_run"})
+    bas.clear()
+    d.handle((0xC0, 0, 5))
+    check([x[:1] for x in bas] == [b"j"] and json.loads(bas[0][1:]) == {"run": "toggle"}, "changement de programme associé : sa fonction, pas un motif", bas)
+    d.do_action({"action": "clear", "fn": "tb_run"})
+    bass["on"] = False
+    bas.clear(); syn.clear()
+    d.handle((0x90, 13, 48, 100)); d.handle((0x80, 13, 48, 0)); d.handle((0xC0, 0, 5))
+    check(not bas and not syn, "basse arrêtée : son clavier ne joue pas le synthé", (bas, syn))
+    bass["on"] = True
+    d.INSTR["synth"].on = lambda: False
+    d.handle((0x90, 0, 52, 90)); d.handle((0x80, 0, 52, 0))
+    check(len(bas) == 2, "synthé arrêté : un clavier ordinaire joue la basse", bas)
+    d.INSTR["synth"].on = lambda: True
+
     # touche tenue pendant un changement de programme fait à la main (PROG SELECT)
     dev["on"] = 2
     d.S["evt"] = 0
@@ -141,7 +176,7 @@ def child(tree, run):
     check(d.S["prog"] == 2, "pas de relevé pendant qu'on joue")
     d.S["evt"] = 0
     d.mpk_poll()
-    check(d.S["prog"] == 3 and syn == [b"m\x8f\x40\x00"] and not d.SYN["held"], "changement de programme : touche tenue relâchée", syn)
+    check(d.S["prog"] == 3 and syn == [b"m\x8f\x40\x00"] and not d.INSTR["synth"].held, "changement de programme : touche tenue relâchée", syn)
     d.handle((0x90, 14, 69, 100)); drain()
     dev["on"], d.S["evt"] = 4, 0
     d.mpk_poll(); drain()
@@ -177,9 +212,9 @@ def child(tree, run):
         except ValueError:
             pass
     st = d.state_json()
-    check(st["prog"] == 4 and st["programs"][2]["own"] == "synth" and st["backup"] == [2, 3] and json.dumps(st), "état de la page", st["backup"])
+    check(st["prog"] == 4 and st["programs"][2]["own"] == "synth" and st["backup"] == [1, 2, 3] and json.dumps(st), "état de la page", st["backup"])
     d.do_action({"action": "restore", "prog": 2})
-    check(dev["prog"][2] == orig[2] and d.mpk_data()["mpk_synth"] < 0 and d.state_json()["backup"] == [3], "original remis à l'identique", d.mpk_data())
+    check(dev["prog"][2] == orig[2] and d.mpk_data()["mpk_synth"] < 0 and d.state_json()["backup"] == [1, 3], "original remis à l'identique", d.mpk_data())
     dev["prog"][2][20] = 99                              # modifié ensuite avec l'éditeur d'Akai
     d.do_action({"action": "write", "prog": 2, "kind": "synth"})
     d.do_action({"action": "restore", "prog": 2})
@@ -194,6 +229,10 @@ def child(tree, run):
         d.MIDI.read_active()
         d.mpk_press("synth", True); d.mpk_press("siren", True); d.mpk_press("main", True)
         check(dev["on"] == on and dev["prog"][on] == orig[on] and set(d.S["slots"]) == {"synth", "siren"}, f"programme principal {on} : jamais remplacé", d.S["slots"])
+        d.mpk_press("acid", True)
+        done = "acid" in d.S["slots"]
+        check(done == (on == 4) and dev["prog"][on] == orig[on] and dev["prog"][4] == orig[4] and (done or "pas d'emplacement libre" in d.S["last"][1]),
+              f"programme principal {on}, tout est pris : " + ("le 1 restait" if on == 4 else "refusé, rien d'écrit"), (d.S["slots"], d.S["last"]))
     sys.stdout.flush()
     os._exit(bool(FAILS))
 

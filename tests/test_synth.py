@@ -180,13 +180,14 @@ def child(tree, run):
             if full.pop() if full else False:
                 raise BlockingIOError
             sent.append(bytes(x))
-    d.SYN["sock"] = Sock()
-    a = d.syn_send(b"m\x80\x3c\x00"), d.syn_send(b"m\x90\x3e\x40"), d.syn_send(b"m\x80\x3e\x00")
+    x = d.INSTR["synth"]
+    x.sock = Sock()
+    a = x.send(b"m\x80\x3c\x00"), x.send(b"m\x90\x3e\x40"), x.send(b"m\x80\x3e\x00")
     check(a == (False, True, True) and sent == [b"m\xb0\x7b\x00", b"m\x90\x3e\x40", b"m\x80\x3e\x00"], "plugin MIDI : message perdu : tout relâché avant le suivant", sent)
-    d.SYN["sock"] = None
+    x.sock = None
     sent.clear()
-    d.syn_on = lambda: True
-    d.syn_send = lambda x: sent.append(bytes(x)) or True
+    x.on = lambda: True
+    x.send = lambda b: sent.append(bytes(b)) or True
     d.eq_read = lambda: {"gain": 0.0}
     seen = dict(d.SEEN)
     for ev in ((0x90, 0, 60, 100), (0x80, 0, 60, 64), (0x90, 9, 36, 100), (0x90, 9, 36, 0), (0xE0, 0, 0, 64), (0xB0, 0, 1, 50), (0xB0, 0, 70, 64), ("cc14", 0, 1, 6400), (0xB0, 0, 64, 127), (0xB0, 0, 20, 3)):
@@ -209,16 +210,17 @@ def child(tree, run):
         threading.Thread(target=y.listener, daemon=True).start()
         time.sleep(.3)
         d2 = load("midi")
-        d2.SYN_RUN = ap.RUN_DIR
-        got = d2.syn_on() and d2.syn_send(b"m\x90\x40\x64")
+        x = d2.INSTR["synth"]
+        x.run = ap.RUN_DIR
+        got = x.on() and x.send(b"m\x90\x40\x64")
         time.sleep(.2)
         a = block()
-        d2.syn_set({"syn_cut": 1234})
-        d2.syn_send(b"m\xb0\x7b\x00"); d2.syn_send(b"jcass\xc3\xa9"); d2.syn_send(b'j{"preset": 5}')
+        x.set({"syn_cut": 1234})
+        x.send(b"m\xb0\x7b\x00"); x.send(b"jcass\xc3\xa9"); x.send(b'j{"preset": 5}')
         time.sleep(.3)
         y.publish()
-        d2.SYN["set"] = d2.SYN["t"] = 0
-        check(got and a["gate"] == 1 and a["note"] == 64 and block()["gate"] == 0 and y.S["preset"] == 5 and d2.syn_now()["syn_cut"] == y.V["cut"],
+        x.set_t = x.t = 0
+        check(got and a["gate"] == 1 and a["note"] == 64 and block()["gate"] == 0 and y.S["preset"] == 5 and x.now()["syn_cut"] == y.V["cut"],
               "prise locale : touches et réglages reçus, message abîmé ignoré, état relu")
     else:
         print("info  prise locale : Linux seulement")
