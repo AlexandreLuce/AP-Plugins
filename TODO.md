@@ -32,7 +32,12 @@ livraison.
   - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé
   - [ ] `midi` 2.8.0 : touches transmises à plusieurs instruments ; programme commun « TB-303 + TR-808 » du MPK mini (emplacement 1) et
     son bouton d'appel commun
+  - [ ] **à décider par l'utilisateur** : essai de la TB-303 seule sur les deux Pi, et par quelle session (celle de la TR-808 devait le faire).
+    Versions figées pour cet essai : AP-Plugins `b405a39`, AudioPiTx `5431a0d`, AudioPiRx `f5dd15d` ; leurs contrôles n'ont plus de rouge
+    que l'approbation et ce que corrige le point 30
   - [ ] essai et mesures sur un Pi de chaque projet, écoute, approbation, livraison
+  - [ ] au prochain changement du plugin : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
+    TR-808 existe déjà (point 26)
 - [ ] **17. Les instruments ensemble** : `synth`, `tb303`, puis `tr808`, jouent en même temps sur le Pi le plus lent, sans coupure du son.
   Condition de l'approbation de la TB-303 (à deux) et de la TR-808 (à trois)
 
@@ -98,7 +103,9 @@ livraison.
   versions en préparation des projets
 - [x] **28. `plugin.json` lu par les règles de chaque projet** (2026-12-31) : une limite dépassée, comme le nombre de boutons, se voit ici
 - [ ] **29. Commandes mal faites et réglages abîmés dans `examiner`** (branche `hostiles`) : à fusionner avec `synth` 1.0.1, le 1.0.0 est refusé
-- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, relue)
+- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, `642ebad`, relue, contrôles GitHub tous réussis) : **fusion
+  dans `main` à décider par l'utilisateur**. Ensuite, `plugin/tb303` reprend `main` : l'essai croisé avec la TB-303 dans le moteur n'a
+  tourné que sous Windows
 - [ ] **31. Essais plus rapides** : `test_coordination` lancé par morceaux, en parallèle (1 min 25 pour tous les essais au lieu de plus de 3 min)
 
 ## Sécurité
