@@ -46,6 +46,8 @@ livraison.
 
 ### À décider
 
+- [ ] **35. Écoute à faible retard dans la page web d'AudioPiTx** (à décider par l'utilisateur) : il sent un retard quand il joue du clavier et
+  écoute par la page. Cause probable, lue dans `web/page/ecoute.js` et pas mesurée : la réserve de son de l'écoute. À faire dans AudioPiTx
 - [ ] **26. Départ calé de la TB-303 et de la TR-808** (à décider par l'utilisateur) : aujourd'hui, chacune part à son propre instant et à
   son propre tempo. Il manque de quoi partager le repère et le tempo ; les moteurs savent déjà compter à partir d'un repère commun
 - [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
@@ -83,11 +85,16 @@ livraison.
 - [ ] **21. Enregistreur sur le récepteur** : demande d'abord qu'AudioPiRx donne la clé USB aux plugins (`storage`)
 - [ ] **22. Relais ou prise connectée de l'ampli** : allumé quand une zone joue (récepteur)
 - [ ] **23. Touches de pré-écoute dans `midi`** : quand AudioPiRx aura la pré-écoute
-- [ ] **33. Sampler type MPC1000** : nouveau plugin, à définir. À prévoir avant de commencer :
-  - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `tb303`, `tr808` et le nouveau limiteur
-    ensemble, le moteur atteint déjà 92 % du temps d'une période dans les pires moments
-  - stockage des sons : AudioPiRx ne donne pas encore la clé USB aux plugins (point 21)
-  - moteurs d'AudioPiTx et d'AudioPiRx à changer aussi : chantier dans les trois dépôts, le cœur prévenu avant ; ports 8944 à 8946 déjà pris
+- [ ] **33. Sampler type MPC1000** : écrit et relu (branches `plugin/sampler` des trois dépôts), pas encore approuvé
+  - [x] moteur entier mesuré sur le Pi 3 d'AudioPiRx (2026-12-31, 64 bits, 96 kHz, une zone, limiteur poussé, les trois instruments et seize voix) :
+    25 minutes, 0 coupure ; seize voix ajoutent environ 5 points de charge. Des périodes dépassent 100 % un court instant, avec ou sans le sampler
+  - [ ] programme Sampler du MPK mini (`midi` 2.11.0), écoute par l'utilisateur, essai sur le Pi d'AudioPiTx, approbation
+  - pas mesuré : 32 bits en moteur entier, plusieurs zones, Pi 2
+  - noté avant de commencer :
+    - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `tb303`, `tr808` et le nouveau limiteur
+      ensemble, le moteur atteint déjà 92 % du temps d'une période dans les pires moments
+    - stockage des sons : AudioPiRx ne donne pas encore la clé USB aux plugins (point 21)
+    - moteurs d'AudioPiTx et d'AudioPiRx à changer aussi : chantier dans les trois dépôts, le cœur prévenu avant ; ports 8944 à 8946 déjà pris
 - [ ] **34. Enregistrement avancé** (demandé par l'utilisateur le 2026-12-31) : numériser un CD ou un vinyle et obtenir des morceaux
   séparés, nommés et étiquetés. Base : le plugin `recorder`
   - décidé par l'utilisateur (2026-12-31) : un nouveau plugin, parti du code de `recorder` ; `recorder` reste intact, il est pratique pour
@@ -106,6 +113,9 @@ livraison.
 
 ### Fait
 
+- [x] **36. Clavier MIDI branché sur un PC ou une tablette** (2026-12-31 ; `midi` 2.10.0) : page du plugin en HTTPS, « Jouer avec », dessin du
+  MPK mini. Essayé sur le Pi d'AudioPiTx, joué par l'utilisateur avec son clavier : 0 coupure. Fusionné et installé sur les deux Pi (celui d'AudioPiRx : pas encore joué). Éteint
+  d'origine. Pas essayé : Chrome, Android, un MPK mini mk2
 - [x] **5. Synthé analogique** (2026-12-31 ; `synth` 1.0.0, avec `midi` 2.7.0 et ses programmes Synthé et Sirène pour le premier MPK mini, 2010) :
   approuvé, installé, mesuré et écouté sur un Pi de chaque projet ; publié dans AudioPiTx 0.9.6 et AudioPiRx 0.4.1
 
