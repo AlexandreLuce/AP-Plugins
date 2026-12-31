@@ -28,14 +28,21 @@ livraison.
 ### En cours
 
 - [ ] **15. TB-303, ligne de basse** (`tb303` 1.0.0) et **16. TR-808, boîte à rythmes** (`tr808` 1.0.0), avec `midi` 2.9.0 et `synth` 1.0.1 :
-  écrites, relues, essayées sur un Pi de chaque projet et approuvées le 2026-12-31 ; branches `plugin/tr808` des trois dépôts
-  - [ ] fusion dans les projets, puis ici ; versions des projets ; mise à jour des Pi
+  écrites, relues, essayées sur un Pi de chaque projet et approuvées le 2026-12-31
+  - [x] fusion dans les projets, puis ici ; les deux Pi mis à jour (2026-12-31), avec le Mixage 1.0.1 (voie « Sirène » renommée
+    « Instruments ») et `midi` 2.9.1
+  - [ ] versions des projets, avec l'accord de l'utilisateur
   - [ ] écoute par l'utilisateur, clavier et pads du MPK mini joués à la main
   - [ ] au prochain changement de `tb303` : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
     TR-808 existe déjà (point 26)
 - [x] **17. Les instruments ensemble** (2026-12-31, deux Pi 3 B à 96 kHz, tempo le plus rapide, réglages rétablis ensuite) : `synth`,
   `tb303` et `tr808` jouent sans coupure du son. Moteur : 30 % d'un cœur sur AudioPiRx, période la plus chargée à 77 % ; 40 % sur
-  AudioPiTx. Pas mesuré sur un Pi 2, ni avec plusieurs zones, ni avec le limiteur
+  AudioPiTx.
+  - [x] Avec le limiteur à crêtes vraies et le son poussé à fond (2026-12-31) : 40 % d'un cœur sur AudioPiTx ; sur AudioPiRx, une zone,
+    pas de coupure mais une période la plus chargée à 92 %
+  - [ ] Quatre zones sur un Pi 3 à 96 kHz avec les trois instruments : trop, avec l'ancien limiteur comme avec le nouveau (3 coupures en
+    3 minutes) ; à alléger dans le moteur d'AudioPiRx
+  - [ ] Sur un Pi 2 : pas mesuré
 
 ### À décider
 
@@ -76,6 +83,7 @@ livraison.
 - [ ] **21. Enregistreur sur le récepteur** : demande d'abord qu'AudioPiRx donne la clé USB aux plugins (`storage`)
 - [ ] **22. Relais ou prise connectée de l'ampli** : allumé quand une zone joue (récepteur)
 - [ ] **23. Touches de pré-écoute dans `midi`** : quand AudioPiRx aura la pré-écoute
+- [ ] **33. Sampler type MPC1000** : nouveau plugin, à définir
 
 ### Fait
 
@@ -90,9 +98,8 @@ livraison.
 - [x] **24. `suite` montre tout** (2026-12-31) : les chantiers ouverts sans rien de validé, deux chantiers qui changent le même plugin, les
   versions en préparation des projets
 - [x] **28. `plugin.json` lu par les règles de chaque projet** (2026-12-31) : une limite dépassée, comme le nombre de boutons, se voit ici
-- [ ] **29. Commandes mal faites et réglages abîmés dans `examiner`** (branche `hostiles`, relue ; contenue dans
-  `plugin/tr808`) : à fusionner avec `synth` 1.0.1, le 1.0.0 est refusé
-- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, relue ; contenue dans `plugin/tr808`)
+- [x] **29. Commandes mal faites et réglages abîmés dans `examiner`** (2026-12-31) : chaque plugin les reçoit avant d'être approuvé
+- [x] **30. Dépôt d'essai d'un plugin encore « essai »** (2026-12-31) : `apx.py deposer --essai`, jamais vers un `main`
 - [x] **31. Essais plus rapides** (2026-12-31) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
 - [x] **32. Télécommande infrarouge 1.1.4** (2026-12-31) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
   défaut trouvé par le point 29
