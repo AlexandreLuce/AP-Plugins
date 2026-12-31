@@ -18,6 +18,9 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
 
 1. **Commencer par `python tools/apx.py suite`** : travaux en cours dans les trois dépôts, approbations manquantes, conflits, et quoi
    faire, dans l'ordre. Le relancer avant toute fusion, livraison ou version.
+   **Avant d'écrire quoi que ce soit, vérifier les autres sessions** (règle de l'utilisateur, 2026-12-31) : la liste des sessions
+   ouvertes, `suite`, les fichiers déjà changés dans leurs dossiers, en lecture seule. Puis annoncer aux sessions concernées les fichiers
+   qu'on va toucher, et attendre leur réponse s'ils sont aussi à elles.
 2. **Un plugin, un chantier** : `apx.py chantier ID`, et travailler dans son dossier, jamais dans celui d'une autre session. S'il faut
    aussi changer un moteur ou une page web : `--projets`, qui ouvre des branches liées, de même nom.
 3. **Approbation** : la session qui a écrit un plugin ne l'approuve pas. Celle qui tient le cœur relit tout le changement, puis
