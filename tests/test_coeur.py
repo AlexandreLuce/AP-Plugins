@@ -1,5 +1,5 @@
 """Essais du cœur : fiches, contrats, contrôle, chantiers, banc. python tests/test_coeur.py"""
-import json, os, shutil, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -64,6 +64,37 @@ class Controle(unittest.TestCase):
             with self.subTest(quoi):
                 self.assertIn(quoi, self.erreurs(**k))
 
+    def test_regles_du_projet(self):
+        """plugin.json est lu par les règles de chaque projet : ce que sa page refuserait est refusé ici (21 boutons passaient)."""
+        def boutons(n):
+            return {"actions": [{"id": f"a{i}", "label": f"Bouton {i}"} for i in range(n)]}
+
+        def lire(m):
+            f = {"essayeur/plugin.json": json.dumps({"id": "essayeur", "name": "Essayeur", "version": "1.0.0", "exec": ["python3", "main.py"],
+                                                     **m}).encode(), "essayeur/main.py": b""}
+            bad, r = controle.manifeste("essayeur", f, c)
+            return "\n".join(bad), "\n".join(r)
+        reglage = {"key": "PORT", "label": "Port", "type": "number", "default": 9000}
+        for h, nom in source.HOTES.items():
+            c = contrat.charger(h)
+            self.assertEqual(lire({}), ("", ""))
+            limite = next(n for n in range(1, 500) if lire(boutons(n + 1))[0])          # celle du projet
+            self.assertGreaterEqual(limite, 16)
+            self.assertIn("boutons max", lire(boutons(limite + 1))[0])
+            for n, dit in ((limite * 3 // 4, False), (limite * 3 // 4 + 1, True), (limite, True)):          # prévenu avant d'y être
+                bad, r = lire(boutons(n))
+                self.assertEqual((bad, f"{n} boutons" in r), ("", dit), n)
+            for quoi, m in {"action invalide": {"actions": [{"id": "Démarrer"}]}, "« name »": {"name": "x" * 65},
+                            "« web_port »": {"web_port": "ABSENT", "settings": [reglage]}, "« exec »": {"exec": []},
+                            "« apt »": {"apt": ["paquet; rm"]}, "refusé par": {"settings": [{**reglage, "key": "port"}]}}.items():
+                with self.subTest(quoi, projet=nom):
+                    self.assertIn(quoi, lire(m)[0])
+            self.assertIn("image.svg : trop grande", controle.manifeste("essayeur", {
+                **source.generer(h, essai()), "essayeur/image.svg": b" " * (1 << 20)}, c)[0][0])
+        e = self.erreurs(manifeste=boutons(limite + 1))         # et le contrôle complet s'en sert, pour chaque projet
+        for nom in source.HOTES.values():
+            self.assertIn(f"{nom} essayeur : refusé par la page de ce projet", e)
+
     def test_en_essai(self):
         """Le même défaut dans un plugin en essai n'arrête rien, mais se voit."""
         e, r = controle.controler(essai(manifeste={"api": ["zones"]}, fiche={"tx": "essai", "rx": "livre"}))
@@ -76,6 +107,12 @@ class Controle(unittest.TestCase):
             self.assertEqual(contrat.differences(c, c), [])
             d = contrat.differences(c, {**c, "api": ["eq"], "eq": {**c["eq"], "sir_freq": [1, 2, 1]}})
             self.assertEqual({x[0] for x in d}, {"api", "eq"})
+            # règles changées dans le projet : vues, et suivies aussitôt
+            autre = {**c, "manifeste": re.sub(r"len\(acts\) > \d+", "len(acts) > 2", c["manifeste"])}
+            self.assertEqual([x[0] for x in contrat.differences(c, autre)], ["manifeste"])
+            src = essai(manifeste={"actions": [{"id": f"a{i}"} for i in range(3)]})
+            self.assertEqual(controle.controler(src)[0], [])
+            self.assertIn("refusé par la page", "\n".join(controle.controler(src, contrats={h: autre})[0]))
 
 
 class Depot(unittest.TestCase):
@@ -88,6 +125,13 @@ class Depot(unittest.TestCase):
         os.makedirs(origine)
         for x in ("coeur", "plugins", "sdk", "tools", "integration"):
             shutil.copytree(os.path.join(ROOT, x), os.path.join(origine, x), ignore=shutil.ignore_patterns("__pycache__"))
+        # tout approuvé, sans l'examen (test_approbation.py) : un plugin qui attend la sienne ne fait échouer que le garant
+        prog = ("import json; from coeur import approbation as A, source as S; s = S.sources(); a = {}\n"
+                "for h in S.HOTES:\n f = S.generer(h, s)\n"
+                " for p in S.versions(f): a.setdefault(p, {})[h] = {'version': S.versions(f)[p], 'empreinte': A.empreinte(p, f), "
+                "'date': '2026-01-01', 'motif': 'essai du coeur'}\n"
+                "open(A.FICHIER, 'w', encoding='utf-8', newline='\\n').write(json.dumps(a))")
+        subprocess.run([sys.executable, "-B", "-c", prog], cwd=origine, check=True, env=dict(os.environ, PYTHONUTF8="1"))
         self.git(origine, "init", "-q", "-b", "main")
         self.git(origine, "add", "-A")
         self.git(origine, "commit", "-q", "-m", "départ")
