@@ -3,6 +3,7 @@
 
 Coordonner
     apx.py suite                      où en est chaque travail dans les trois dépôts, et quoi faire maintenant, dans l'ordre
+    apx.py pi ADRESSE…                ce qui est installé sur ces Pi, face aux versions publiées ; lecture seule, code 1 s'il y a un écart
     apx.py livrer [tx] [rx]           prépare la mise à jour des plugins de chaque projet (dossier à part, contrôlée, validée) ;
                                       --pousser : pousse sa branche et ouvre la demande de fusion. Ne fusionne jamais
 
@@ -40,7 +41,7 @@ ce dossier tel qu'il est."""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from coeur import approbation, banc, chantier, contrat, controle, coordination  # noqa: E402
+from coeur import approbation, banc, chantier, contrat, controle, coordination, suivi  # noqa: E402
 from coeur.depot import SUIVI, comparer, deposer, etat, tableau  # noqa: E402, F401
 from coeur.source import (HOTES, Erreur, choisir, ecrire, empreinte, generer, git, lire, nommer, publie, quel_hote,  # noqa: E402, F401
                           sources)
@@ -131,6 +132,8 @@ def main(a):
     if cmd == "suite" and not reste:
         coordination.suite()
         return 0
+    if cmd == "pi" and reste:
+        return suivi.les_pi(reste)
     if cmd == "livrer" and not set(reste) - set(HOTES):
         return coordination.livrer(reste or list(HOTES), "--pousser" in options)
     if cmd == "chantiers" and not reste:

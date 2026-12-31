@@ -178,6 +178,12 @@ def child(tree, run):
         said.append(y.engine()[0])
         y.listen()
     check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
+    h, said = int(re.search(r"TB3_MAGIC\s+0x(\w+)u", read(ROOT, "plugins", "tb303", "tb303.h"))[1], 16), []
+    for p in ({"tb303": h}, {"tb303": h - (1 << 24)}, {"tb303": h + (1 << 24)}, {"tb303": "x"}, 3, {}):
+        ap.level = lambda p=p: {"tb303": [], "proto": p}
+        said.append(y.engine()[0])
+    check(said == ["ok", "old", "plugin", "ok", "ok", "ok"], "bloc d'une autre version que celle du moteur : lequel mettre à jour", said)
+    ap.level = lambda: {"tb303": []}
     y.S["fwd"] = {"synth": True, "connected": True}
     a = y.keyboard()
     y.S["fwd"] = {"tb303": True, "connected": True}

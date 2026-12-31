@@ -17,6 +17,8 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
   recherche de secrets, `SECURITY.md`, `CONTRIBUTING.md`, formulaires de tickets
 - [x] **12. Le cœur garant des projets** (2026-12-31) : aucun plugin livré sans approbation, liée à son contenu exact ; examen du code, du
   contrat et mesures sur le banc ; `suite` et `livrer` coordonnent les trois dépôts, jamais en arrière
+- [ ] **25. Rien d'invisible entre sessions** (2026-12-31, écrit, à fusionner) : `suite` montre aussi les chantiers sans commit, les travaux
+  d'un seul projet, un même plugin changé à deux endroits et la version qu'un projet prépare ; `pi` dit ce qui est installé sur un Pi
 
 ## Plugins
 

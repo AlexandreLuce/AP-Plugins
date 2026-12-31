@@ -1,10 +1,10 @@
 """Essais de la coordination : un faux AudioPiTx et un faux AudioPiRx à côté d'une copie de ce dépôt, avec leurs origines.
 python tests/test_coordination.py"""
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import http.server, json, os, shutil, subprocess, sys, tempfile, threading, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from coeur import contrat, source  # noqa: E402
+from coeur import contrat, source, suivi  # noqa: E402
 
 MAJ = """import json, sys
 v = {p: 1 for p in ()}
@@ -147,6 +147,107 @@ class Coordination(unittest.TestCase):
         code, t = self.apx("chantier", "delay", "--fermer")
         self.assertEqual(code, 0, t)
         self.assertFalse(os.path.isdir(c) or os.path.isdir(lie) or os.path.isdir(self.rx + "-delay"))
+
+    def test_ouverts(self):
+        """Un chantier sans commit se voit, sans étape à faire ; le même plugin changé à deux endroits est signalé avant tout commit."""
+        for p in ("delay", "echo"):
+            self.assertEqual(self.apx("chantier", p, "--projets")[0], 0)
+        a, b = (os.path.join(self.haut, "AP-Plugins-chantiers", p) for p in ("delay", "echo"))
+        t = self.apx("suite")[1]
+        self.assertIn("plugin/delay : ouvert, rien de validé encore (AP-Plugins, AudioPiTx, AudioPiRx)", t)
+        self.assertNotIn("ATTENTION", t)
+        self.assertNotIn("[plugin/", t)
+        self.version(a, "siren", "80.0.0")
+        self.version(b, "siren", "81.0.0")
+        source.ecrire(self.tx + "-delay", {"engine/moteur.c": b"/* a */\n"})
+        source.ecrire(self.tx + "-echo", {"engine/moteur.c": b"/* b */\n"})
+        code, t = self.apx("suite")
+        self.assertEqual(code, 0, t)
+        self.assertIn("plugin/delay : ouvert, rien de validé encore (AP-Plugins : 1 fichier(s) changé(s), AudioPiTx : 1", t)
+        self.assertIn("ATTENTION, AP-Plugins : siren est changé dans plugin/delay et plugin/echo", t)
+        self.assertIn("ATTENTION, AudioPiTx : engine/moteur.c est changé dans plugin/delay et plugin/echo", t)
+        self.assertNotIn("[plugin/", t)
+        self.valider(a)                                         # l'un validé, l'autre non : toujours signalé, une seule fois
+        t = self.apx("suite")[1]
+        self.assertEqual(t.count("siren est changé"), 1, t)
+        self.valider(b)                                         # les deux validés : c'est la fusion essayée qui parle
+        t = self.apx("suite")[1]
+        self.assertIn("CONFLIT à prévoir entre plugin/delay et plugin/echo (siren)", t)
+        self.assertNotIn("siren est changé", t)
+        for d in (a, b):                                        # validés tous deux, puis retouchés sans valider : la fusion ne le voit pas
+            source.ecrire(d, {"NOTES.md": d.encode()})
+        t = self.apx("suite")[1]
+        self.assertIn("ATTENTION, AP-Plugins : NOTES.md est changé dans plugin/delay et plugin/echo", t)
+        self.assertNotIn("siren est changé", t)
+
+    def test_un_seul_projet(self):
+        """Une branche d'un projet qui n'existe pas ici se voit ; un dossier propre et fini, non."""
+        self.git(self.rx, "worktree", "add", "-q", "-b", "vumetre", self.rx + "-vumetre", "origin/main")
+        self.assertIn("Aucun travail en cours", self.apx("suite")[1])
+        source.ecrire(self.rx + "-vumetre", {"engine/moteur.c": b"/* vu */\n"})
+        self.valider(self.rx + "-vumetre")
+        t = self.apx("suite")[1]
+        self.assertIn("vumetre : AudioPiRx seulement ; contrôles inconnus ; pas poussé", t)
+        self.assertNotIn("[vumetre]", t)
+
+    def test_version(self):
+        """Version annoncée par main, face à celles qui sont publiées ; sans GitHub, « inconnue », jamais une erreur."""
+        self.assertIsNone(suivi.version(self.rx, "origin/main", ["v0.4.1"]))
+        source.ecrire(self.rx, {"release.json": b'{"release": "0.4.2"}\n'})
+        self.valider(self.rx)
+        self.git(self.rx, "push", "-q", "origin", "main")
+        self.assertIn("VERSION 0.4.2 EN PRÉPARATION, la dernière publiée est la 0.4.1", suivi.version(self.rx, "origin/main", ["v0.4.1", "v0.4.0"]))
+        self.assertIn("rien n'est encore publié", suivi.version(self.rx, "origin/main", []))
+        self.assertIn("AudioPiRx : version 0.4.2, publication inconnue", self.apx("suite")[1])
+        self.git(self.rx, "tag", "v0.4.2")                      # étiquetée ne veut pas dire publiée (brouillon)
+        self.assertIn("EN PRÉPARATION", suivi.version(self.rx, "origin/main", ["v0.4.1"]))
+        self.assertEqual("version 0.4.2 publiée", suivi.version(self.rx, "origin/main", ["v0.4.2", "v0.4.1"]))
+        source.ecrire(self.rx, {"release.json": b"abime"})
+        self.valider(self.rx)
+        self.assertIsNone(suivi.version(self.rx, "main", None))
+
+    def test_pi(self):
+        """Ce qui tourne sur un Pi : lu, jamais changé ; un Pi muet n'empêche pas de lire l'autre."""
+        demandes, midi = [], source.versions(source.generer("rx"))["midi"]
+        etat = {"/api/level": {"version": "0.4.0"},
+                "/api/update": {"checked": 1, "installed": {"repo": "x/AudioPiRx", "release": "0.4.0", "components": {
+                    "page": "0.4.0", "engine": "0.4.0", "plugin:midi": midi}}}}
+
+        class Page(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                demandes.append((self.command, self.path))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(etat[self.path]).encode())
+
+            def log_message(self, *_):
+                pass
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Page)
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        ici = f"127.0.0.1:{s.server_port}"
+        source.ecrire(self.rx, {"release.json": b'{"release": "0.4.2"}\n'})
+        self.valider(self.rx)
+        self.git(self.rx, "push", "-q", "origin", "main")
+        code, t = self.apx("pi", "127.0.0.1:9", ici)
+        self.assertEqual(code, 1, t)
+        self.assertIn("127.0.0.1:9 : page injoignable", t)
+        self.assertIn("AudioPiRx 0.4.0, page 0.4.0, moteur 0.4.0 (en marche : 0.4.0)", t)
+        self.assertIn("ÉCART : version 0.4.0 installée, 0.4.2 dans le main du projet", t)
+        self.assertNotIn("plugin midi", t)
+        etat["/api/update"]["installed"].update(release="0.4.2")
+        code, t = self.apx("pi", ici)
+        self.assertEqual((code, "à jour" in t), (0, True), t)
+        etat["/api/update"]["job"] = {"state": "running", "started": 1}
+        code, t = self.apx("pi", ici)
+        self.assertEqual((code, "MISE À JOUR EN COURS" in t, "à jour\n" in t), (1, True, False), t)
+        etat["/api/update"]["installed"]["components"].update({"engine": "0.4.2", "plugin:midi": "1.0.0"})
+        t = self.apx("pi", ici)[1]
+        self.assertIn("moteur en marche 0.4.0, installé 0.4.2", t)
+        self.assertIn(f"plugin midi 1.0.0, {midi} publié ici", t)
+        self.assertEqual({m for m, _ in demandes}, {"GET"})
+        self.assertIn("adresse IP ou nom", self.apx("pi", "a/b?c")[1])
 
     def test_moteur(self):
         """Un plugin dont le son est fait par le moteur n'est pas livré à un projet qui ne le connaît pas."""

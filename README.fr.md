@@ -65,7 +65,8 @@ python tools/apx.py controler --chantiers                 # de même, avec tous 
 python tools/apx.py banc --essai                          # chaque plugin tourne, sert sa page, accepte ses actions
 python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lui-même
 python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du MPK mini mk2 (simulé)
-python tests/test_tr808.py                               # la boîte à rythmes 808 : programmes, motifs, séquenceur, MIDI, page
+python tests/test_tb303.py                                # la basse acid : motifs, horloge, clavier, liaison avec la surface MIDI
+python tests/test_tr808.py                                # la boîte à rythmes 808 : programmes, motifs, séquenceur, MIDI, page
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
 python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, quand le projet change ce qu'il offre
 ```
@@ -82,6 +83,7 @@ python tools/apx.py approbations                          # ce qui est livré sa
 
 ```sh
 python tools/apx.py suite                     # travaux en cours dans les trois dépôts, et quoi faire maintenant, dans l'ordre
+python tools/apx.py pi 192.168.1.20            # ce qui est installé sur un Pi, face aux versions publiées (lecture seule)
 python tools/apx.py livrer                    # prépare la mise à jour de chaque projet dans un dossier à part (--pousser : la pousse)
 python tools/apx.py versions                  # chaque plugin : ici, publié, dans chaque projet
 python tools/apx.py etat ../AudioPiTx         # ce qui diffère dans un projet
@@ -129,6 +131,7 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `signal-webhook` Alerte de signal | ✓ | ✓ | textes |
 | `siren` Sirène dub | ✓ | ✓ | aucune |
 | `synth` Synthé analogique | ✓ | ✓ | textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
+| `tb303` Basse acid (esprit TB-303) | essai | essai | textes ; le son et le séquenceur sont calculés par le moteur du projet, avec `tb303.h` |
 | `tr808` Boîte à rythmes 808 | essai | essai | textes ; le son est fabriqué par le moteur du projet, avec `tr808.h` |
 | `wled` WLED Audio Sync | ✓ | ✓ | textes |
 | `bluetooth` Émetteur Bluetooth | ✓ | | |
