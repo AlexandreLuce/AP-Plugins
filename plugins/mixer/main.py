@@ -1,22 +1,24 @@
 # [tx]
-"""Mixage : le moteur audio mélange deux voies, l'entrée son et la sirène dub, et les retours des effets (filtre résonant,
+"""Mixage : le moteur audio mélange deux voies, l'entrée son et les instruments, et les retours des effets (filtre résonant,
 délai, écho, réverbération), chacun nourri par ses départs, à la place des effets en série ; la console affiche la table
 tant que ce plugin est activé. Le plugin publie son état, garde les 3 préréglages (rappel et enregistrement, depuis la
 console ou la carte du plugin), applique le routage choisi dans ses réglages et répond à ses boutons (bypass, par défaut)."""
 # [rx]
-"""Mixage : le moteur audio mélange quatre voies, les sources A, B et C de la zone et la sirène dub, et les retours des
+"""Mixage : le moteur audio mélange quatre voies, les sources A, B et C de la zone et les instruments, et les retours des
 effets (filtre résonant, délai, écho, réverbération), chacun nourri par ses départs, à la place des effets en série ; la
 console affiche la table tant que ce plugin est activé. Le plugin publie son état, garde les 3 préréglages (rappel et
 enregistrement, depuis la console ou la carte du plugin), applique le routage choisi dans ses réglages et répond à ses boutons (bypass, par défaut)."""
 # [/]
 import audiopixx_plugin as ap
 
+# Voie des instruments (sirène dub, sons 8 bits, synthé…) : ses clés gardent leur nom d'origine, « sir », celui du moteur, des
+# préréglages enregistrés et des correspondances MIDI
 OFF = -40.0                                             # fader tout en bas : fermé
 # [tx]
 CHANNELS, EFFECTS = ("in", "sir"), ("flt", "dly", "echo", "rev")
 # [rx]
 CHANNELS, EFFECTS = ("a", "b", "c", "sir"), ("flt", "dly", "echo", "rev")
-SOURCES = CHANNELS[:3]                                  # sources de la zone ; la sirène vient après
+SOURCES = CHANNELS[:3]                                  # sources de la zone ; les instruments viennent après
 # [/]
 MUTES = tuple(f"mix_{x}_mute" for x in CHANNELS + EFFECTS)
 # Un préréglage : faders, départs, retours et coupures ; ni le bypass, ni le routage (réglages du plugin)
@@ -77,7 +79,9 @@ def db(v):
     return f"{v:+g}".replace("-", "−").replace(".", ",") if v else "0"
 
 
-def fader(v, mute):
+def fader(v, mute, many=False):
+    if many:                                            # les instruments
+        return "coupés" if mute else "fermés" if v <= OFF else f"{db(v)} dB"
     return "coupée" if mute else "fermée" if v <= OFF else f"{db(v)} dB"
 
 
@@ -87,7 +91,7 @@ def named(e, x):
 
 def channel(v, c):
     """« −3 dB, délai 60 %, réverb 35 % » ; voie coupée : rien d'autre à dire."""
-    out = [fader(v.get(f"mix_{c}_level", 0), v.get(f"mix_{c}_mute"))]
+    out = [fader(v.get(f"mix_{c}_level", 0), v.get(f"mix_{c}_mute"), c == "sir")]
     if not v.get(f"mix_{c}_mute"):
         out += [named(e, f"{round(v[f'mix_{c}_{e}'])} %") for e in EFFECTS if round(v.get(f"mix_{c}_{e}", 0))]
     return ", ".join(out)
@@ -107,11 +111,11 @@ def returns(v):
 
 def describe(v):
 # [tx]
-    out, r = [f"entrée {channel(v, 'in')}", f"sirène {channel(v, 'sir')}"], returns(v)
+    out, r = [f"entrée {channel(v, 'in')}", f"instruments {channel(v, 'sir')}"], returns(v)
 # [rx]
     src, r = [channel(v, c) for c in SOURCES], returns(v)
     out = ([f"sources {src[0]}"] if len(set(src)) == 1 else [f"source {c.upper()} {s}" for c, s in zip(SOURCES, src)])
-    out.append(f"sirène {channel(v, 'sir')}")
+    out.append(f"instruments {channel(v, 'sir')}")
 # [/]
     return " ; ".join(out + ([f"retours {r}"] if r != "0 dB" else []))
 
@@ -129,10 +133,10 @@ def show(eq):
     data = {"bypass": bool(eq.get("mix_bypass")), **PRESETS.data(eq)}
     ap.status("En bypass : effets en série" if eq.get("mix_bypass") else "En service", True, data=data,
 # [tx]
-              Entrée=channel(eq, "in"), Sirène=channel(eq, "sir"), Retours=returns(eq), Préréglage=PRESETS.label(eq))
+              Entrée=channel(eq, "in"), Instruments=channel(eq, "sir"), Retours=returns(eq), Préréglage=PRESETS.label(eq))
 # [rx]
               **{f"Source {c.upper()}": channel(eq, c) for c in SOURCES},
-              Sirène=channel(eq, "sir"), Retours=returns(eq), Préréglage=PRESETS.label(eq))
+              Instruments=channel(eq, "sir"), Retours=returns(eq), Préréglage=PRESETS.label(eq))
 # [/]
 
 
