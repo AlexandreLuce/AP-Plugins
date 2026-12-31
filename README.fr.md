@@ -65,7 +65,7 @@ python tools/apx.py controler --chantiers                 # de même, avec tous 
 python tools/apx.py banc --essai                          # chaque plugin tourne, sert sa page, accepte ses actions
 python tests/tout.py                                      # tous les essais ci-dessous sauf le dernier, plusieurs à la fois
 python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lui-même
-python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du MPK mini mk2 (simulé)
+python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du premier MPK mini, 2010 (simulé)
 python tests/test_tb303.py                                # la basse acid : motifs, horloge, clavier, liaison avec la surface MIDI
 python tests/test_tr808.py                                # la boîte à rythmes 808 : programmes, motifs, séquenceur, MIDI, page
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles

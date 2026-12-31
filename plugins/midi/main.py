@@ -441,8 +441,9 @@ def mpk_decode(d):
     """Programme du MPK mini (102 octets) -> dictionnaire lisible."""
     pads = [{"note": d[14 + 4 * i], "cc": d[15 + 4 * i], "pc": d[16 + 4 * i], "toggle": d[17 + 4 * i]} for i in range(16)]
     knobs = [{"cc": d[78 + 3 * i], "min": d[79 + 3 * i], "max": d[80 + 3 * i]} for i in range(8)]
-    return {"prog": d[0], "pad_ch": d[1], "key_ch": d[2], "octave": d[3] - 4, "transpose": d[4] - 12, "tempo": d[11] * 128 + d[12],
-            "arp": [MPK_DIV[d[6] & 7], MPK_ARP[min(d[7], 5)], d[13] + 1], "arp_ext": d[5] == 1,
+    return {"prog": d[0], "pad_ch": d[1], "key_ch": d[2], "octave": d[3] - 4, "transpose": d[4] - 12 if d[4] <= 24 else "?", "tempo": d[11] * 128 + d[12],
+            "arp": [MPK_DIV[d[6]] if d[6] < 8 else "?", MPK_ARP[d[7]] if d[7] < 6 else "?", d[13] if d[13] < 4 else "?"],
+            "arp_ext": bool(d[5]) if d[5] < 2 else "?",               # « ? » : octet hors de ce que la notice prévoit
             "pads": pads, "knobs": knobs}
 
 
@@ -2539,7 +2540,7 @@ def board(e):
         return {"key": kstr(key), "label": label, "kind": kind, "accept": accept(key[0]), "fn": fn, "fixed": key in OVER,
                 "short": SHORT[fn] if fn else "", "value": fn_text(fn, e) if fn else "", "v": LIVE["v"].get(key)}
     ins = next((x.name for x in INSTR.values() if x is player(("note", kch, 0))), "") if not sir_ch(kch) else "Sirène"
-    return {"model": "mk1" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + (12 * g["octave"] + g["transpose"] if g else 0),
+    return {"model": "mk1" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + (12 * g["octave"] + (g["transpose"] if g["transpose"] != "?" else 0) if g else 0),
             "pad_cc": [x["cc"] for x in g["pads"]] if g else [],
             "plays": ins, "knobs": [item(k, f"K{i + 1}", "knob") for i, k in enumerate(ph["knobs"][:8])],
             "pads": [item(k, f"Pad {i + 1}", "pad") for i, k in enumerate(ph["pads"][:16])],

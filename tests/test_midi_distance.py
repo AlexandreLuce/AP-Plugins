@@ -345,8 +345,13 @@ def etat_allume(tree):
           and b["pad_cc"] == [progs[4][15 + 4 * i] for i in range(16)] and b["low"] == 48 and b["plays"] == "Synthé", "dessin : boutons, pads et clavier du programme choisi", b)
     d.S["prog"] = 3
     g = d.S["programs"][3]
-    check((g["octave"], g["transpose"], g["tempo"], g["arp"], g["arp_ext"]) == (1, -2, 140, ["1/8T", "RAND", 3], True) and d.state_json()["board"]["low"] == 58,
+    check((g["octave"], g["transpose"], g["tempo"], g["arp"], g["arp_ext"]) == (1, -2, 140, ["1/8T", "RAND", 2], True) and d.state_json()["board"]["low"] == 58,
           "programme : octave, transposition et arpégiateur, comme dans la notice", g)
+    faux = d.mpk_decode([3, 9, 0, 4, 99, 2, 8, 6, *progs[3][8:13], 4, *progs[3][14:]])
+    check((faux["transpose"], faux["arp"], faux["arp_ext"]) == ("?", ["?", "?", "?"], "?"), "octets hors de la notice : inconnus, pas supposés", faux)
+    d.S["programs"][3] = faux
+    check(d.state_json()["board"]["low"] == 48, "transposition inconnue : dessin sans décalage")
+    d.S["programs"][3] = g
     d.S["prog"] = 4
 
     # ---- « Jouer avec »
