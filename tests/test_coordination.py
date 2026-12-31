@@ -208,7 +208,7 @@ class Coordination(unittest.TestCase):
 
     def test_pi(self):
         """Ce qui tourne sur un Pi : lu, jamais changé ; un Pi muet n'empêche pas de lire l'autre."""
-        demandes, midi = [], source.versions(source.generer("rx"))["midi"]
+        demandes, suivantes, midi = [], [], source.versions(source.generer("rx"))["midi"]
         etat = {"/api/level": {"version": "0.4.0"},
                 "/api/update": {"checked": 1, "installed": {"repo": "x/AudioPiRx", "release": "0.4.0", "components": {
                     "page": "0.4.0", "engine": "0.4.0", "plugin:midi": midi}}}}
@@ -218,7 +218,8 @@ class Coordination(unittest.TestCase):
                 demandes.append((self.command, self.path))
                 self.send_response(200)
                 self.end_headers()
-                self.wfile.write(json.dumps(etat[self.path]).encode())
+                r = suivantes.pop(0) if suivantes and self.path == "/api/update" else etat[self.path]
+                self.wfile.write(r if isinstance(r, bytes) else json.dumps(r).encode())
 
             def log_message(self, *_):
                 pass
@@ -246,6 +247,20 @@ class Coordination(unittest.TestCase):
         t = self.apx("pi", ici)[1]
         self.assertIn("moteur en marche 0.4.0, installé 0.4.2", t)
         self.assertIn(f"plugin midi 1.0.0, {midi} publié ici", t)
+        # réponse inattendue : dite, jamais un plantage, et le Pi suivant est lu quand même
+        bon = etat["/api/update"]
+        bon.pop("job")
+        bon["installed"]["components"] = {"engine": "0.4.0"}
+        illisibles = [[], "texte", 3, None, b"<html>", b"", b"[" * 100000]
+        inconnus = [{"installed": i} for i in ([], "texte", {"repo": 3})]
+        suivantes[:] = [*illisibles, *inconnus, bon]
+        code, t = self.apx("pi", *[ici] * len(suivantes))
+        self.assertEqual((code, t.count("illisible"), t.count("ni AudioPiTx ni AudioPiRx"), t.count("  à jour\n")), (1, 7, 3, 1), t)
+        etat["/api/level"] = []
+        suivantes[:] = [{"checked": mal, "job": ["x"], "installed": {"repo": "x/AudioPiRx", "release": "0.4.2", "components": [1]}}
+                        for mal in ("hier", [1], 1e300)]
+        code, t = self.apx("pi", *[ici] * 3)
+        self.assertEqual((code, t.count("nouvelle version : date illisible"), t.count("ÉCART : liste des composants installés illisible")), (1, 3, 3), t)
         self.assertEqual({m for m, _ in demandes}, {"GET"})
         self.assertIn("adresse IP ou nom", self.apx("pi", "a/b?c")[1])
 
