@@ -125,6 +125,38 @@ def child(tree, run):
 
     out = [e for x in ([0x90, 60], [0xF8, 100, 62], [90, 0xF0, 1, 2, 0xF7, 63, 3], [0xC0, 4, 5]) for e in PARSER.feed(x)] if (PARSER := y.Parser()) else []
     check(out == [(0x90, 0, 60, 100), (0x90, 0, 62, 90), (0xC0, 0, 4), (0xC0, 0, 5)], "flux MIDI : statut courant, horloge intercalée, SysEx sauté, changements de programme", out)
+
+    # messages reçus par la prise : aucun n'arrête le fil qui les lit (fausse prise : l'essai passe aussi sous Windows)
+    class Fil:
+        AF_UNIX = SOCK_DGRAM = 0
+        todo = [b'j{"set":{"level":1' + b"0" * 400 + b"}}", b'j{"keys":[40],"id":"a","vel":1' + b"0" * 400 + b"}", b"j" + b"[" * 4000, b"j{\xff", b"m\x90", b"panne", b'j{"set":{"res":37}}']
+
+        def socket(self, *a):
+            return self
+
+        def bind(self, path):
+            open(path, "w").close()
+
+        def recv(self, n):
+            if not self.todo:
+                y.ap.stopping.set()
+                raise OSError("fini")
+            return self.todo.pop(0)
+    real, on, one = y.socket, y.ap.stopping, y.datagram
+
+    def datagram(b):
+        if b == b"panne":
+            raise ZeroDivisionError("défaut imprévu")
+        one(b)
+    y.socket, y.ap.stopping, y.datagram = Fil(), threading.Event(), datagram
+    try:
+        y.listener()
+        died = ""
+    except Exception as e:
+        died = repr(e)
+    y.socket, y.ap.stopping, y.datagram = real, on, one
+    os.unlink(y.SOCK)
+    check(not died and y.V["res"] == 37 and not Fil.todo, "prise locale : nombre démesuré, message abîmé, défaut imprévu : le suivant passe quand même", died)
     m(0xB0, 2, 70, 127); a = y.V["cut"]; m(0xB0, 2, 70, 0)
     check(a == 5000 and y.V["cut"] == 100 and y.S["preset"] == 0, "bouton du contrôleur : coupure d'un bout à l'autre, réglage modifié")
     y.command({"learn": "shuf"}); m(0xB0, 0, 21, 127)
@@ -142,7 +174,7 @@ def child(tree, run):
     w = y.V["wave"]; y.command({"wave": "toggle"})
     check(y.V["wave"] == 1 - w, "onde basculée")
     good = {"n": 1, "len": 16, "steps": [36] * 16}
-    bad = [{"set": {"cut": "x"}}, {"set": {"cut": float("nan")}}, {"set": {"cut": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"preset": 9}, {"pattern": 17}, {"pattern": True}, {"pattern": "1"},
+    bad = [{"set": {"cut": "x"}}, {"set": {"cut": float("nan")}}, {"set": {"cut": 10 ** 400}}, {"set": {"cut": -10 ** 400}}, {"keys": [60], "id": "a", "vel": 10 ** 400}, {"keys": [60], "id": "a", "vel": float("inf")}, {"set": {"cut": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"preset": 9}, {"pattern": 17}, {"pattern": True}, {"pattern": "1"},
            {"edit": 3}, {"edit": {**good, "n": 0}}, {"edit": {**good, "len": 17}}, {"edit": {**good, "len": True}}, {"edit": {**good, "steps": [36] * 15}}, {"edit": {**good, "steps": [36] * 15 + [4]}},
            {"edit": {**good, "steps": [36] * 15 + [36 | 768]}}, {"edit": {**good, "steps": [36] * 15 + [1 << 40]}}, {"edit": {**good, "steps": [36] * 15 + [-1]}}, {"edit": {**good, "steps": [36] * 15 + ["a"]}},
            {"copy": 0}, {"alea": 99}, {"run": 7}, {"run": "x"}, {"keys": [128], "id": "a"}, {"keys": [60]}, {"keys": [60], "id": "midi"}, {"learn": "x"}, {"cc": {"cut": 200}}, [1], "x", None]
@@ -162,11 +194,26 @@ def child(tree, run):
     v, p, n = dict(y.V), json.dumps(y.PATS), y.S["pat"]
     y.V.update(y.DEFAULT); y.PRESETS.clear(); y.PATS.clear(); y.S["pat"] = 9; y.load()
     check(os.stat(y.SAVE_FILE).st_mtime_ns == was and y.V == v and json.dumps(y.PATS) == p and y.S["pat"] == n and y.PRESETS[2]["name"] == "Essai", "état gardé d'un démarrage à l'autre ; rien d'écrit s'il n'a pas changé")
-    for txt in ('{"v": {"cut": "x"}, "presets": 3}', '{"v": {}, "presets": [], "pats": [{"len": 99}], "cc": {}}', "[", "3"):
+    for txt in ('{"v": {"cut": "x"}, "presets": 3}', '{"v": {}, "presets": [], "pats": [{"len": 99}], "cc": {}}', "[", "3", '{"v": {}, "presets": [], "pat": Infinity, "cc": {}}', '{"v": {"cut": 1' + "0" * 400 + '}, "presets": [], "cc": {}}', '{"v": {}, "cc": {"cut": 1e999}}', "[" * 100000):
         with open(y.SAVE_FILE, "w") as f:
             f.write(txt)
         y.PRESETS.clear(); y.PATS.clear(); y.load()
         check(len(y.PRESETS) == 8 and len(y.PATS) == 16, f"fichier abîmé : le plugin démarre quand même ({txt[:12]})")
+    # enregistrements en même temps, puis impossible, puis de nouveau possible
+    logs, y.ap.log = [], lambda *a: logs.append(a)
+    th = [threading.Thread(target=lambda i=i: [(y.V.update(res=(i * 20 + k) % 100), y.save()) for k in range(20)]) for i in range(4)]
+    [t.start() for t in th]; [t.join() for t in th]
+    good = json.loads(read(y.SAVE_FILE))["v"] == y.V or (y.save(), json.loads(read(y.SAVE_FILE))["v"] == y.V)[1]
+    check(good and not logs and not y.S["error"], "quatre enregistrements en même temps : aucun raté", logs[:2])
+    dest, y.SAVE_FILE = y.SAVE_FILE, os.path.join(y.SAVE_FILE + ".absent", "x")
+    y.save()
+    a, y.SAVE_FILE = y.S["error"], dest
+    y.save()
+    b = y.S["error"]
+    y.UNSAVED[0], y.S["error"] = "vieille", "autre"
+    y.save()
+    check("non enregistrés" in a and b == "" and y.S["error"] == "autre", "enregistrement raté : dit, puis effacé dès qu'il réussit ; une autre erreur reste", (a, b, y.S["error"]))
+    y.S["error"] = ""
     y.command({"factory": 1})
     check([x["name"] for x in y.PRESETS] == [n for n, _ in y.FACTORY] and all(y.clean(k, x) == x for _, p in y.FACTORY for k, x in p.items()) and y.PATS == [y.clean_pattern(x) for x in y.STOCK] and len(y.STOCK) == 16,
           "sons et motifs d'usine : au complet, dans les bornes")
@@ -218,8 +265,8 @@ def child(tree, run):
     check(st == 200 and b"function Acid" in d and b".tb-case" in d and b"/* panneau" not in d, "page : façade comprise")
     ok = {"X-Tb303": "1"}
     codes = [req("POST", "/api/tb303", '{"set":{"res":12}}', ok)[0], req("POST", "/api/tb303", '{"set":{"res":13}}')[0], req("POST", "/api/tb303", "{", ok)[0], req("POST", "/api/tb303", '{"pattern":99}', ok)[0],
-             req("POST", "/api/tb303", "[" * 4000, ok)[0], req("POST", "/api/tb303", " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", "/api/tb303")[0]]
-    check(codes == [200, 403, 400, 400, 400, 400, 404, 200] and y.V["res"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
+             req("POST", "/api/tb303", "[" * 4000, ok)[0], req("POST", "/api/tb303", " " * 5000, ok)[0], req("POST", "/api/tb303", '{"set":{"res":1' + "0" * 400 + "}}", ok)[0], req("GET", "/api/x")[0], req("GET", "/api/tb303")[0]]
+    check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["res"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
     srv.shutdown()
 
     # plugin MIDI : mêmes bornes, boutons et pads
