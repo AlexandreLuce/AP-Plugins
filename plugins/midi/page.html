@@ -309,12 +309,12 @@ function drawBoard() {
     if (white) w++;
   }
   const side = i => `<button type="button" class="${i.fixed ? "fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}">${B.model === "mk1" ? '<i data-t="SUSTAIN"></i>' : esc(i.label)}<br><b>${i.fn ? esc(i.short) : "libre"}</b></button>`;
-  const mk1 = B.model === "mk1", t = x => `<span data-t="${x}"></span>`;
-  const bk = (n, name) => `<button type="button" data-bank="${n}" class="${bank === n ? "on" : ""}" aria-label="Pads · banque ${"AB"[n]}" data-t="${name}"></button>`;
+  const mk1 = B.model === "mk1";
+  const on = n => bank === n ? "on" : "";
   const h = `<div class="mpk${mk1 ? " mk1" : ""}"><div class="mtop">
-    ${mk1 ? `<div class="mleft"><h6 data-t="PAD CONTROLS"></h6>${bk(0, "PAD BANK 1")}${bk(1, "PAD BANK 2")}<span class="${padMode === "cc" ? "lit" : ""}" data-t="CC"></span><span class="${padMode === "pc" ? "lit" : ""}" data-t="PROG CHANGE"></span><h6 data-t="ARPEGGIATOR"></h6><span class="r" data-t="ON/OFF"></span><span class="r" data-t="TAP TEMPO"></span>${side(B.sustain)}${t("PROGRAM")}${t("OCTAVE ▼")}${t("OCTAVE ▲")}</div>`
+    ${mk1 ? `<div class="mleft"><h6 data-t="PAD CONTROLS"></h6><button type="button" data-bank="0" class="${on(0)}" aria-label="Pads · banque A" data-t="PAD BANK 1"></button><button type="button" data-bank="1" class="${on(1)}" aria-label="Pads · banque B" data-t="PAD BANK 2"></button><span class="${padMode === "cc" ? "lit" : ""}" data-t="CC"></span><span class="${padMode === "pc" ? "lit" : ""}" data-t="PROG CHANGE"></span><h6 data-t="ARPEGGIATOR"></h6><span class="r" data-t="ON/OFF"></span><span class="r" data-t="TAP TEMPO"></span>${side(B.sustain)}<span data-t="PROGRAM"></span><span data-t="OCTAVE ▼"></span><span data-t="OCTAVE ▲"></span></div>`
       : `<div><div class="joy" id="joy"><i></i></div><div class="jbt">${side(B.bend)}${side(B.mod)}${side(B.sustain)}</div></div>`}
-    <div>${mk1 ? "" : `<div class="mbt">${bk(0, "PADS A")}${bk(1, "PADS B")}${t("CC")}${t("PROG CHANGE")}${t("PROG SELECT")}</div>`}
+    <div>${mk1 ? "" : `<div class="mbt"><button type="button" data-bank="0" class="${on(0)}" aria-label="Pads · banque A" data-t="PADS A"></button><button type="button" data-bank="1" class="${on(1)}" aria-label="Pads · banque B" data-t="PADS B"></button><span data-t="CC"></span><span data-t="PROG CHANGE"></span><span data-t="PROG SELECT"></span></div>`}
       <div class="mpads">${pads.map(i => `<div class="mpad${i.fixed ? " fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}" title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div>
     <div>${mk1 ? '<div class="mname" data-t="MPK mini"></div>' : ""}<div class="mkns">${B.knobs.map(i => `<div class="mkn${i.fixed ? " fixed" : ""}" data-key="${esc(i.key)}" data-accept="${i.accept}" data-kind="${i.kind}" data-fixed="${i.fixed ? 1 : ""}" title="${esc(i.label + " · " + i.key)}"><span class="mlab">${esc(i.label)}</span><i></i>${fn(i)}<span class="mval">${esc(i.value)}</span></div>`).join("")}</div></div></div>
     ${mk1 ? `<div class="mtags">${tags.join("")}</div>` : ""}<div class="mkeys">${keys.join("")}</div>
