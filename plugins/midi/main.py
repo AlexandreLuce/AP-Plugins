@@ -408,6 +408,8 @@ ABBR = {"gain": "Gain", "sel_gain": "Sel dB", "sel_freq": "Sel Hz", "sel_q": "Se
         "sir_depth": "SirPrf", "sir_sweep": "SirGli", "sir_release": "SirRel", "sir_tone": "SirTon", "sir_level": "SirNiv",
         "syn_cut": "SynHz", "syn_res": "SynRes", "syn_env": "SynEnv", "syn_fd": "SynDec", "syn_aa": "SynAtt", "syn_ar": "SynRel",
         "syn_glide": "SynGli", "syn_drive": "SynSat", "syn_lr": "SynVit", "syn_mod": "SynMod", "syn_level": "SynNiv",
+        "smp_pvol": "SmpPad", "smp_ptune": "SmpTun", "smp_swing": "SmpSwg", "smp_tempo": "SmpBPM", "smp_quant": "SmpQtz", "smp_bars": "SmpMes",
+        "smp_level": "SmpNiv",
         "tb_cut": "BasHz", "tb_res": "BasRes", "tb_env": "BasEnv", "tb_decay": "BasDec", "tb_acc": "BasAcc", "tb_drive": "BasSat",
         "tb_slide": "BasGli", "tb_tempo": "BasBPM", "tb_shuf": "BasShu", "tb_trans": "BasTrp", "tb_level": "BasNiv",
         **{f"tr_{_k}": "808" + _s for _k, _, _s in TR_KNOBS}}
