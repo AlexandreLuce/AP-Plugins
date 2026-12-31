@@ -4,7 +4,7 @@ coupures, deux appareils à la fois, un MPK mini simulé au bout de la liaison, 
 
     python3 tests/test_midi_distance.py
 """
-import base64, hashlib, json, os, re, socket, ssl, subprocess, sys, tempfile, threading, time
+import base64, hashlib, json, os, re, select, socket, ssl, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -48,11 +48,12 @@ def libre():
 
 
 class Client:
-    """Le navigateur : TLS, requête, trames."""
+    """Le navigateur : TLS, requête, trames. Un fil peut envoyer pendant qu'un autre lit : jamais tous deux dans la connexion TLS."""
     def __init__(self, port, origin=None, auth=AUTH, path="/ws?name=MPK%20mini%202&by=Windows%2C%20Edge", ws=True, extra=()):
         ctx = ssl._create_unverified_context()
         self.s = ctx.wrap_socket(socket.create_connection(("127.0.0.1", port), 5))
         self.s.settimeout(5)
+        self.lock = threading.Lock()
         host, self.key = f"127.0.0.1:{port}", base64.b64encode(os.urandom(16)).decode()
         h = [f"GET {path} HTTP/1.1", f"Host: {host}", *extra]
         if auth:
@@ -76,15 +77,29 @@ class Client:
         flag = 0x80 if mask else 0
         head = bytes([fin | op, flag | n]) if n < 126 else bytes([fin | op, flag | 126]) + n.to_bytes(2, "big") if n < 65536 \
             else bytes([fin | op, flag | 127]) + n.to_bytes(8, "big")
-        self.s.sendall(head + m + (bytes(b ^ m[i & 3] for i, b in enumerate(data)) if mask else data))
+        data = head + m + (bytes(b ^ m[i & 3] for i, b in enumerate(data)) if mask else data)
+        with self.lock:
+            self.s.settimeout(5)
+            self.s.sendall(data)
 
     def recv(self, timeout=5.0, pong=True):
         """Prochain message (code, données) hors surveillance ; None à la fin de la liaison."""
-        self.s.settimeout(timeout)
+        end = time.monotonic() + timeout
+
+        def more():
+            while time.monotonic() < end:
+                with self.lock:
+                    self.s.settimeout(0)
+                    try:
+                        return self.s.recv(4096)
+                    except (ssl.SSLWantReadError, BlockingIOError):
+                        pass
+                select.select([self.s], [], [], 0.05)
+            raise TimeoutError
         try:
             while True:
                 while len(self.buf) < 2 or len(self.buf) < 2 + (self.buf[1] if self.buf[1] < 126 else 2 + int.from_bytes(self.buf[2:4], "big")):
-                    d = self.s.recv(4096)
+                    d = more()
                     if not d:
                         return None
                     self.buf += d
@@ -260,6 +275,17 @@ def etat_allume(tree):
         pass
     check(c.ended() and until(lambda: d.S["device"] is None), "débit sans limite : liaison fermée")
 
+    held, rate, D.Link.HELD, D.Link.RATE = D.Link.HELD, D.Link.RATE, 20000, 1 << 30
+    c = join()
+    ln, end = d.MIDI.fd, time.monotonic() + 20
+    try:
+        while time.monotonic() < end:                    # demande sans cesse, ne lit jamais les réponses
+            c.send(b"x" * 125, 9)
+    except OSError:
+        pass
+    check("trop lente" in ln.why and until(lambda: d.S["device"] is None), "client qui ne lit pas les réponses : liaison fermée", ln.why)
+    D.Link.HELD, D.Link.RATE = held, rate
+
     # ---- coupures
     c = join()
     got["synth"].clear()
@@ -286,7 +312,7 @@ def etat_allume(tree):
     bye = c.recv()
     while bye and bye[0] == 2:                            # demandes d'identité encore en route
         bye = c.recv()
-    check(bye and bye[0] == 1 and "remplacé" in json.loads(bye[1])["bye"] and OFF in got["synth"], "second appareil : le premier est prévenu, ses notes relâchées", bye)
+    check(bye and bye[0] == 1 and "remplacé" in json.loads(bye[1])["bye"] and until(lambda: OFF in got["synth"]), "second appareil : le premier est prévenu, ses notes relâchées", bye)
     check(until(lambda: d.S["device"] == "nanoKONTROL2" and d.S["detected"] == "nk2"), "second appareil : pris et reconnu", d.S["device"])
     c2.s.close()
     until(lambda: d.S["device"] is None)
@@ -361,6 +387,15 @@ def etat_allume(tree):
     check(d.MAP["layer"] == "synth", "Jouer avec : retenu au redémarrage")
     d.do_action({"action": "layer", "kind": None})
     check(json.dumps(d.entry()["mapping"]) == before and not any(x[4] == 0x61 for x in sent), "associations intactes, rien d'écrit dans le MPK")
+
+    d.do_action({"action": "layer", "kind": "acid"})
+    d.S["programs"][2] = d.mpk_decode(d.mpk_program("synth", [2, *progs[2][1:]]))
+    d.mpk_changed(2)
+    d.MAP["layer"] = "acid"
+    d.load_map()
+    check(d.MAP["layer"] is None, "programme dédié choisi sur le MPK : « Jouer avec » s'efface, au redémarrage aussi", d.MAP["layer"])
+    d.S["programs"][2] = d.mpk_decode(progs[2])
+    d.mpk_changed(4)
 
     # ---- dessin en direct
     n = d.live_since(0)["n"]

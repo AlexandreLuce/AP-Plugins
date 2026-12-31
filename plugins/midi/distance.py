@@ -124,6 +124,7 @@ class Link:
     dans le fil de la requête, seul à toucher la connexion TLS (deux fils à la fois sur une même connexion : interdit)."""
     MAX = 8192                              # octets par message : un SysEx de programme en fait une centaine
     RATE = 4000                             # messages, ou dizaines d'octets, par seconde : bien plus qu'un câble MIDI
+    HELD = 1 << 18                          # octets en attente d'envoi : un client qui ne lit pas ce qu'on lui répond est fermé
     PING, LOST = 2.0, 7.0                   # s : la page répond d'elle-même ; muette, elle est perdue (Wi-Fi coupé, veille)
 
     def __init__(self, sock, name, where):
@@ -194,9 +195,9 @@ class Link:
         del buf[:at + 4 + n]
         return op & 0x0F, bytes(b ^ mask[i & 3] for i, b in enumerate(data))
 
-    def run(self, buf=b""):
-        """Fait vivre la liaison jusqu'à sa fin. buf : octets déjà lus après la requête."""
-        s, buf, send = self.sock, bytearray(buf), bytearray()
+    def run(self):
+        """Fait vivre la liaison jusqu'à sa fin."""
+        s, buf, send = self.sock, bytearray(), bytearray()
         s.setblocking(False)
         heard = ping = time.monotonic()
         closing, count, since = 0.0, 0, heard
@@ -222,6 +223,8 @@ class Link:
                         del send[:s.send(send)]
                     except (ssl.SSLWantReadError, ssl.SSLWantWriteError, BlockingIOError):
                         pass
+                    if len(send) > self.HELD:
+                        raise ValueError("liaison à distance trop lente")
                 if not s.pending():
                     r, _, _ = select.select([s, self.wake_r], [s] if send else [], [], 0.5)
                     if self.wake_r in r:

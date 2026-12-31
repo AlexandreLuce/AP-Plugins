@@ -1932,9 +1932,12 @@ def mpk_changed(prog=None):
             return
         S["slots"], S["prog"] = slots, now
         rebuild()
-        if moved and kinds.get(now):                         # programme dédié choisi sur le MPK : il l'emporte
+        if moved and kinds.get(now) and MAP["layer"]:        # programme dédié choisi sur le MPK : il l'emporte
             MAP["layer"] = None
-            rebuild()
+            try:
+                save_map()
+            except OSError as e:
+                ap.log("Associations non enregistrées :", e)
     if moved:
         let_go()
 
@@ -2844,7 +2847,8 @@ FAR = {"error": ""}
 
 
 class FarPage(Page):
-    """La même page en HTTPS : un navigateur ne donne le MIDI qu'à une page sûre. Et la liaison WebSocket du contrôleur."""
+    """La même page en HTTPS : un navigateur ne donne le MIDI qu'à une page sûre. Et la liaison WebSocket du contrôleur.
+    L'accès est vérifié à l'ouverture de la liaison : ouverte, elle dure jusqu'à sa coupure, même si le mot de passe change."""
     timeout = 15                            # négociation TLS et requête : un visiteur muet est renvoyé, sans gêner les autres
     protocol_version = "HTTP/1.1"           # connexion gardée : pas une négociation TLS à chaque relevé
     disable_nagle_algorithm = True          # une note part aussitôt
