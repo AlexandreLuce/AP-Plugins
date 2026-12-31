@@ -17,8 +17,8 @@ This is a personal project with no guaranteed response time. A confirmed vulnera
 version of the plugin; tell us if you want to be credited.
 
 **Scope**: the plugins, their SDK and the tools of this repository. The plugin sandbox, the rights given to a plugin, the web page
-and the updates belong to each project: report those to [AudioPiTx](https://github.com/AlexandreLuce/AudioPiTx/security/advisories/new);
-for AudioPiRx, which has no private form yet, use the one here. Vulnerabilities in third-party software (FFmpeg, ZeroTier, BlueZ…)
+and the updates belong to each project: report those to [AudioPiTx](https://github.com/AlexandreLuce/AudioPiTx/security/advisories/new)
+or [AudioPiRx](https://github.com/AlexandreLuce/AudioPiRx/security/advisories/new). Vulnerabilities in third-party software (FFmpeg, ZeroTier, BlueZ…)
 should be reported to their authors.
 
 **Known limits, not vulnerabilities**: the devices are meant for a **local network**; plugin pages use plain HTTP and follow the
@@ -59,8 +59,8 @@ nouvelle version du plugin ; dites si vous voulez être cité.
 ## Ce qui est concerné
 
 Les plugins, leur SDK et les outils de ce dépôt. Le bac à sable, les droits donnés à un plugin, la page web et les mises à jour
-appartiennent à chaque projet : les signaler à [AudioPiTx](https://github.com/AlexandreLuce/AudioPiTx/security/advisories/new) ; pour
-AudioPiRx, qui n'a pas encore de formulaire privé, utiliser celui d'ici. Les failles des logiciels tiers (FFmpeg, ZeroTier, BlueZ…) se
+appartiennent à chaque projet : les signaler à [AudioPiTx](https://github.com/AlexandreLuce/AudioPiTx/security/advisories/new) ou à
+[AudioPiRx](https://github.com/AlexandreLuce/AudioPiRx/security/advisories/new). Les failles des logiciels tiers (FFmpeg, ZeroTier, BlueZ…) se
 signalent à leurs auteurs.
 
 **Limites connues**, qui ne sont pas des failles :
