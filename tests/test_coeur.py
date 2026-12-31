@@ -160,16 +160,18 @@ class Depot(unittest.TestCase):
         source.ecrire(p, {"web/audiopirx_plugins.py": b""})
         self.changer(self.d, "plugins/delay/main.py", '"""', '"""En cours. ')
         self.assertEqual(self.apx("deposer", p)[0], 0)
-        f = os.path.join(p, "plugins", "delay", "main.py")
+        f, note = os.path.join(p, "plugins", "delay", "main.py"), os.path.join(p, "plugins", "ap-plugins.json")
         self.assertNotIn(b"En cours", source.lire(f))
         self.assertFalse(os.path.exists(os.path.join(p, "plugins", "discord")))
         self.assertEqual(self.apx("etat", p)[0], 0)
+        self.assertNotIn(b"non_approuves", source.lire(note))
         code, t = self.apx("deposer", p, "--dossier")        # changé, donc plus approuvé
         self.assertNotEqual(code, 0)
         self.assertIn("delay : changé depuis son approbation", t)
         self.assertNotIn(b"En cours", source.lire(f))
         self.assertEqual(self.apx("deposer", p, "--dossier", "--essai")[0], 0)
         self.assertIn(b"En cours", source.lire(f))
+        self.assertEqual(json.loads(source.lire(note))["non_approuves"], ["delay"])        # les contrôles du projet le refusent
 
 
 class Banc(unittest.TestCase):

@@ -40,13 +40,14 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
 - [ ] **11. Dépôt signé** : aujourd'hui, `ap-plugins.json` dit d'où viennent les plugins, et chaque projet signe ses mises à jour
   (AudioPiTx) ; vérifier qu'un dépôt vient bien d'un commit publié pendant les contrôles de chaque projet
 
-- [ ] **13. Verrou dans les projets aussi** : leurs contrôles refuseraient un plugin de `plugins/` qui n'est pas approuvé ici. Aujourd'hui,
-  ils vérifient seulement que les fichiers sont ceux qui ont été déposés
+- [ ] **13. Verrou dans les projets aussi** : leurs contrôles refusent un fichier de `plugins/` qui ne vient pas d'ici, et un plugin déposé
+  pour essai (branches `regle-plugins` d'AudioPiTx et d'AudioPiRx, à fusionner)
 - [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31 (déjà publiés avant le garant)
 
 ## Règles
 
-- Aucun plugin n'entre dans un projet sans approbation (`apx.py approuver`), donnée par une autre session que celle qui l'a écrit.
+- Tout développement de plugin est vérifié et approuvé ici, pour AudioPiTx et AudioPiRx, avant d'entrer dans l'un d'eux
+  (`apx.py approuver`). L'approbation est donnée par une autre session que celle qui l'a écrit.
 - Un plugin se modifie ici, jamais dans `plugins/` d'un projet.
 - Une nouvelle version à chaque changement, la même pour les deux projets.
 - `livre` dans `ap.json` seulement après un essai sur un vrai Pi de ce projet.

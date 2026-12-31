@@ -51,8 +51,9 @@ def etat(depot, src=None):
     return bool(ecarts)
 
 
-def deposer(depot, force=False, dire=print, src=None, commit=None):
-    """Écrit les plugins livrés de « src » (le dossier de travail par défaut) dans ce projet."""
+def deposer(depot, force=False, dire=print, src=None, commit=None, essai=()):
+    """Écrit les plugins livrés de « src » (le dossier de travail par défaut) dans ce projet. essai : plugins pas approuvés, notés comme
+    tels : les contrôles du projet les refusent, une branche d'essai ne peut donc pas finir dans son main."""
     hote, voulu, ecarts = comparer(depot, src)
     # même avec --force : retirer un fichier que le moteur inclut l'empêcherait de compiler
     perdus = [f"{r} (inclus par {p})" for r, p in sorted(requis(depot).items()) if ecarts.get(r, ("",))[0] == "retiré de la source"]
@@ -78,6 +79,8 @@ def deposer(depot, force=False, dire=print, src=None, commit=None):
     if commit is None:
         commit = (git("rev-parse", "HEAD") or "sans commit") + ("+modifié" if git("status", "--porcelain", "--", "plugins", "sdk") else "")
     note = {"source": "AP-Plugins", "commit": commit, "fichiers": {r: empreinte(b) for r, b in voulu.items()}}
+    if essai:
+        note["non_approuves"] = sorted(essai)
     ecrire(os.path.join(depot, "plugins"), {SUIVI: (json.dumps(note, indent=1, ensure_ascii=False) + "\n").encode()})
     dire(f"{HOTES[hote]} : {sum(r in voulu for r in ecarts)} fichier(s) écrit(s), source {commit[:12]}. Reste à régénérer son "
          "release.json, à lancer ses contrôles et à valider.")

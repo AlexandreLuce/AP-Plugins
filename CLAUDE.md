@@ -2,6 +2,17 @@
 
 Plusieurs sessions développent ici en même temps, avec AudioPiTx et AudioPiRx à côté. Le cœur (`tools/apx.py`) les coordonne.
 
+## La règle
+
+**Tout développement de plugin, nouveau ou modifié, même d'une ligne, est vérifié et approuvé par AP-Plugins avant d'entrer dans
+AudioPiTx ou AudioPiRx.** AP-Plugins s'assure que tout est bon pour les deux projets, même si le plugin n'est livré qu'à l'un d'eux.
+Règle fixée par l'utilisateur le 2026-12-31 ; lui seul peut y faire une exception.
+
+Un plugin se développe donc ici, jamais dans `plugins/` d'un projet. Sans approbation : ni livraison, ni fusion dans le `main` d'un
+projet, ni version, ni installation durable sur un Pi (un essai sur un Pi reste permis, avec l'accord de l'utilisateur).
+
+## Comment
+
 **Le cœur est le garant d'AudioPiTx et d'AudioPiRx** : aucun plugin n'y entre sans être approuvé, et approuver veut dire « examiné, il
 ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, réglages, autres plugins, système).
 

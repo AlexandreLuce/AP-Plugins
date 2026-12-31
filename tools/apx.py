@@ -103,7 +103,8 @@ def main(a):
         if refuses and "--essai" not in options:
             raise Erreur("pas approuvés, rien n'est écrit :\n  " + "\n  ".join(f"{p} : {x}" for p, x in refuses)
                          + "\nLes faire examiner (apx.py approuver), ou --essai pour une branche d'essai de ce projet, jamais pour son main.")
-        deposer(reste[0], "--force" in options, src=src, commit=git("rev-parse", ref) if ref else None)
+        deposer(reste[0], "--force" in options, src=src, commit=git("rev-parse", ref) if ref else None,
+                essai=[p for p, _ in refuses])
         return 0
     if cmd == "controler" and not reste:
         return montrer(*controle.controler(source(), depuis))

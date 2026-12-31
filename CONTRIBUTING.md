@@ -10,6 +10,10 @@ to speak it to take part.
   [Writing a plugin](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Writing-a-plugin).
 - **Change the core or the SDK**: open an issue first, since every plugin depends on them.
 
+**The rule:** every plugin change, however small, is checked and approved by AP-Plugins for both AudioPiTx and AudioPiRx before it
+enters either of them. The approval is recorded by the maintainer, never by the author of the change, and only holds for that exact
+content. The check named "Approbation des plugins" therefore stays red on your pull request until the maintainer has reviewed it.
+
 Before a *pull request*, one topic at a time:
 
 1. raise the version number in `plugin.json`, the same for both projects;
