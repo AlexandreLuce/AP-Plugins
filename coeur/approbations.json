@@ -182,24 +182,24 @@
    "version": "2.9.0",
    "empreinte": "c39e2fe2cb0cb2801ac0da39d2d6750e8e935ebfb4655f5183240b443fd830be",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.6,
-    "memoire": 34.5,
-    "requetes": 0.5,
-    "epreuve": "2577 commandes sur 13941 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "processeur": 0.4,
+    "memoire": 34.6,
+    "requetes": 0.4,
+    "epreuve": "1872 commandes sur 13941 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   },
   "rx": {
    "version": "2.9.0",
    "empreinte": "e10354ab61eabd96d04948ed2061c3f6211b9598c760de22737abfd598af8e26",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
     "processeur": 0.6,
-    "memoire": 35.4,
-    "requetes": 0.4,
-    "epreuve": "2673 commandes sur 16974 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "memoire": 35.2,
+    "requetes": 0.5,
+    "epreuve": "1820 commandes sur 16974 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   }
  },
@@ -333,10 +333,10 @@
    "version": "1.0.1",
    "empreinte": "f57e08131b686c4b28ff90b221dba3db99497789ddb720f61a09c2939ead2a1f",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.6,
-    "memoire": 26.7,
+    "processeur": 1.2,
+    "memoire": 26.9,
     "requetes": 0.0,
     "epreuve": "1527 commandes"
    }
@@ -345,9 +345,9 @@
    "version": "1.0.1",
    "empreinte": "1a0d55e8087a77e31253dab8c7a8f539ddf4f8d0759b24105a4ab92246d34011",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.4,
+    "processeur": 1.0,
     "memoire": 26.9,
     "requetes": 0.0,
     "epreuve": "1494 commandes"
@@ -359,9 +359,9 @@
    "version": "1.0.0",
    "empreinte": "98e4462fab900d825f4742c1a4fe4907719736124314bbded3d9eaaa7bfcb99f",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Commandes mal faites et arrêt brutal vérifiés sur les Pi. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.4,
+    "processeur": 1.0,
     "memoire": 27.2,
     "requetes": 0.0,
     "epreuve": "2613 commandes"
@@ -371,9 +371,9 @@
    "version": "1.0.0",
    "empreinte": "46420070250c00fbb5f2f36981f47f31432355200eb69bd85e7190f99b633789",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Commandes mal faites et arrêt brutal vérifiés sur les Pi. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.8,
+    "processeur": 1.0,
     "memoire": 27.0,
     "requetes": 0.0,
     "epreuve": "2571 commandes"
@@ -385,9 +385,9 @@
    "version": "1.0.0",
    "empreinte": "5a532cac81763ea2488819652640008925c62fa1d9b56199cd51d71cf650a3a2",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Commandes mal faites et arrêt brutal vérifiés sur les Pi. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.4,
+    "processeur": 1.6,
     "memoire": 27.3,
     "requetes": 0.0,
     "epreuve": "2304 commandes"
@@ -397,10 +397,10 @@
    "version": "1.0.0",
    "empreinte": "f593933db2f3e651d6ad6db5e692ad91a3fa26148a758172210cc72eee48a6b3",
    "date": "2026-12-31",
-   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun ; moteur à 30 % d'un cœur sur AudioPiRx (pointe d'une période 77 %), 40 % sur AudioPiTx. Commandes mal faites, arrêt brutal et retour à la version publiée vérifiés. Pas essayé : écoute par l'utilisateur, clavier MPK mini joué à la main, Pi 2.",
+   "motif": "Relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Commandes mal faites et arrêt brutal vérifiés sur les Pi. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
    "mesures": {
-    "processeur": 0.4,
-    "memoire": 27.4,
+    "processeur": 1.4,
+    "memoire": 27.3,
     "requetes": 0.0,
     "epreuve": "2253 commandes"
    }

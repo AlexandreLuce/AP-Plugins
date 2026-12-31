@@ -35,7 +35,7 @@ livraison.
     TR-808 existe déjà (point 26)
 - [x] **17. Les instruments ensemble** (2026-12-31, deux Pi 3 B à 96 kHz, tempo le plus rapide, réglages rétablis ensuite) : `synth`,
   `tb303` et `tr808` jouent sans coupure du son. Moteur : 30 % d'un cœur sur AudioPiRx, période la plus chargée à 77 % ; 40 % sur
-  AudioPiTx. Pas mesuré sur un Pi 2, ni avec plusieurs zones
+  AudioPiTx. Pas mesuré sur un Pi 2, ni avec plusieurs zones, ni avec le limiteur
 
 ### À décider
 
@@ -90,10 +90,9 @@ livraison.
 - [x] **24. `suite` montre tout** (2026-12-31) : les chantiers ouverts sans rien de validé, deux chantiers qui changent le même plugin, les
   versions en préparation des projets
 - [x] **28. `plugin.json` lu par les règles de chaque projet** (2026-12-31) : une limite dépassée, comme le nombre de boutons, se voit ici
-- [ ] **29. Commandes mal faites et réglages abîmés dans `examiner`** (branche `hostiles`) : à fusionner avec `synth` 1.0.1, le 1.0.0 est refusé
-- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, `642ebad`, relue, contrôles GitHub tous réussis) : **fusion
-  dans `main` à décider par l'utilisateur**. Ensuite, `plugin/tb303` reprend `main` : l'essai croisé avec la TB-303 dans le moteur n'a
-  tourné que sous Windows
+- [ ] **29. Commandes mal faites et réglages abîmés dans `examiner`** (branche `hostiles`, relue ; contenue dans
+  `plugin/tr808`) : à fusionner avec `synth` 1.0.1, le 1.0.0 est refusé
+- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, relue ; contenue dans `plugin/tr808`)
 - [x] **31. Essais plus rapides** (2026-12-31) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
 - [x] **32. Télécommande infrarouge 1.1.4** (2026-12-31) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
   défaut trouvé par le point 29
