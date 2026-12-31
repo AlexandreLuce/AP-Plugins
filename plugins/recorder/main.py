@@ -482,6 +482,7 @@ def main():
     next_seq = None
     shown = checked = cleaned = 0.0
     retry = 0.0                             # carte SD en erreur : pas de nouvel essai avant cet instant
+    failed = -1e9                           # dernière écriture refusée
     freed = -60.0                           # dernier ménage pour support presque plein
     note = ""                               # événement (arrêt forcé…), effacé à la commande suivante
     cond = ""                               # situation en cours (clé absente, support plein), recalculée
@@ -518,7 +519,7 @@ def main():
     # Boucle dans sa propre fonction : l'arrêt (exception levée par le signal) peut tomber au retour en haut d'une boucle,
     # et Python 3.13 saute alors le « finally » écrit dans la même fonction : le fichier en cours n'était pas refermé
     def listen(audio):
-        nonlocal checked, cleaned, cond, freed, last_loud, next_seq, note, pre_bytes, rec, retry, saved, shown, split, want
+        nonlocal checked, cleaned, cond, failed, freed, last_loud, next_seq, note, pre_bytes, rec, retry, saved, shown, split, want
         while not ap.stopping.is_set():
             pkt = audio.read()
             now = time.monotonic()
@@ -628,7 +629,8 @@ def main():
                         rec.sync()
                         safe.ask(rec)
                 except OSError as e:                    # support plein ou disparu, flac arrêté…
-                    retry = now + RETRY_S               # sans cela : quatre essais par seconde, autant de fichiers et de lignes au journal
+                    # panne passagère : reprise aussitôt ; répétée : attendre, sinon quatre essais, fichiers et lignes au journal par seconde
+                    retry, failed = now + (RETRY_S if now - failed < 2 * RETRY_S else 0.0), now
                     # clé arrachée : l'écriture échoue en général avant que la page web ne voie le retrait
                     lost("clé USB retirée sans être éjectée ? Écriture impossible, enregistrement arrêté"
                          if STORAGE == "usb" else f"écriture impossible sur la carte SD ({e.strerror or e}) : "

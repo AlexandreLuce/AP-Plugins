@@ -120,19 +120,52 @@ def enregistreur(ap, arbre):
             time.sleep(.01)
             self.n += 1
             return bloc(bytes(2880), 48000, 24, 2, 480, self.n)
-    essais, journal = [], []
+    essais, journal, ecrits = [], [], []
 
     def refuse(*a):
         essais.append(time.monotonic())
         raise OSError(30, "Read-only file system")
+
+    class Fragile:
+        """Une seule écriture refusée, la dixième du premier fichier ; tout va bien ensuite."""
+        name, dir, sup = "essai.wav", arbre, "sd"
+
+        def __init__(self, rate, bits, ch, sup):
+            essais.append(time.monotonic())
+            self.rate, self.bits, self.ch, self.n = rate, bits, ch, 0
+
+        def write(self, pcm):
+            self.n += 1
+            if len(essais) == 1 and self.n == 10:
+                raise BrokenPipeError(32, "Broken pipe")
+            ecrits.append(time.monotonic())
+
+        def sync(self):
+            pass
+        close = sync
+
+        def seconds(self):
+            return 0
+        disk = seconds
+
+    def jouer(support, duree):
+        for x in (essais, journal, ecrits, m.PENDING):
+            x.clear()
+        ap.stopping.clear()
+        m.Wav = support
+        m.PENDING.append("auto_on")
+        threading.Timer(duree, ap.stopping.set).start()
+        m.main()
     ap.Audio, ap.peak_db, ap.log = Audio, lambda *a: -10.0, lambda *a: journal.append(a)
-    m.Wav, m.serve = refuse, lambda: None
-    m.PENDING.append("auto_on")
+    m.serve, m.cleanup = lambda: None, lambda *a: None
+    m.Safe.ask = lambda self, rec: None
     threading.Timer(1.5, m.PENDING.append, ["start"]).start()
-    threading.Timer(3, ap.stopping.set).start()
-    m.main()
-    check(len(essais) == 2, "enregistreur, carte SD en erreur : un essai, puis un autre seulement à la demande", len(essais))
-    check(len(journal) < 8, "enregistreur, carte SD en erreur : le journal ne se remplit pas", len(journal))
+    jouer(refuse, 3)
+    check(len(essais) == 3, "enregistreur, carte SD en erreur : un essai, une reprise, puis un autre seulement à la demande", len(essais))
+    check(len(journal) < 10, "enregistreur, carte SD en erreur : le journal ne se remplit pas", len(journal))
+    jouer(Fragile, 2.5)
+    trou = max((b - a for a, b in zip(ecrits, ecrits[1:])), default=99)
+    check(len(essais) == 2 and trou < 1, "enregistreur, une seule écriture refusée : reprise aussitôt", (len(essais), round(trou, 2)))
 
 
 def enfant(arbre, h):
