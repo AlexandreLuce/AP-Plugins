@@ -265,14 +265,14 @@ def redemarrages(q, ind, compte, notes):
 
 
 def malmener(page, voulus=()):
-    """{plugin : (défauts, ce qui n'a pas été éprouvé)}, les plugins éprouvés en même temps. À faire en dernier : ils sont arrêtés
+    """{plugin : (défauts, ce qui n'a pas été éprouvé, None s'il ne tournait pas)}, les plugins éprouvés en même temps. À faire en dernier : ils sont arrêtés
     ensuite."""
     out = {}
 
     def un(pid, q):
         prog = lire(os.path.join(q.dossier, "main.py"))
-        if prog is None or q.proc.poll() is not None:    # arrêté, ou ne peut pas tourner ici : dit par les mesures
-            out[pid] = ([], "")
+        if prog is None or q.proc.poll() is not None:    # arrêté, ou ne peut pas tourner ici : « examiner » sait s'il tournait avant
+            out[pid] = ([], None)
             return
         try:
             ind, bad, compte, notes = indices(prog.decode("utf-8")), [], [0, 0], []
