@@ -35,8 +35,10 @@ jobs:
           python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py
       - run: python3 tests/test_synth.py
+      - run: python3 tests/test_tr808.py
       - run: python3 tests/test_mpk.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
+      - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tr808" tests/test_tr808.c -lm && "$RUNNER_TEMP/test_tr808"
       - run: python3 tests/test_coeur.py
       - run: python3 tests/test_coordination.py
       - run: python3 tests/test_approbation.py Code Mesures Approbations.test_empreinte

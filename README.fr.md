@@ -65,6 +65,7 @@ python tools/apx.py controler --chantiers                 # de même, avec tous 
 python tools/apx.py banc --essai                          # chaque plugin tourne, sert sa page, accepte ses actions
 python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lui-même
 python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du MPK mini mk2 (simulé)
+python tests/test_tr808.py                               # la boîte à rythmes 808 : programmes, motifs, séquenceur, MIDI, page
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
 python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, quand le projet change ce qu'il offre
 ```
@@ -128,6 +129,7 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `signal-webhook` Alerte de signal | ✓ | ✓ | textes |
 | `siren` Sirène dub | ✓ | ✓ | aucune |
 | `synth` Synthé analogique | ✓ | ✓ | textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
+| `tr808` Boîte à rythmes 808 | essai | essai | textes ; le son est fabriqué par le moteur du projet, avec `tr808.h` |
 | `wled` WLED Audio Sync | ✓ | ✓ | textes |
 | `bluetooth` Émetteur Bluetooth | ✓ | | |
 | `discord` Discord | ✓ | | à essayer sur le récepteur |
