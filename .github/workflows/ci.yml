@@ -27,10 +27,11 @@ jobs:
           fetch-depth: 0
       - name: Contrôle des plugins, nouvelle version exigée pour ce qui a changé
         env:
-          AVANT: ${{ github.event.pull_request.base.sha || github.event.before }}
+          AVANT: ${{ github.ref == 'refs/heads/main' && github.event.before || '' }}
         run: |
-          # nouvelle branche : comparée à main ; pas de point de comparaison (lancement à la main, lundi) : contrôle seul
-          case "$AVANT" in *[1-9a-f]*) ;; *) AVANT=origin/main ;; esac
+          # une branche est comparée au point où elle a quitté main, main à son état d'avant : reprendre deux fois un plugin sur une
+          # branche ne demande qu'une nouvelle version
+          case "$AVANT" in *[1-9a-f]*) ;; *) AVANT=$(git merge-base origin/main HEAD) ;; esac
           git cat-file -e "$AVANT^{commit}" 2>/dev/null || AVANT=origin/main
           python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py

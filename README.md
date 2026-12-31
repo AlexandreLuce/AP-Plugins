@@ -95,6 +95,7 @@ The bench cuts the plugins off from the network, so that no LED or device reacts
 python tools/apx.py controler --depuis origin/main        # all the plugins against both contracts
 python tools/apx.py controler --chantiers                 # the same, with every worksite
 python tools/apx.py banc --essai                          # each plugin runs, serves its page, accepts its actions
+python tests/tout.py                                      # every test below but the last, several at a time
 python tests/test_apx.py && python tests/test_coeur.py    # tests of the tool itself
 python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the MPK mini mk2 programs (simulated)
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # the plugins in a copy of both projects, with their own checks
