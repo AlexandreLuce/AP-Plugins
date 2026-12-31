@@ -23,7 +23,7 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
    qu'on va toucher, et attendre leur réponse s'ils sont aussi à elles.
    **Le cœur est le chef d'orchestre** (règle de l'utilisateur, 2026-12-31) : avant une étape qui touche les autres (fusion, livraison,
    essai sur un Pi, version), annoncer son plan à la session qui tient le cœur, suivre l'ordre qu'elle donne, puis lui rendre compte.
-   Elle ordonne le travail ; elle ne remplace pas l'accord de l'utilisateur.
+   Elle ordonne le travail ; elle ne remplace pas l'accord de l'utilisateur, sauf pour pousser une branche de travail (point 6).
 2. **Un plugin, un chantier** : `apx.py chantier ID`, et travailler dans son dossier, jamais dans celui d'une autre session. S'il faut
    aussi changer un moteur ou une page web : `--projets`, qui ouvre des branches liées, de même nom.
 3. **Approbation** : la session qui a écrit un plugin ne l'approuve pas. Celle qui tient le cœur relit tout le changement, puis
@@ -33,7 +33,10 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
    l'accord de l'utilisateur, ni écrire `approbations.json` à la main.
 5. **Ordre des fusions** : les projets d'abord, puis les contrats, puis ici. `livrer` ensuite. Jamais de copie à la main dans `plugins/`
    d'un projet, et jamais de `--force` ni d'`--essai` vers un `main`.
-6. Pousser, fusionner, publier une version ou mettre à jour un Pi : avec l'accord de l'utilisateur.
+6. **Accords** (règle de l'utilisateur, 2026-12-31) : pour pousser une branche de travail, demander l'accord de la session qui tient le
+   cœur ; il suffit. Pour fusionner dans un `main`, publier une version, toucher à un Pi (essai compris) ou écrire dans le MPK mini :
+   l'accord de l'utilisateur.
+7. **Améliorer le cœur** (même règle) : signaler à la session qui le tient ce qui manque à ses outils ou les rendrait meilleurs.
 
 Sous Windows : `PYTHONUTF8=1`. Contrôles avant de valider : `apx.py controler --depuis origin/main`, `apx.py banc --essai`,
 `tests/test_*.py`.
