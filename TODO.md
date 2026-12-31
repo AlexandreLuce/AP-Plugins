@@ -106,7 +106,9 @@ livraison.
 - [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, `642ebad`, relue, contrôles GitHub tous réussis) : **fusion
   dans `main` à décider par l'utilisateur**. Ensuite, `plugin/tb303` reprend `main` : l'essai croisé avec la TB-303 dans le moteur n'a
   tourné que sous Windows
-- [ ] **31. Essais plus rapides** : `test_coordination` lancé par morceaux, en parallèle (1 min 25 pour tous les essais au lieu de plus de 3 min)
+- [ ] **31. Essais plus rapides** (branche `essais-rapides`, en relecture) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
+- [ ] **32. Télécommande infrarouge 1.1.4** (branche `ir-reglages`, en relecture) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
+  défaut trouvé par le point 29
 
 ## Sécurité
 
