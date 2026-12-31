@@ -282,6 +282,10 @@ PROFILES = {
 IGNORED = {"mcu": {("note", 0, n) for n in range(104, 113)}}
 
 
+# claviers à boutons rotatifs et pads : ceux que « Jouer avec » peut confier à un instrument
+KEYBOARDS = ("mpk2", "mpk3", "lkm3", "ml3")
+
+
 def norm(name):
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
