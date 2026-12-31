@@ -104,7 +104,7 @@ python tools/apx.py contrat ../AudioPiTx                  # update a contract, w
 ### Approving
 
 ```sh
-python tools/apx.py examiner midi                         # can it disturb either project? code, contract, measurements
+python tools/apx.py examiner midi                         # can it disturb either project? code, contract, measurements, malformed commands, damaged settings
 python tools/apx.py approuver midi --motif "…"            # the same, then records the approval (by someone else than its author)
 python tools/apx.py approbations                          # what is delivered but not approved as it stands
 ```

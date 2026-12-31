@@ -72,7 +72,7 @@ python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, 
 ### Approuver
 
 ```sh
-python tools/apx.py examiner midi                         # peut-il perturber un des projets ? code, contrat, mesures
+python tools/apx.py examiner midi                         # peut-il perturber un des projets ? code, contrat, mesures, commandes mal faites, réglages abîmés
 python tools/apx.py approuver midi --motif "…"            # de même, puis note l'approbation (par un autre que son auteur)
 python tools/apx.py approbations                          # ce qui est livré sans être approuvé tel quel
 ```
