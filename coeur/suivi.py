@@ -2,7 +2,7 @@
 
 « suite » lit les branches qui ont un commit. Une session qui vient d'ouvrir son chantier, ou qui prépare la version d'un projet,
 n'y paraît pas : deux sessions pouvaient alors publier ou installer la même chose. Rien n'est changé ici, ni sur les Pi."""
-import json, re, time, urllib.error, urllib.request
+import http.client, json, re, time, urllib.error, urllib.request
 
 from . import chantier
 from .source import HOTES, ROOT, Erreur, generer, git, projets, publie, sources, versions
@@ -83,18 +83,28 @@ def version(d, base, publiees):
 # ---------------------------------------------------------------- Pi
 
 def demander(adresse, chemin):
-    """JSON lu sur la page d'un Pi. Lecture seule : jamais autre chose qu'un GET."""
+    """Objet JSON lu sur la page d'un Pi. Lecture seule : jamais autre chose qu'un GET."""
     try:
         with urllib.request.urlopen(f"http://{adresse}{chemin}", timeout=8) as r:
-            return json.loads(r.read(1 << 20))
+            u = json.loads(r.read(1 << 20))
     except urllib.error.HTTPError as e:
         raise Erreur(f"{adresse} : " + ("page protégée par un mot de passe" if e.code == 401 else f"réponse {e.code} à {chemin}"))
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, OverflowError, RecursionError, http.client.HTTPException) as e:     # réponse coupée, port impossible…
         raise Erreur(f"{adresse} : page injoignable ou illisible ({e})")
+    if not isinstance(u, dict):
+        raise Erreur(f"{adresse} : réponse illisible à {chemin}")
+    return u
+
+
+def objet(x):
+    return x if isinstance(x, dict) else {}
 
 
 def quand(t):
-    return time.strftime("%d/%m/%Y à %H:%M", time.localtime(t)) if t else "jamais"
+    try:
+        return time.strftime("%d/%m/%Y à %H:%M", time.localtime(t)) if t else "jamais"
+    except (TypeError, ValueError, OverflowError, OSError):
+        return "date illisible"
 
 
 def pi(adresse, deps, dire=print):
@@ -102,8 +112,8 @@ def pi(adresse, deps, dire=print):
     if not re.fullmatch(r"[\w.-]+(:\d+)?", adresse):
         raise Erreur(f"« {adresse} » : adresse IP ou nom du Pi attendu")
     u = demander(adresse, "/api/update")
-    i = u.get("installed") or {}
-    c = i.get("components") or {}
+    i = objet(u.get("installed"))
+    c = objet(i.get("components"))
     h = next((h for h, n in HOTES.items() if str(i.get("repo", "")).endswith("/" + n)), None)
     if h is None:
         raise Erreur(f"{adresse} : ni AudioPiTx ni AudioPiRx")
@@ -113,7 +123,7 @@ def pi(adresse, deps, dire=print):
         marche = None
     dire(f"{adresse} : {HOTES[h]} {i.get('release')}, page {c.get('page')}, moteur {c.get('engine')}"
          + (f" (en marche : {marche})" if marche else ""))
-    job = u.get("job") or {}
+    job = objet(u.get("job"))
     encours = job.get("state") == "running"
     if encours:
         dire(f"  MISE À JOUR EN COURS depuis le {quand(job.get('started'))} : ne rien y faire avant la fin")
@@ -121,7 +131,9 @@ def pi(adresse, deps, dire=print):
         dire(f"  dernière mise à jour depuis la page : {job.get('state')}, {quand(job.get('finished') or job.get('started'))}")
     dire(f"  a cherché une nouvelle version : {quand(u.get('checked'))}")
     ecarts = []
-    if marche and marche != c.get("engine"):
+    if not c:                               # sinon rien à comparer, donc « à jour »
+        ecarts.append("liste des composants installés illisible")
+    elif marche and marche != c.get("engine"):
         ecarts.append(f"moteur en marche {marche}, installé {c.get('engine')} : pas redémarré ?")
     if h in deps:
         r = json.loads(git("show", "origin/main:release.json", ici=deps[h]) or "{}")

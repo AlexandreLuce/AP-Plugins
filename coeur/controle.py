@@ -2,10 +2,10 @@
 
 Un défaut dans un plugin livré est une erreur. Le même dans un plugin en essai est une remarque : il a le droit d'attendre
 quelque chose que le projet n'a pas encore, mais il ne peut pas être livré."""
-import ast, json, re
+import ast, json, os, re, tempfile
 
 from . import contrat
-from .source import HOTES, Erreur, commun, fiche, generer, plugins, sources, versions
+from .source import HOTES, Erreur, commun, ecrire, fiche, generer, plugins, sources, versions
 
 VERSION = re.compile(r"\d+\.\d+\.\d+\Z")
 # Fonctions du SDK qui demandent un droit (« api » de plugin.json) ou un support (« storage »)
@@ -57,6 +57,36 @@ def programme(rel, texte, m, c, sdk):
                     yield f"{rel}:{n.lineno} : réglage « {k.arg} » inconnu"
 
 
+def refus(pid, fichiers, regles):
+    """Ce que la page de ce projet répondrait à ce plugin.json, dit par ses propres règles ; None s'il lui va."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        ecrire(t, {r: b for r, b in fichiers.items() if r.startswith(pid + "/")})
+        try:
+            regles["load_manifest"](os.path.join(t, pid))
+        except ValueError as e:
+            return f"refusé par la page de ce projet : {e}"
+        except Exception as e:                              # noqa: BLE001  valeur d'un type que la page n'attend pas
+            return f"la page de ce projet échoue sur plugin.json : {e!r}"
+
+
+def manifeste(pid, fichiers, c):
+    """(défauts, remarques) de plugin.json et de l'illustration pour ce projet. Aucune limite n'est écrite ici : contrat.py relève les siennes."""
+    regles = {}
+    exec(compile(c["manifeste"], "règles de plugin.json", "exec"), regles)      # code du projet
+    bad, remarques, r = [], [], refus(pid, fichiers, regles)
+    if r:
+        bad.append(f"{pid} : {r}")
+    else:
+        m = json.loads(fichiers[f"{pid}/plugin.json"])
+        n = len(m.get("actions") or ())
+        plus = {**m, "actions": [{"id": f"a{i}"} for i in range(n * 4 // 3)]}   # refusé avec un tiers de boutons en plus : il s'en approche
+        if n and refus(pid, {**fichiers, f"{pid}/plugin.json": json.dumps(plus).encode()}, regles):
+            remarques.append(f"{pid} : {n} boutons, plus des trois quarts de ce que la page de ce projet accepte")
+    if len(fichiers.get(f"{pid}/image.svg", b"")) > regles["MAX_IMAGE"]:
+        bad.append(f"{pid}/image.svg : trop grande, pas montrée ({regles['MAX_IMAGE'] >> 10} Kio au plus)")
+    return bad, remarques
+
+
 def un_plugin(pid, fichiers, c, sdk):
     """Défauts d'un plugin dans un projet."""
     nom = f"{pid}/plugin.json"
@@ -66,7 +96,9 @@ def un_plugin(pid, fichiers, c, sdk):
         return [f"{nom} : absent"]
     except ValueError as e:
         return [f"{nom} : {e}"]
-    bad = []
+    if not isinstance(m, dict):
+        return [f"{nom} : objet JSON attendu"]
+    bad = manifeste(pid, fichiers, c)[0]
     if m.get("id") != pid:
         bad.append(f"{nom} : id « {m.get('id')} », dossier « {pid} »")
     if not VERSION.match(str(m.get("version"))):
@@ -139,6 +171,8 @@ def controler(src=None, depuis=None, contrats=None):
             except (KeyError, ValueError):
                 continue
             numeros.setdefault(pid, set()).add(m.get("version"))
+            if isinstance(m, dict):
+                remarques += [f"{nom} {x}" for x in manifeste(pid, f, c)[1]]
             port = ports(m)
             autre = vu.setdefault((h, port), pid) if port else pid
             if autre != pid:

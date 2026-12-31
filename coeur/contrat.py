@@ -2,15 +2,17 @@
 
 contrats/AudioPiTx.json : droits d'API et leurs adresses, traitements (dsp), matériel, supports, groupes, catégories,
 plugins que le moteur connaît, réglages du son (bornes, valeur par défaut), réglages des zones, commit d'origine. contrats/audiopitx_bus.py : son lecteur
-du flux audio, pour que le banc tourne sans les dépôts."""
+du flux audio, pour que le banc tourne sans les dépôts. contrats/audiopitx_manifeste.py : ses règles de plugin.json (load_manifest et ce
+dont elle se sert), pour refuser ici ce que sa page refuserait : un plugin de 21 boutons passait, et restait invisible là-bas."""
 import contextlib, io, json, os, subprocess, sys, tarfile, tempfile
 
 from .source import Erreur, HOTES, ROOT, ecrire, git, lire, quel_hote, requis
 
 DOSSIER = os.path.join(ROOT, "coeur", "contrats")
+ENTETE_FIN = "# --- fin de l'en-tête\n"
 # Lancé dans le dépôt du projet : ses modules chargés pour de vrai, et relus
 RELEVE = r"""
-import json, os, sys, types
+import ast, json, os, sys, types
 n = sys.argv[1]
 for m in ("grp", "pwd", "fcntl", "termios", "spwd"):        # absents de Windows, et inutiles pour relire ces listes
     try:
@@ -24,7 +26,52 @@ sys.path[:0] = ["web", "engine"]
 P, W = __import__(n + "_plugins"), __import__(n + "_web")
 routes = next(c.PLUGIN_API for c in vars(W).values() if isinstance(c, type) and hasattr(c, "PLUGIN_API"))
 zones = getattr(W, "ZONE_KEYS", ())
+
+
+def regles(module, racines):
+    # le code de ces fonctions et de tout ce qu'elles nomment dans leur module, dans l'ordre du fichier
+    texte = open(module.__file__, encoding="utf-8").read().replace("\r\n", "\n")
+    corps, defs = ast.parse(texte).body, {}
+    for x in corps:
+        cibles = x.targets if isinstance(x, ast.Assign) else [x.target] if isinstance(x, ast.AnnAssign) else []
+        noms = [x.name] if isinstance(x, (ast.FunctionDef, ast.ClassDef)) else [
+            (a.asname or a.name).split(".")[0] for a in x.names] if isinstance(x, (ast.Import, ast.ImportFrom)) else [
+            y.id for t in cibles for y in ast.walk(t) if isinstance(y, ast.Name)]
+        for k in noms:
+            defs.setdefault(k, []).append(x)
+    pris, vus, file = [], set(), list(racines)
+    while file:
+        k = file.pop()
+        if k in vus:
+            continue
+        vus.add(k)
+        for x in defs.get(k, ()):
+            if x not in pris:
+                pris.append(x)
+                if not isinstance(x, (ast.Import, ast.ImportFrom)):
+                    file += [y.id for y in ast.walk(x) if isinstance(y, ast.Name)]
+    maison = {k for k in vus for x in defs.get(k, ()) if isinstance(x, ast.Import) for a in x.names
+              if a.name.startswith(n + "_") and k == (a.asname or a.name)}
+    out = []
+    for x in corps:
+        if x not in pris:
+            continue
+        if isinstance(x, (ast.Import, ast.ImportFrom)):
+            x.names = [a for a in x.names if (a.asname or a.name).split(".")[0] in vus - maison]
+            out += [ast.unparse(x)] if x.names else []
+        elif maison & {y.id for y in ast.walk(x) if isinstance(y, ast.Name)}:       # valeur prise dans un autre module du projet
+            assert isinstance(x, ast.Assign), "règles de plugin.json mêlées à un autre module : " + ast.unparse(x)[:80]
+            for t in x.targets:
+                v = getattr(module, t.id)
+                assert ast.literal_eval(repr(v)) == v
+                out.append(f"{t.id} = {v!r}")
+        else:
+            out.append(ast.get_source_segment(texte, x))
+    return "\n".join(("\n\n" if o.startswith(("def ", "class ")) else "") + o for o in out) + "\n"
+
+
 print("CONTRAT" + json.dumps({
+    "manifeste": regles(P, ["load_manifest", "MAX_IMAGE"]),
     "api": sorted(P.APIS), "adresses": sorted([m, p, d] for (m, p), d in routes.items()), "dsp": sorted(P.DSP),
     "hardware": sorted(P.HARDWARE), "storage": sorted(P.STORAGE), "groups": sorted(P.GROUPS), "categories": sorted(P.CATEGORIES),
     "eq": {k: list(v[1:4]) for k, v in sorted(W.EQ.items())}, "eq_page": sorted(W.EQ_SERVER),
@@ -67,7 +114,10 @@ def charger(hote):
     b = lire(os.path.join(DOSSIER, HOTES[hote] + ".json"))
     if b is None:
         raise Erreur(f"contrat de {HOTES[hote]} absent : apx.py contrat DEPOT")
-    return json.loads(b)
+    code = lire(os.path.join(DOSSIER, HOTES[hote].lower() + "_manifeste.py"))
+    if code is None:
+        raise Erreur(f"règles de plugin.json de {HOTES[hote]} absentes : apx.py contrat DEPOT")
+    return {**json.loads(b), "manifeste": code.decode("utf-8").split(ENTETE_FIN, 1)[1]}
 
 
 def differences(avant, apres):
@@ -75,6 +125,10 @@ def differences(avant, apres):
     out = []
     for k in sorted((set(avant) | set(apres)) - {"commit"}):
         a, b = avant.get(k, []), apres.get(k, [])
+        if k == "manifeste":
+            if a != b:
+                out.append((k, [], [], ["règles de plugin.json"]))
+            continue
         cle = (lambda x: x) if isinstance(a, dict) else (lambda x: {json.dumps(v): v for v in x})
         a, b = cle(a), cle(b)
         moins, plus = sorted(set(a) - set(b)), sorted(set(b) - set(a))
@@ -90,14 +144,19 @@ def relever(depot, dire=print):
     nom = HOTES[hote]
     sale = bool(git("status", "--porcelain", "--", "web", "engine", ici=depot))
     c = {"commit": git("rev-parse", "HEAD", ici=depot) + ("+modifié" if sale else ""), **c}
-    b = lire(os.path.join(DOSSIER, nom + ".json"))
-    for k, moins, plus, change in differences(json.loads(b), c) if b else ():
+    try:
+        avant = charger(hote)
+    except Erreur:                          # premier relevé
+        avant = None
+    for k, moins, plus, change in differences(avant, c) if avant else ():
         dire(f"  {k} :" + "".join(f" {s}{x}" for s, l in (("-", moins), ("+", plus), ("~", change)) for x in l))
+    regles = (f"# Règles de plugin.json de {nom}, extraites de web/{nom.lower()}_plugins.py par « apx.py contrat » : ne pas modifier ici.\n"
+              "# ruff: noqa\n" + ENTETE_FIN + c.pop("manifeste"))
     # une ligne par entrée : un changement se lit dans le diff
     lignes = [f' {json.dumps(k)}: ' + (json.dumps(v, ensure_ascii=False) if not isinstance(v, dict) or not v else
               "{\n" + ",\n".join(f"  {json.dumps(x)}: {json.dumps(y, ensure_ascii=False)}" for x, y in v.items()) + "\n }")
               for k, v in c.items()]
     bus = nom.lower() + "_bus.py"
     ecrire(DOSSIER, {nom + ".json": ("{\n" + ",\n".join(lignes) + "\n}\n").encode(),
-                     bus: lire(os.path.join(depot, "engine", bus))})
+                     bus: lire(os.path.join(depot, "engine", bus)), nom.lower() + "_manifeste.py": regles.encode()})
     dire(f"{nom} : contrat relevé ({c['commit'][:12]}, {len(c['eq'])} réglages du son, droits : {', '.join(c['api'])})")
