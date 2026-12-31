@@ -115,6 +115,7 @@ python tools/apx.py approbations                          # what is delivered bu
 
 ```sh
 python tools/apx.py suite                     # work in progress in the three repositories, and what to do next, in order
+python tools/apx.py pi 192.168.1.20            # what is installed on a Pi, against the published versions (read only)
 python tools/apx.py livrer                    # prepares the update of each project in a separate folder (--pousser: pushes it, opens the request)
 python tools/apx.py versions                  # each plugin: here, published, in each project
 python tools/apx.py etat ../AudioPiTx         # what differs in a project

@@ -93,10 +93,10 @@ def sujet(f):
     return p[1] if p[0] == "plugins" and len(p) > 2 else "cœur" if p[0] in ("coeur", "sdk", "tools") else None
 
 
-def dossiers_de_travail():
-    """[{"worktree": dossier, "HEAD": commit, "branch": …}] de ce dépôt."""
+def dossiers_de_travail(ici=ROOT):
+    """[{"worktree": dossier, "HEAD": commit, "branch": …}] de ce dépôt, ou d'un projet."""
     dossiers, cur = [], {}
-    for ligne in [*git("worktree", "list", "--porcelain").splitlines(), ""]:
+    for ligne in [*git("worktree", "list", "--porcelain", ici=ici).splitlines(), ""]:
         if not ligne:
             if cur.get("worktree"):
                 dossiers.append(cur)
