@@ -1,0 +1,16 @@
+{
+  "id": "mon-plugin",
+  "name": "mon-plugin",
+  "version": "0.1.0",
+  "author": "AudioPiXx",
+  "category": "control",
+  "description": "À écrire : ce que fait ce plugin, en une ou deux phrases (500 caractères au plus).",
+  "exec": ["python3", "main.py"],
+  "settings": [
+    {"key": "THRESHOLD_DB", "label": "Seuil de présence du son (dBFS)", "type": "number", "min": -90, "max": -10,
+     "step": 1, "default": -50}
+  ],
+  "actions": [
+    {"id": "bonjour", "label": "Dire bonjour"}
+  ]
+}

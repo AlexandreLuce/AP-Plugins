@@ -37,7 +37,8 @@ project is generated from it**. A fix made here reaches both.
 | `recorder` [Recorder](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Recorder) | ✓ | | needs the plugins' USB drive support, which the receiver does not have |
 | `zerotier` [ZeroTier remote access](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-ZeroTier-remote-access) | ✓ | | needs the ZeroTier package source managed by the web page |
 
-To open a plugin to the other project, remove its name from `EXCLUS` in [`tools/apx.py`](tools/apx.py), then run the cross test.
+Each plugin states where it is delivered in its `ap.json`: `{"tx": "livre", "rx": "essai"}` (`livre`: delivered; `essai`: on trial,
+never delivered; `absent`: not for this project). A plugin without this file is on trial in both.
 Translations (`lang/`) are only delivered to AudioPiTx, since the AudioPiRx page is in French only.
 
 ## How it works
@@ -60,33 +61,64 @@ Translations (`lang/`) are only delivered to AudioPiTx, since the AudioPiRx page
 - A plugin has **a single version number**, the same in both projects. Raise it at every change, even one that affects only one
   side: it is what makes the Pi offer the update.
 
-## Everyday use
+## The core
+
+[`coeur/`](coeur) guarantees that each plugin fits both projects, and lets several be developed at the same time. Everything runs
+from [`tools/apx.py`](tools/apx.py), with Python alone.
+
+- **Contracts**: what each project really offers to plugins (rights, sound settings and their limits, processing, hardware), extracted
+  from its code into [`coeur/contrats/`](coeur/contrats).
+- **Checks**: each plugin against both contracts. Call without the right declared, unknown setting, function missing from the SDK, two
+  plugins on the same port, change without a new version number.
+- **Worksites** (`chantier`): a folder and a branch for each plugin in progress, so that nobody works in the same folder.
+- **Bench** (`banc`): all the plugins running together without a Pi, on a fake AudioPiTx and a fake AudioPiRx which play a sound and
+  refuse what the real ones would refuse. It does not replace a trial on a Pi: no hardware, no sandbox, no load measurement.
+
+### Developing
 
 ```sh
-python tools/apx.py controler                             # check the source: markers, manifests, names
-python tests/test_apx.py                                  # test the tool itself
-python tests/test_synth.py                                # test the synth and its link with the MIDI control surface
-python tests/test_mpk.py                                  # test the Synth and Siren programs of the MPK mini mk2 (simulated)
-python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # cross test: the plugins in a copy of both projects, with their checks
-python tools/apx.py etat ../AudioPiTx                     # show what differs in a project
-python tools/apx.py deposer ../AudioPiTx                  # write the plugins into it
+python tools/apx.py chantier my-plugin        # folder ../AP-Plugins-chantiers/my-plugin, branch plugin/my-plugin (template if new)
+python tools/apx.py banc my-plugin midi       # these plugins, on both sides: http://127.0.0.1:8800/ and :8801/, restarted at each change
+python tools/apx.py banc --chantiers          # all the plugins, with the ones in progress in every worksite
+python tools/apx.py chantiers                 # work in progress, files touched by several, conflicts to come
+python tools/apx.py chantier my-plugin --fermer   # once published: removes the folder and the branch
 ```
 
-`deposer` records the fingerprint of each file in `plugins/ap-plugins.json` and **refuses to overwrite a plugin changed in the
-project** since the last delivery: bring that change here first. Then, in the project:
-`python3 web/audiopitx_update.py --manifest . release.json` (or `audiopirx_update.py`), its checks, and commit.
+The bench cuts the plugins off from the network, so that no LED or device reacts; `--reseau` lets them through.
 
-`deposer` takes the files as they are in the folder, unfinished work included: commit or set aside your current changes before
-running it.
+### Checking
+
+```sh
+python tools/apx.py controler --depuis origin/main        # all the plugins against both contracts
+python tools/apx.py controler --chantiers                 # the same, with every worksite
+python tools/apx.py banc --essai                          # each plugin runs, serves its page, accepts its actions
+python tests/test_apx.py && python tests/test_coeur.py    # tests of the tool itself
+python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the MPK mini mk2 programs (simulated)
+python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # the plugins in a copy of both projects, with their own checks
+python tools/apx.py contrat ../AudioPiTx                  # update a contract, when the project changes what it offers
+```
+
+### Delivering
+
+```sh
+python tools/apx.py versions                  # each plugin: here, published, in each project
+python tools/apx.py etat ../AudioPiTx         # what differs in a project
+python tools/apx.py deposer ../AudioPiTx      # write the plugins into it
+```
+
+`deposer` delivers **what is published** (`origin/main`), never work in progress; `--dossier` takes the folder as it is. It records the
+fingerprint of each file in `plugins/ap-plugins.json` and **refuses to overwrite a plugin changed in the project** since the last
+delivery: bring that change here first. Then, in the project: `python3 web/audiopitx_update.py --manifest . release.json` (or
+`audiopirx_update.py`), its checks, and commit.
 
 On Windows, set `PYTHONUTF8=1`. The cross test needs numpy, node and a browser (Chromium, Chrome or Edge); whatever is missing is
-reported as "SAUTÉ" (skipped).
+reported as "SAUTÉ" (skipped), on the bench too.
 
 ## Contributing
 
-Fixes and new plugins are welcome, in English or French; the code and its comments are in French. Open a *pull request* here, one
-topic at a time, with a new version number and a word on which Pi you tried it. To learn how a plugin is built, see
-[Writing a plugin](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Writing-a-plugin).
+Fixes and new plugins are welcome, in English or French: see [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](TODO.md) (in French)
+and, to learn how a plugin is built, [Writing a plugin](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Writing-a-plugin). For a
+security flaw, use the private form: [SECURITY.md](SECURITY.md).
 
 A plugin of your own can also stay in your own repository: it is installed by pasting its address in the **Plugins** tab.
 

@@ -1,31 +1,59 @@
+# Contrôles automatiques : la source et l'outil, le banc (tous les plugins ensemble, sans Pi), puis les plugins dans une copie
+# de chaque projet. Chaque lundi aussi : un changement dans AudioPiTx ou AudioPiRx peut casser un plugin sans que rien ne bouge ici.
 name: CI
 
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   source:
     name: Source et outil
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 tools/apx.py controler
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Contrôle des plugins, nouvelle version exigée pour ce qui a changé
+        env:
+          AVANT: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # nouvelle branche : comparée à main ; pas de point de comparaison (lancement à la main, lundi) : contrôle seul
+          case "$AVANT" in *[1-9a-f]*) ;; *) AVANT=origin/main ;; esac
+          git cat-file -e "$AVANT^{commit}" 2>/dev/null || AVANT=origin/main
+          python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py
       - run: python3 tests/test_synth.py
       - run: python3 tests/test_mpk.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
+      - run: python3 tests/test_coeur.py
       - name: ruff (outil, puis versions générées)
         run: |
-          pipx run ruff check --output-format concise tools tests
+          pipx run ruff check --output-format concise coeur tools tests
           for h in tx rx; do
             python3 tools/apx.py generer $h "$RUNNER_TEMP/$h"
             pipx run ruff check --output-format concise --config ruff.toml "$RUNNER_TEMP/$h"
           done
+
+  banc:
+    name: Banc, tous les plugins ensemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy flac ffmpeg
+      - run: /usr/bin/python3 tools/apx.py banc --essai
 
   croise:
     name: Essai croisé dans ${{ matrix.projet }}
@@ -36,12 +64,14 @@ jobs:
       matrix:
         projet: [AudioPiTx, AudioPiRx]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: AP-Plugins
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: AlexandreLuce/${{ matrix.projet }}
           path: ${{ matrix.projet }}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-numpy ffmpeg
+      - name: Plugins face à ce que ce projet offre aujourd'hui
+        run: /usr/bin/python3 AP-Plugins/tools/apx.py contrat ${{ matrix.projet }} --essai
       - run: /usr/bin/python3 AP-Plugins/tests/essai_croise.py ${{ matrix.projet }}

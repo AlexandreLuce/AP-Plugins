@@ -1,0 +1,7 @@
+# Actions GitHub tenues à jour ; le reste n'a pas de dépendance (bibliothèque standard de Python)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

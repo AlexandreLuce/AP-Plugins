@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banc des plugins</title>
+<style>
+:root{color-scheme:dark light;--bg:#12161c;--carte:#1b222c;--txt:#e6ebf1;--gris:#94a3b5;--trait:#2d3846;--ok:#4cc38a;--ko:#ff7b72;--attente:#e3b341;--lien:#5cc8ff}
+@media (prefers-color-scheme:light){:root{--bg:#f3f5f8;--carte:#fff;--txt:#1a212b;--gris:#566375;--trait:#d5dce5;--ok:#1a7f4e;--ko:#c4281c;--attente:#8a6100;--lien:#0b66a8}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}h1{font-size:21px;margin:0}a{color:var(--lien)}
+main{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+article{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0;display:flex;gap:8px;align-items:center}h2 small{font-weight:400;color:var(--gris)}
+i{width:10px;height:10px;border-radius:50%;background:var(--attente);flex:none}i.ok{background:var(--ok)}i.ko{background:var(--ko)}
+p{margin:6px 0;overflow-wrap:anywhere}.refus{color:var(--ko)}.boutons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;font-size:13px;padding:4px 9px;border:1px solid var(--trait);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+button:hover{border-color:var(--lien)}pre{margin:6px 0 0;font-size:12px;overflow:auto;max-height:180px;color:var(--gris)}summary{cursor:pointer;color:var(--gris);margin-top:8px}
+</style></head><body>
+<header><h1 id="t">Banc</h1><span id="n"></span><nav id="a"></nav></header><main id="m"></main>
+<script>
+const $=i=>document.getElementById(i), el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+const cartes={}, post=(u,d)=>fetch(u,{method:'POST',headers:{'X-Banc':'1'},body:JSON.stringify(d)})
+function carte(p){
+  const a=el('article'),h=el('h2'),led=el('i'),v=el('small'),etat=el('p'),refus=el('p',null,'refus'),b=el('div',null,'boutons'),
+        d=el('details'),j=el('pre')
+  h.append(led,el('span',p.nom),v)
+  if(p.page){const l=el('a','Page');l.href='http://127.0.0.1:'+p.page+'/';l.target='_blank';l.rel='noopener';b.append(l)}
+  for(const x of p.actions){const o=el('button',x.label);o.onclick=()=>post('/banc/action',{id:p.id,action:x.id});b.append(o)}
+  const r=el('button','Relancer');r.onclick=()=>post('/banc/relancer',{id:p.id});b.append(r)
+  d.append(el('summary','Journal'),j);a.append(h,etat,refus,b,d);$('m').append(a)
+  return cartes[p.id]={led,v,etat,refus,j,cle:JSON.stringify([p.actions,p.page]),a}
+}
+async function tour(){
+  try{
+    const d=await(await fetch('/banc.json')).json()
+    $('t').textContent='Banc : '+d.projet;document.title='Banc '+d.projet;$('n').textContent=d.plugins.length+' plugin(s) ensemble'
+    if(!$('a').children.length)for(const [n,p] of d.autre){const l=el('a',n);l.href='http://127.0.0.1:'+p+'/';$('a').append(l)}
+    for(const p of d.plugins){
+      let c=cartes[p.id]
+      if(c&&c.cle!==JSON.stringify([p.actions,p.page])){c.a.remove();c=null}
+      c=c||carte(p);const s=p.statut
+      c.v.textContent=p.version;c.led.className=!p.tourne?(p.manque?'':'ko'):s&&s.ok===false?'ko':s&&s.ok?'ok':''
+      c.etat.textContent=!p.tourne?(p.manque?'Ne peut pas tourner sur ce PC : '+p.manque+' absent':'Arrêté'):s?s.text:'Démarrage…'
+      c.refus.textContent=p.refus.length?'Refusé par la page : '+p.refus.join(' ; '):'';c.j.textContent=p.journal.join('\n')
+    }
+  }catch(e){$('n').textContent='Banc arrêté'}
+  setTimeout(tour,1000)
+}
+tour()
+</script></body></html>
