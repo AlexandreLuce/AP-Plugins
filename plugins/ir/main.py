@@ -564,9 +564,11 @@ class HomeAssistant:
         self.published = set()
         try:
             with open(HA_FILE, encoding="utf-8") as f:
-                self.published = set(json.load(f).get("topics", []))
-        except (OSError, ValueError):
+                self.published = {t for t in json.load(f)["topics"] if isinstance(t, str)}
+        except FileNotFoundError:
             pass
+        except (OSError, ValueError, TypeError, KeyError, RecursionError) as e:
+            ap.log("Entités de Home Assistant illisibles, liste refaite :", e)
         self.sound = None
 
     def start(self):
