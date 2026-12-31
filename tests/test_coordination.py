@@ -23,8 +23,7 @@ def faux_projet(h):
     eq = {k: (k, *v) for k, v in c["eq"].items()}
     zones = {k: (k, *v) for k, v in c["zones"].items()}
     essai = ("tools" if h == "tx" else "tests") + "/test_ap_plugins.py"
-    return {f"web/{n}_plugins.py": "".join(f"{k.upper()} = {c[k.lower()]!r}\n" for k in ("APIS", "DSP", "HARDWARE", "STORAGE", "GROUPS",
-                                                                                      "CATEGORIES") if k.lower() in c) + f"APIS = {c['api']!r}\n",
+    return {f"web/{n}_plugins.py": c["manifeste"],        # ses règles de plugin.json, et les listes dont elles se servent
             f"web/{n}_web.py": f"EQ = {eq!r}\nEQ_SERVER = {c['eq_page']!r}\nDSPDEF = {zones!r}\nZONE_KEYS = {sorted(zones)!r}\n\n\n"
                                f"class H:\n    PLUGIN_API = { {(m, p): d for m, p, d in c['adresses']}!r}\n",
             f"web/{n}_update.py": MAJ, essai: "", "engine/moteur.c": moteur(*c["moteur"])}
