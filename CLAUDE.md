@@ -37,6 +37,12 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
    cœur ; il suffit. Pour fusionner dans un `main`, publier une version, toucher à un Pi (essai compris) ou écrire dans le MPK mini :
    l'accord de l'utilisateur.
 7. **Améliorer le cœur** (même règle) : signaler à la session qui le tient ce qui manque à ses outils ou les rendrait meilleurs.
+8. **Les cœurs d'AudioPiTx et d'AudioPiRx restent bons** (règles de l'utilisateur, 2026-12-31) : la session qui tient le cœur s'en
+   assure, et celle qui écrit le plugin lui rend compte. Au moindre écart, s'arrêter et la prévenir.
+   - Quand un nouveau plugin est développé, à chaque étape importante, pour les deux projets : `apx.py controler --chantiers`,
+     `apx.py examiner ID`, `apx.py banc --essai`, et les essais croisés (`tests/essai_croise.py DEPOT`).
+   - Quand un nouveau plugin est testé sur un vrai Pi, avant, pendant et après : moteur audio, coupures, pire période, page web,
+     réglages, autres plugins. Puis vérifier que le Pi est revenu à son état d'avant.
 
 Sous Windows : `PYTHONUTF8=1`. Contrôles avant de valider : `apx.py controler --depuis origin/main`, `apx.py banc --essai`,
 `tests/test_*.py`.
