@@ -29,7 +29,9 @@ jobs:
         env:
           AVANT: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          # nouvelle branche : comparée à main ; pas de point de comparaison (lancement à la main, lundi) : contrôle seul
+          # branche de travail : toujours comparée à main, seule version livrée (une correction poussée après coup n'exige pas une
+          # version de plus) ; main : à son état d'avant ; pas de point de comparaison (lancement à la main, lundi) : contrôle seul
+          [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF" = refs/heads/main ] || AVANT=origin/main
           case "$AVANT" in *[1-9a-f]*) ;; *) AVANT=origin/main ;; esac
           git cat-file -e "$AVANT^{commit}" 2>/dev/null || AVANT=origin/main
           python3 tools/apx.py controler --depuis "$AVANT"
@@ -39,6 +41,7 @@ jobs:
       - run: python3 tests/test_tr808.py
       - run: python3 tests/test_sampler.py
       - run: python3 tests/test_mpk.py
+      - run: python3 tests/test_midi_distance.py
       - run: python3 tests/test_tb303.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tb303" tests/test_tb303.c -lm && "$RUNNER_TEMP/test_tb303"

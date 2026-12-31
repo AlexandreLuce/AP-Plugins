@@ -100,7 +100,7 @@ python tools/apx.py controler --chantiers                 # the same, with every
 python tools/apx.py banc --essai                          # each plugin runs, serves its page, accepts its actions
 python tests/tout.py                                      # every test below but the last, several at a time
 python tests/test_apx.py && python tests/test_coeur.py    # tests of the tool itself
-python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the MPK mini mk2 programs (simulated)
+python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the original MPK mini (2010) programs (simulated)
 python tests/test_tb303.py                                # the acid bass: patterns, clock, keyboard, link with the MIDI control surface
 python tests/test_tr808.py                                # the 808 drum machine: programs, patterns, sequencer, MIDI, page
 python tests/test_sampler.py                              # the sampler: factory kit, pads, recording, slicing, MIDI, page
