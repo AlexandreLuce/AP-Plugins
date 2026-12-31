@@ -250,7 +250,9 @@ def redemarrages(q, ind, compte, notes):
                         f.write(b)
                 elif os.path.exists(p):              # absent au départ : l'essai d'avant ne compte plus
                     os.remove(p)
-            j = Journal(q)
+            j, ancien = Journal(q), os.path.join(q.run, "status.json")
+            if os.path.exists(ancien):                   # état du lancement d'avant : il ferait croire que celui-ci a démarré
+                os.remove(ancien)
             q.lancer()
             fin = time.monotonic() + 15
             while time.monotonic() < fin and q.proc.poll() is None and not q.statut():
