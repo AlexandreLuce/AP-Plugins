@@ -261,7 +261,7 @@ function drawSurface() {
   if (ps.dataset.h !== opts) { ps.innerHTML = opts; ps.dataset.h = opts; }
   if (document.activeElement !== ps) ps.value = ST.profile;
   $("#fbBox").hidden = !ST.fbable; $("#fbChk").checked = ST.feedback;
-  $("#pnote").innerHTML = esc(ST.pnote) + (ST.checked ? "" : " <b>Disposition d'après la documentation du fabricant, pas encore essayée avec ce contrôleur</b> : un écart se corrige avec « Apprendre », et un retour d'essai aide à fixer le profil.");
+  $("#pnote").innerHTML = esc(ST.pnote) + (ST.checked || ST.guess ? "" : " <b>Disposition d'après la documentation du fabricant, pas encore essayée avec ce contrôleur</b> : un écart se corrige avec « Apprendre », et un retour d'essai aide à fixer le profil.");
   const B = ST.board, own = B ? new Set([...B.knobs, ...B.pads, B.bend, B.mod, B.sustain].filter(Boolean).map(i => i.key)) : new Set();
   const secs = ST.surface.map(s => ({...s, items: s.items.filter(i => !own.has(i.key) && (i.fn || !B || !i.key.startsWith(`note:${B.ch}:`)))})).filter(s => s.items.length);      // déjà sur le dessin
   $("#forgetBtn").hidden = !secs.some(s => /Commandes reçues|Autres commandes/.test(s.title) && s.items.some(i => !i.fn));

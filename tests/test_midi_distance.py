@@ -343,6 +343,10 @@ def etat_allume(tree):
     b = d.state_json()["board"]
     check(b and b["model"] == "mk1" and b["bend"] is None and b["mod"] is None and [i["key"] for i in b["knobs"]] == [f"cc:0:{n}" for n in range(70, 78)] and [i["key"] for i in b["pads"]] == [f"note:9:{n}" for n in range(36, 52)]
           and b["pad_cc"] == [progs[4][15 + 4 * i] for i in range(16)] and b["low"] == 48 and b["plays"] == "Synthé", "dessin : boutons, pads et clavier du programme choisi", b)
+    lus, d.S["programs"] = d.S["programs"], {}
+    st = d.state_json()
+    check(st["board"]["model"] == "mk1" and st["board"]["bend"] is None and st["checked"] and not st["guess"], "programmes pas lus : dessiné en mk1 quand même", st["board"]["model"])
+    d.S["programs"] = lus
     d.S["prog"] = 3
     g = d.S["programs"][3]
     check((g["octave"], g["transpose"], g["tempo"], g["arp"], g["arp_ext"]) == (1, -2, 140, ["1/8T", "RAND", 2], True) and d.state_json()["board"]["low"] == 58,
@@ -453,7 +457,9 @@ def etat_allume(tree):
           "autre MPK mini : rien demandé ni écrit, hors son identité", (d.S["model"], refus, seen))
     got["synth"].clear()
     note(c, True)
-    check(until(lambda: got["synth"]) and d.state_json(), "autre MPK mini : il joue comme un contrôleur simple", got["synth"])
+    st = d.state_json()
+    check(d.S["active"] == "mpk2" and st["guess"] and not st["checked"] and "pas été essayé" in st["pnote"], "autre MPK mini : dit pas essayé, disposition supposée", (d.S["active"], st["pnote"]))
+    check(until(lambda: got["synth"]) and st, "autre MPK mini : il joue comme un contrôleur simple", got["synth"])
     check(lat[98] < 0.05, f"latence ajoutée sur ce PC : médiane {lat[50] * 1000:.2f} ms, pire {lat[-1] * 1000:.1f} ms")
 
 

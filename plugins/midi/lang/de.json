@@ -356,6 +356,7 @@
  "Pads (mode Drum)": "Pads (Drum-Modus)",
  "Encodeur {0}": "Encoder {0}",
  "Disposition lue dans le programme du MPK mini (bloc « Akai MPK mini » plus bas).": "Belegung aus dem Programm des MPK mini gelesen (Block „Akai MPK mini“ weiter unten).",
+ "Ce modèle de MPK mini n'a pas été essayé : sa disposition est supposée, celle du préréglage AudioPiXx. Ses programmes ne sont ni lus ni écrits.": "Dieses MPK-mini-Modell wurde nicht getestet: Seine Belegung wird als die des Presets AudioPiXx angenommen. Seine Programme werden weder gelesen noch geschrieben.",
  "Programme d'usine : boutons rotatifs en CC 70 à 77 (canal 1), pads sur le canal 10 (notes 36 à 51).": "Werksprogramm: Drehregler auf CC 70 bis 77 (Kanal 1), Pads auf Kanal 10 (Noten 36 bis 51).",
  "Pads en couleur : allumés quand la fonction est en marche, en veilleuse sinon.": "Farbige Pads: leuchten, wenn die Funktion ein ist, sonst gedimmt.",
  "Pads allumés (vert) quand la fonction est en marche.": "Pads leuchten (grün), wenn die Funktion ein ist.",

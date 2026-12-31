@@ -434,7 +434,7 @@ MPK_HEAD = [0x47, 0x7F, 0x7C]           # Akai, tous appareils, MPK mini
 MPK_LEN = 0x66                           # 102 octets : programme, canaux, arpégiateur, 16 pads, 8 boutons
 
 MPK_DIV = ("1/4", "1/4T", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T")      # arpégiateur, dans l'ordre de ses octets
-MPK_ARP = ("UP", "DOWN", "EXCL", "INCL", "RAND", "ORDER")
+MPK_ARP = ("UP", "DOWN", "EXCL", "INCL", "RAND", "ORDER")      # d'après une source non officielle ; sur les touches, ORDER est avant RAND
 
 
 def mpk_decode(d):
@@ -1915,6 +1915,10 @@ MIDI = Midi()
 
 
 # ------------------------------------------------------------------ programmes dédiés du MPK mini (Synthé, Sirène, 303 + 808)
+MPK_GUESS = ("Ce modèle de MPK mini n'a pas été essayé : sa disposition est supposée, celle du préréglage AudioPiXx. Ses programmes "
+             "ne sont ni lus ni écrits.")
+
+
 def is_mpk():
     return S["model"] == MPK
 
@@ -2540,12 +2544,12 @@ def board(e):
         return {"key": kstr(key), "label": label, "kind": kind, "accept": accept(key[0]), "fn": fn, "fixed": key in OVER,
                 "short": SHORT[fn] if fn else "", "value": fn_text(fn, e) if fn else "", "v": LIVE["v"].get(key)}
     ins = next((x.name for x in INSTR.values() if x is player(("note", kch, 0))), "") if not sir_ch(kch) else "Sirène"
-    return {"model": "mk1" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + (12 * g["octave"] + (g["transpose"] if g["transpose"] != "?" else 0) if g else 0),
+    return {"model": "mk1" if is_mpk() else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + (12 * g["octave"] + (g["transpose"] if g["transpose"] != "?" else 0) if g else 0),
             "pad_cc": [x["cc"] for x in g["pads"]] if g else [],
             "plays": ins, "knobs": [item(k, f"K{i + 1}", "knob") for i, k in enumerate(ph["knobs"][:8])],
             "pads": [item(k, f"Pad {i + 1}", "pad") for i, k in enumerate(ph["pads"][:16])],
-            "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader") if not g else None,       # le premier modèle n'a pas de manette
-            "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob") if not g else None,
+            "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader") if not is_mpk() else None,       # le premier modèle n'a pas de manette
+            "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob") if not is_mpk() else None,
             "sustain": item(("cc", kch, 64), "Pédale", "button")}
 
 
@@ -2585,6 +2589,7 @@ def state_json():
         recent = [x for x in list(S["monitor"]) if now - x[0] < 60 and "relâchée" not in x[1]]
         hint = ""
         pid, p = S["active"], profile()
+        guess = pid == "mpk2" and S["device"] is not None and not is_mpk()        # un autre MPK mini, pris d'après son nom
         if len(recent) >= 3 and not any(x[2] for x in recent) and pid != "generic":
             chans = sorted({x[1].split(" · ")[0] for x in recent})
             hint = f"Le contrôleur envoie sur le {', '.join(chans)}, mais rien n'y est associé"
@@ -2605,7 +2610,7 @@ def state_json():
             "far": {"port": FAR_PORT, "on": FAR_ON, "error": FAR["error"], "from": S["far"]},
             "profile": MAP["profile"], "active": pid, "detected": S["detected"],
             "profiles": [[k, v["name"], bool(v.get("checked"))] for k, v in PR.PROFILES.items()],
-            "pname": p["name"], "pnote": p.get("note", ""), "checked": bool(p.get("checked")),
+            "pname": p["name"], "pnote": MPK_GUESS if guess else p.get("note", ""), "checked": bool(p.get("checked")) and not guess, "guess": guess,
             "feedback": fb_on(), "fbable": fb_able(), "modes": MODES, "btnmodes": BTN_MODES,
             "rows": rows, "layout": entry("mpk2")["layout"] if pid == "mpk2" else None,
             "funcs": {k: v["label"] for k, v in FUNCS.items()},
