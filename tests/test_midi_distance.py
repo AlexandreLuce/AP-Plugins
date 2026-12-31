@@ -288,11 +288,11 @@ def etat_allume(tree):
 
     # ---- coupures
     c = join()
-    got["synth"].clear()
+    got["synth"].clear(); got["sampler"].clear()
     note(c, True)
     until(lambda: got["synth"])
     c.s.close()
-    check(until(lambda: OFF in got["synth"]) and until(lambda: d.S["device"] is None), "coupure pendant une note : relâchée", got["synth"])
+    check(until(lambda: OFF in got["synth"] and OFF in got["sampler"]) and until(lambda: d.S["device"] is None), "coupure pendant une note : relâchée, dans tous les instruments", got["synth"])
     c = join()
     got["synth"].clear()
     note(c, True)
@@ -402,6 +402,13 @@ def etat_allume(tree):
     check(d.MAP["layer"] == "synth", "Jouer avec : retenu au redémarrage")
     d.do_action({"action": "layer", "kind": None})
     check(json.dumps(d.entry()["mapping"]) == before and not any(x[4] == 0x61 for x in sent), "associations intactes, rien d'écrit dans le MPK")
+
+    d.do_action({"action": "layer", "kind": "sampler"})
+    r = play((0x99, 36, 90), (0x99, 37, 80), (0x89, 37, 0), (0xB0, 70, 127))
+    check(r["sampler"][:3] == [b"m\x99\x24\x5a", b"m\x99\x25\x50", b"m\x89\x25\x00"] and json.loads(r["sampler"][3][1:]) == {"set": {"pvol": 100}} and not r["tr808"],
+          "Jouer avec Sampler : pads avec leur force et leur relâchement, bouton", r)
+    d.do_action({"action": "layer", "kind": None})
+    check(got["sampler"][-1] == b"m\x89\x24\x00", "retour aux associations, pad tenu : relâché", got["sampler"])
 
     d.do_action({"action": "layer", "kind": "acid"})
     d.S["programs"][2] = d.mpk_decode(d.mpk_program("synth", [2, *progs[2][1:]]))
