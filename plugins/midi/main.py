@@ -19,7 +19,7 @@ Les touches du clavier (hors pads et commandes associées), ses molettes et sa p
 analogique » ou « Basse acid » s'il tourne, les pads sans fonction (canal 10) vers « Boîte à rythmes 808 » (table INSTR) : un
 périphérique MIDI n'a qu'un lecteur à la fois. Les changements de programme (Program Change) non associés choisissent les
 programmes de la boîte à rythmes (canal 10), ou les motifs et les sons de la basse.
-Pour un Akai MPK mini mk2, la page lit ses 4 programmes et peut écrire un préréglage « AudioPiXx » (SysEx).
+Pour un Akai MPK mini (premier modèle, 2010), la page lit ses 4 programmes et peut écrire un préréglage « AudioPiXx » (SysEx).
 Le contrôleur peut aussi être branché sur un PC ou une tablette : la page, ouverte là-bas en HTTPS (réglage FAR, éteint
 d'origine, port FAR_PORT), envoie son MIDI ici (distance.py) ; il passe alors devant un contrôleur branché sur le Pi.
 « Jouer avec » (LAYER) donne au contrôleur les fonctions d'un programme dédié, sans rien y écrire.
@@ -416,7 +416,7 @@ MODES = {"auto": "Auto (relatif reconnu seul)", "abs": "Absolu", "rel": "Relatif
 BTN_MODES = {"toggle": "Appui : bascule", "follow": "Suit la commande (maintien)"}
 REL_TRIG = {1, 2, 3, 61, 62, 63, 65, 66, 67, 125, 126}   # valeurs répétées par un encodeur relatif, jamais par un absolu
 
-# Disposition d'un MPK mini mk2 avec le préréglage AudioPiXx : 8 boutons (CC 70 à 77) sur le canal du clavier,
+# Disposition d'un MPK mini avec le préréglage AudioPiXx : 8 boutons (CC 70 à 77) sur le canal du clavier,
 # 16 pads (notes 36 à 51, banque A puis B) sur le canal 10. Rangée du haut K1-K4, du bas K5-K8 ; pads 1-4 en bas.
 PRESET_KNOB_CC = list(range(70, 78))
 PRESET_PAD_NOTES = list(range(36, 52))
@@ -428,16 +428,21 @@ def default_layout(key_ch=0):
             "source": "préréglage AudioPiXx"}
 
 
-# ------------------------------------------------------------------ Akai MPK mini mk2 (SysEx)
-MPK_HEAD = [0x47, 0x7F, 0x7C]           # Akai, tous appareils, MPK mini mk2
+# ------------------------------------------------------------------ Akai MPK mini, premier modèle (SysEx)
+MPK = "Akai MPK mini mk1"                # famille 7C ; essayé avec le vrai (2010) ; aucun mk2 essayé
+MPK_HEAD = [0x47, 0x7F, 0x7C]           # Akai, tous appareils, MPK mini
 MPK_LEN = 0x66                           # 102 octets : programme, canaux, arpégiateur, 16 pads, 8 boutons
+
+MPK_DIV = ("1/4", "1/4T", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T")      # arpégiateur, dans l'ordre de ses octets
+MPK_ARP = ("UP", "DOWN", "EXCL", "INCL", "RAND", "ORDER")
 
 
 def mpk_decode(d):
-    """Programme du MPK mini mk2 (102 octets) -> dictionnaire lisible."""
+    """Programme du MPK mini (102 octets) -> dictionnaire lisible."""
     pads = [{"note": d[14 + 4 * i], "cc": d[15 + 4 * i], "pc": d[16 + 4 * i], "toggle": d[17 + 4 * i]} for i in range(16)]
     knobs = [{"cc": d[78 + 3 * i], "min": d[79 + 3 * i], "max": d[80 + 3 * i]} for i in range(8)]
-    return {"prog": d[0], "pad_ch": d[1], "key_ch": d[2], "octave": d[3] - 4, "tempo": d[11] * 128 + d[12],
+    return {"prog": d[0], "pad_ch": d[1], "key_ch": d[2], "octave": d[3] - 4, "transpose": d[4] - 12, "tempo": d[11] * 128 + d[12],
+            "arp": [MPK_DIV[d[6] & 7], MPK_ARP[min(d[7], 5)], d[13] + 1], "arp_ext": d[5] == 1,
             "pads": pads, "knobs": knobs}
 
 
@@ -462,7 +467,7 @@ def mpk_preset(base):
     return d
 
 
-# Programmes dédiés du MPK mini mk2. Chacun a son canal (clavier et boutons) et ses notes de pads (canal 10) : ses commandes
+# Programmes dédiés du MPK mini. Chacun a son canal (clavier et boutons) et ses notes de pads (canal 10) : ses commandes
 # sont reconnues sans demander au MPK quel programme est choisi, et ne touchent pas aux associations des autres programmes.
 # Clavier : canal 14, la basse ; 15, la sirène joue la note ; 16, le synthé. slot : emplacement proposé pour l'écrire.
 MPK_KINDS = {
@@ -588,8 +593,8 @@ def entry(pid=None):
 
 def phys():
     """Boutons rotatifs et pads du contrôleur, dans leur ordre : {"knobs": [clé…], "pads": [clé…]}. Ceux du programme choisi sur
-    un MPK mini mk2, quel que soit le profil ; sinon ceux du profil d'un clavier connu ; None pour les autres."""
-    g = S["programs"].get(S["prog"]) if is_mk2() else None
+    un MPK mini, quel que soit le profil ; sinon ceux du profil d'un clavier connu ; None pour les autres."""
+    g = S["programs"].get(S["prog"]) if is_mpk() else None
     if g:
         return {"knobs": [("cc", g["key_ch"], x["cc"]) for x in g["knobs"]], "pads": [("note", g["pad_ch"], x["note"]) for x in g["pads"]]}
     if S["active"] not in PR.KEYBOARDS:
@@ -1840,8 +1845,8 @@ class Midi:
                         ap.log("Message MIDI non traité :", ev, e)
 
     def identify(self, turn):
-        """Demande d'identité (SysEx universel), puis choix du profil : le nom ALSA ne suffit pas toujours (un MPK
-        mini mk2 s'appelle « MPK mini »). Sans réponse au bout de 1,5 s, le profil d'après le nom est gardé."""
+        """Demande d'identité (SysEx universel), puis choix du profil : le nom ALSA ne suffit pas toujours
+        (« MPK mini », sans le modèle). Sans réponse au bout de 1,5 s, le profil d'après le nom est gardé."""
         time.sleep(0.3)
         if self.turn != turn or self.fd is None:              # débranché entre-temps : la suite est à un autre contrôleur
             return
@@ -1853,15 +1858,15 @@ class Midi:
             return
         if r and len(r) >= 8 and r[2:4] == [0x06, 0x02]:
             maker, fam = r[4], r[5:7]
-            S["model"] = "Akai MPK mini mk2" if maker == 0x47 and fam == [0x7C, 0x00] else \
+            S["model"] = MPK if maker == 0x47 and fam == [0x7C, 0x00] else \
                 "Akai " + " ".join(f"{b:02X}" for b in fam) if maker == 0x47 else ""
             if S["model"]:
                 ap.log(f"Modèle reconnu : {S['model']}")
-            if S["model"] == "Akai MPK mini mk2":
+            if is_mpk():
                 S["detected"] = "mpk2"
         if self.fd is not None:
             activate(choose_profile(), from_device=True)
-        if S["model"] == "Akai MPK mini mk2":
+        if is_mpk():
             try:                                              # quels programmes contient-il, et lequel est choisi ?
                 for p in range(1, 5):
                     self.read_prog(p)
@@ -1869,7 +1874,7 @@ class Midi:
             except OSError as e:
                 ap.log(f"Programmes du MPK mini non lus : {e}")
 
-    # -------- programmes du MPK mini mk2
+    # -------- programmes du MPK mini
     def read_prog(self, p):
         r = self.sysex([*MPK_HEAD, 0x63, 0x00, 0x01, p], [*MPK_HEAD, 0x63, 0x00, MPK_LEN, p])
         if not r or len(r) != 6 + MPK_LEN:
@@ -1888,7 +1893,7 @@ class Midi:
         return p
 
     def select(self, p):
-        """Choisit un programme du MPK mini, comme PROG SELECT et son pad."""
+        """Choisit un programme du MPK mini, comme PROGRAM et sa touche."""
         with self.xlock:
             self.send([0xF0, *MPK_HEAD, 0x62, 0x00, 0x01, p, 0xF7])
             if self.read_active() != p:
@@ -1909,8 +1914,8 @@ MIDI = Midi()
 
 
 # ------------------------------------------------------------------ programmes dédiés du MPK mini (Synthé, Sirène, 303 + 808)
-def is_mk2():
-    return S["model"].startswith("Akai MPK mini mk2")
+def is_mpk():
+    return S["model"] == MPK
 
 
 def mpk_changed(prog=None):
@@ -1976,8 +1981,8 @@ def mpk_write(kind, p):
 
 def mpk_call(kind, write=False):
     """Choisit sur le MPK mini un programme dédié (MPK_KINDS) ou le principal (« main »). write : l'écrit s'il n'y est pas."""
-    if not is_mk2():
-        raise ValueError("fonction réservée à l'Akai MPK mini mk2 (pas reconnu)")
+    if not is_mpk():
+        raise ValueError("fonction réservée à l'Akai MPK mini de 2010 (pas reconnu)")
     with MIDI.xlock:
         if len(S["programs"]) < 4:
             for p in range(1, 5):
@@ -1991,7 +1996,7 @@ def mpk_call(kind, write=False):
             p = mpk_free(kind)
             if not p:
                 raise ValueError(f"pas d'emplacement libre pour le programme {MPK_KINDS[kind]['name']} : choisir d'abord son programme "
-                                 "principal sur le MPK mini (PROG SELECT), ou remettre un original (page du plugin)")
+                                 "principal sur le MPK mini (PROGRAM + PROG 1 à 4), ou remettre un original (page du plugin)")
             mpk_write(kind, p)
         MIDI.select(p)
     S["last"] = (time.time(), f"MPK mini : programme {p} ({MPK_KINDS[kind]['name'] if kind in MPK_KINDS else 'principal'})")
@@ -2010,8 +2015,8 @@ def mpk_press(kind, write=False):
 
 
 def mpk_poll():
-    """Programme changé à la main (PROG SELECT) : relevé de temps en temps, jamais pendant qu'on joue."""
-    if not is_mk2() or S["busy"] or time.monotonic() - S["evt"] < 1 \
+    """Programme changé à la main (PROGRAM + touche) : relevé de temps en temps, jamais pendant qu'on joue."""
+    if not is_mpk() or S["busy"] or time.monotonic() - S["evt"] < 1 \
             or not MIDI.xlock.acquire(blocking=False):
         return
     try:
@@ -2025,7 +2030,7 @@ def mpk_poll():
 def mpk_data():
     """Pour les cartes de la console : programme choisi, principal, et emplacement des dédiés (négatif : pas encore écrit,
     emplacement où il le serait ; 0 : plus de place)."""
-    if not is_mk2() or len(S["programs"]) < 4 or not S["prog"]:
+    if not is_mpk() or len(S["programs"]) < 4 or not S["prog"]:
         return {}
     return {"mpk_prog": S["prog"], "mpk_main": mpk_main(), **{f"mpk_{k}": S["slots"].get(k) or -mpk_free(k) for k in MPK_KINDS}}
 
@@ -2521,9 +2526,9 @@ def surface(e, now):
 
 def board(e):
     """Reproduction du MPK mini dans la page : ce que commande chaque élément, avec le programme choisi. None : autre contrôleur."""
-    if not is_mk2() and S["active"] != "mpk3" or S["active"] in PR.KEYBOARDS and S["active"] not in ("mpk2", "mpk3"):
+    if not is_mpk() and S["active"] != "mpk3" or S["active"] in PR.KEYBOARDS and S["active"] not in ("mpk2", "mpk3"):
         return None
-    ph, g = phys(), S["programs"].get(S["prog"]) if is_mk2() else None
+    ph, g = phys(), S["programs"].get(S["prog"]) if is_mpk() else None
     if not ph or len(ph["knobs"]) < 8 or len(ph["pads"]) < 16:
         return None
     kch = g["key_ch"] if g else 0
@@ -2534,11 +2539,13 @@ def board(e):
         return {"key": kstr(key), "label": label, "kind": kind, "accept": accept(key[0]), "fn": fn, "fixed": key in OVER,
                 "short": SHORT[fn] if fn else "", "value": fn_text(fn, e) if fn else "", "v": LIVE["v"].get(key)}
     ins = next((x.name for x in INSTR.values() if x is player(("note", kch, 0))), "") if not sir_ch(kch) else "Sirène"
-    return {"model": "mk2" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + 12 * (g["octave"] if g else 0),
+    return {"model": "mk1" if g else "mk3", "prog": S["prog"], "ch": kch, "pad_ch": ph["pads"][0][1], "low": 48 + (12 * g["octave"] + g["transpose"] if g else 0),
+            "pad_cc": [x["cc"] for x in g["pads"]] if g else [],
             "plays": ins, "knobs": [item(k, f"K{i + 1}", "knob") for i, k in enumerate(ph["knobs"][:8])],
             "pads": [item(k, f"Pad {i + 1}", "pad") for i, k in enumerate(ph["pads"][:16])],
-            "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader"), "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob"),
-            "sustain": item(("cc", kch, 64), "Pédale", "button")}
+            "bend": item(("pb", kch, 0), "Manette ◀ ▶", "fader") if not g else None,       # le premier modèle n'a pas de manette
+            "mod": item(("cc", kch, 1), "Manette ▲ ▼", "knob") if not g else None,
+            "sustain": item(("cc", kch, 64), "SUSTAIN" if g else "Pédale", "button")}
 
 
 # [rx]
@@ -2561,7 +2568,7 @@ def state_json():
         mp = {m["fn"]: m for m in entry()["mapping"]}
         rows = []
         for fid, f in FUNCS.items():
-            if "mpk" in f and not is_mk2():
+            if "mpk" in f and not is_mpk():
                 continue
             m = mp.get(fid)
             mk = None
@@ -2580,7 +2587,7 @@ def state_json():
         if len(recent) >= 3 and not any(x[2] for x in recent) and pid != "generic":
             chans = sorted({x[1].split(" · ")[0] for x in recent})
             hint = f"Le contrôleur envoie sur le {', '.join(chans)}, mais rien n'y est associé"
-            if pid == "mpk2" and S["model"].startswith("Akai MPK mini mk2"):
+            if pid == "mpk2" and is_mpk():
                 hint += (" : il est sans doute sur un autre programme que la disposition retenue. Choisir « Utiliser ce "
                          "programme » ou « Écrire le préréglage AudioPiXx » ci-dessous, ou associer les commandes une à une.")
             else:
@@ -2631,7 +2638,7 @@ def write_backup(bk):
 
 
 def mpk_follow(layout):
-    """Disposition du MPK mini mk2 changée : associations par défaut sur cette disposition."""
+    """Disposition du MPK mini changée : associations par défaut sur cette disposition."""
     e = entry("mpk2")
     e["layout"] = layout
     e["mapping"] = default_mapping("mpk2", e)
@@ -2653,10 +2660,10 @@ def do_action(body):
     if act in ("read", "adapt", "write", "restore"):
         if not isinstance(p, int) or not 1 <= p <= 4:
             raise ValueError("programme 1 à 4")
-        if not S["model"].startswith("Akai MPK mini mk2"):
-            raise ValueError("fonction réservée à l'Akai MPK mini mk2 (pas reconnu)")
+        if not is_mpk():
+            raise ValueError("fonction réservée à l'Akai MPK mini de 2010 (pas reconnu)")
         if S["active"] != "mpk2" and (act == "adapt" or act == "write" and body.get("kind") is None):   # suivis par ses associations
-            raise ValueError("choisir d'abord le profil Akai MPK mini mk2")
+            raise ValueError("choisir d'abord le profil Akai MPK mini")
     if act == "profile":
         pid = body.get("id")
         if pid not in (*PR.PROFILES, "auto"):

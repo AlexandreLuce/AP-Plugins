@@ -49,7 +49,7 @@ def pads_4x2(prefix, notes, ch, fns, first=1):
     return [C(f"{prefix}{i + first}", "note", ch, notes[i], "pad", fns[i] if i < len(fns) else None) for i in order]
 
 
-# ------------------------------------------------------------------ Akai MPK mini mk2 (disposition lue dans le MPK)
+# ------------------------------------------------------------------ Akai MPK mini (disposition lue dans le MPK)
 def mpk2_sections(layout):
     k, p = layout.get("knobs") or [], layout.get("pads") or []
     knobs = [C(f"K{i + 1}", "cc", ch, cc, "knob", KNOB8[i] if i < 8 else None) for i, (ch, cc) in enumerate(k[:8])]
@@ -246,8 +246,9 @@ def ml3_sections():
 # match : expression cherchée dans le nom ALSA du contrôleur, en minuscules sans espaces ni tirets.
 # checked : disposition essayée avec le vrai contrôleur (sinon : d'après la documentation du fabricant).
 PROFILES = {
-    "mpk2": dict(name="Akai MPK mini mk2", match=r"mpkmini2|mpkminimk2|^mpkmini$", sections=None, echo=False, checked=True,
-                 note="Disposition lue dans le programme du MPK mini (bloc « Akai MPK mini mk2 » plus bas)."),
+    # « mpk2 » : clé des associations déjà enregistrées, à ne pas renommer ; le contrôleur est le premier MPK mini (2010).
+    "mpk2": dict(name="Akai MPK mini", match=r"mpkmini2|mpkminimk2|^mpkmini$", sections=None, echo=False, checked=True,
+                 note="Disposition lue dans le programme du MPK mini (bloc « Akai MPK mini » plus bas)."),
     "mpk3": dict(name="Akai MPK mini mk3", match=r"mpkmini3|mpkminimk3", sections=mpk3_sections, echo=False,
                  note="Programme d'usine : boutons rotatifs en CC 70 à 77 (canal 1), pads sur le canal 10 (notes 36 à 51)."),
     "apc2": dict(name="Akai APC mini mk2", match=r"apcminimk2", sections=lambda: apc_sections(True), echo=False,

@@ -321,7 +321,8 @@ def etat_allume(tree):
     head = bytes(d.MPK_HEAD)
     progs = {p: d.mpk_preset([p, 0, 0, 4] + [p] * (d.MPK_LEN - 4)) for p in range(1, 5)}
     for p in progs:
-        progs[p][1], progs[p][0] = 9, p
+        progs[p][1], progs[p][0], progs[p][4], progs[p][13] = 9, p, 12, 0
+    progs[3][3:14] = [5, 10, 1, 3, 4, 0, 0, 3, 1, 12, 2]                 # octave +1, transposé de -2, horloge externe
     sent, c = [], join()
 
     def mpk():
@@ -340,8 +341,13 @@ def etat_allume(tree):
     check(until(lambda: d.S["prog"] == 4 and len(d.S["programs"]) == 4, 8), "MPK mini à distance : reconnu, ses programmes lus", (d.S["model"], d.S["prog"]))
     check(all(x[:1] == b"\xf0" and x[-1:] == b"\xf7" and x.count(b"\xf0") == 1 for x in sent) and not any(x[4] == 0x61 for x in sent), "un message par trame ; rien n'est écrit dans le MPK")
     b = d.state_json()["board"]
-    check(b and [i["key"] for i in b["knobs"]] == [f"cc:0:{n}" for n in range(70, 78)] and [i["key"] for i in b["pads"]] == [f"note:9:{n}" for n in range(36, 52)]
-          and b["low"] == 48 and b["plays"] == "Synthé", "dessin : boutons, pads et clavier du programme choisi", b)
+    check(b and b["model"] == "mk1" and b["bend"] is None and b["mod"] is None and [i["key"] for i in b["knobs"]] == [f"cc:0:{n}" for n in range(70, 78)] and [i["key"] for i in b["pads"]] == [f"note:9:{n}" for n in range(36, 52)]
+          and b["pad_cc"] == [progs[4][15 + 4 * i] for i in range(16)] and b["low"] == 48 and b["plays"] == "Synthé", "dessin : boutons, pads et clavier du programme choisi", b)
+    d.S["prog"] = 3
+    g = d.S["programs"][3]
+    check((g["octave"], g["transpose"], g["tempo"], g["arp"], g["arp_ext"]) == (1, -2, 140, ["1/8T", "RAND", 3], True) and d.state_json()["board"]["low"] == 58,
+          "programme : octave, transposition et arpégiateur, comme dans la notice", g)
+    d.S["prog"] = 4
 
     # ---- « Jouer avec »
     def play(*evs):
@@ -417,6 +423,32 @@ def etat_allume(tree):
             time.sleep(0)
         lat.append(time.perf_counter() - t)
     lat.sort()
+    c.s.close()
+    until(lambda: d.S["device"] is None)
+
+    # ---- autre MPK mini (famille 26, le mk2) : son programme a un autre format, il n'est ni lu ni écrit
+    c, seen = join(), []
+
+    def other():
+        while (m := c.recv(8)) is not None:
+            if m[0] == 2:
+                seen.append(m[1])
+                if m[1][1:5] == b"\x7e\x7f\x06\x01":
+                    c.send(b"\xf0\x7e\x00\x06\x02\x47\x26\x00\x19\x00\xf7")
+    threading.Thread(target=other, daemon=True).start()
+    until(lambda: d.S["model"] == "Akai 26 00", 8)
+    time.sleep(0.5)
+    refus = 0
+    for a in ({"action": "read"}, {"action": "write"}, {"action": "write", "kind": "synth"}, {"action": "restore"}, {"action": "call", "kind": "synth"}):
+        try:
+            d.do_action({"prog": 1, **a})
+        except ValueError:
+            refus += 1
+    check(d.S["model"] == "Akai 26 00" and refus == 5 and not d.S["programs"] and d.mpk_data() == {} and all(x[1] == 0x7E for x in seen),
+          "autre MPK mini : rien demandé ni écrit, hors son identité", (d.S["model"], refus, seen))
+    got["synth"].clear()
+    note(c, True)
+    check(until(lambda: got["synth"]) and d.state_json(), "autre MPK mini : il joue comme un contrôleur simple", got["synth"])
     check(lat[98] < 0.05, f"latence ajoutée sur ce PC : médiane {lat[50] * 1000:.2f} ms, pire {lat[-1] * 1000:.1f} ms")
 
 
