@@ -1,5 +1,5 @@
 {
- "commit": "841b1bf601e89e0d5df10ad9b3c3069c27df4b5a",
+ "commit": "6f708ba7a9c58fe82488474209180b88bbbfbc50",
  "api": ["eq", "plugins", "zones"],
  "adresses": [["GET", "/api/eq", "eq"], ["GET", "/api/plugins", "plugins"], ["GET", "/api/siren", "eq"], ["GET", "/api/zones", "zones"], ["POST", "/api/eq", "eq"], ["POST", "/api/plugins", "plugins"], ["POST", "/api/siren", "eq"], ["POST", "/api/zones", "zones"]],
  "dsp": ["delay", "echo", "filter", "geq10", "mixer", "peq", "siren"],
@@ -232,5 +232,5 @@
   "zone4_source": ["choice", ["auto", "vban", "snapcast", "airplay", "dlna", "sendspin", "sendspin2", "sendspin3", "bluetooth"], "auto"],
   "zone4_volume_db": ["num", [-80, 0], 0.0]
  },
- "moteur": ["synth"]
+ "moteur": ["synth", "tb303", "tr808"]
 }
