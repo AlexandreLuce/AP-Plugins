@@ -10,7 +10,7 @@ Examen, en trois parties :
 
 approbations.json garde, par plugin et par projet, l'empreinte exacte de ce qui a été examiné : un octet change, l'approbation tombe.
 Celui qui a écrit un plugin ne l'approuve pas lui-même. L'examen ne voit pas tout : « motif » dit ce qui a été relu et essayé."""
-import ast, hashlib, json, os, re, sys, time
+import ast, hashlib, json, os, re, sys, threading, time
 
 from . import contrat, controle
 from .source import HOTES, ROOT, Erreur, ecrire, fiche, generer, git, lire, plugins, sources, versions
@@ -202,7 +202,7 @@ def manquantes(hote, src, ref=None):
 
 def examiner(hotes, voulus=(), dire=print):
     """{(projet, plugin) : (défauts, mesures ou None)}. Tous les plugins tournent ensemble, même si un seul est examiné."""
-    from . import banc
+    from . import banc, epreuve
     src, out = sources(), {}
     pages, (rang, verrou) = [], banc.rang_libre()
     try:
@@ -221,6 +221,16 @@ def examiner(hotes, voulus=(), dire=print):
             for pid, r in mesurer(page).items():
                 if (h, pid) in out and r is not None:
                     out[h, pid] = (out[h, pid][0] + r[0], r[1])
+        # mesures finies : commandes mal faites et réglages abîmés (epreuve.py), les deux projets à la fois
+        durs = {}
+        fils = [threading.Thread(target=lambda h=h, page=page: durs.update({h: epreuve.malmener(page, voulus)})) for h, page in pages]
+        for f in fils:
+            f.start()
+        for f in fils:
+            f.join()
+        for (h, pid), (bad, v) in out.items():
+            dur, note = durs.get(h, {}).get(pid, (["épreuve des commandes et des réglages pas faite"], ""))
+            out[h, pid] = (bad + dur, {**v, "epreuve": note} if v else v)
     finally:
         for _, page in pages:
             page.arreter()
@@ -230,6 +240,7 @@ def examiner(hotes, voulus=(), dire=print):
         for (hh, pid), (bad, v) in out.items():
             if hh == h:
                 m = "pas mesurable sur ce PC" if v is None else f"{v.get('processeur')} %, {v.get('memoire')} Mo, {v.get('requetes')} req/s" if v else ""
+                m += f" ; {v['epreuve']}" if v and v.get("epreuve") else ""
                 dire(f"{'REFUS' if bad else 'ok':6}{pid:16}{m}")
                 for x in bad:
                     dire(f"      {x}")

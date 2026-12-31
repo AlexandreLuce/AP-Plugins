@@ -84,7 +84,7 @@ def prete(depot, ou, deposer=True):
     """Copie du projet dans son propre dossier : les contrôles lancés ensemble ne se gênent pas."""
     copie(depot, ou)
     if deposer:
-        apx.deposer(ou, force=True, dire=lambda *_: None)
+        apx.deposer(ou, force=True, dire=lambda *_: None, essai=apx.en_essai(ou))         # une branche liée peut inclure un plugin en essai
     return ou
 
 

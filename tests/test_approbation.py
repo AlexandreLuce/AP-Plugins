@@ -1,9 +1,9 @@
 """Essais du garant : des plugins nuisibles sont refusés, et rien n'est livré sans approbation. python tests/test_approbation.py"""
-import json, os, sys, unittest
+import json, os, sys, time, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from coeur import approbation as A, banc, source  # noqa: E402
+from coeur import approbation as A, banc, epreuve, source  # noqa: E402
 
 DEBUT = "import audiopixx_plugin as ap, os, sys, time\nap.status('prêt', True)\n"
 FIN = "\nwhile not ap.stopping.is_set():\n    time.sleep(0.2)\n"
@@ -77,6 +77,74 @@ with open(os.path.join(os.environ["AUDIOPIXX_PLUGIN_DIR"], "..", "autre", "main.
         r = self.mesure({"saboteur": prog, "autre": DEBUT + FIN})
         self.assertIn("flux audio du moteur abîmé", r["saboteur"][0])
         self.assertIn("fichier d'un autre changé : plugins/autre/main.py", r["saboteur"][0])
+
+    def test_epreuve(self):
+        """Commandes mal faites et réglages abîmés : le fragile est pris sur le fait, le solide passe."""
+        prog = DEBUT + """import json, math, threading
+from http.server import BaseHTTPRequestHandler
+F = os.path.join(ap.STATE_DIR, "reglages.json")
+P = {"force": 1}
+SOLIDE = %s
+def lire():
+    try:
+        with open(F) as f:
+            P["force"] = int(json.load(f)["force"])
+    except FileNotFoundError:
+        pass
+    except (ValueError, KeyError, TypeError, *((OverflowError,) if SOLIDE else ())):
+        P["force"] = 1
+class Page(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+    def do_POST(self):
+        code, b = 200, self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        try:
+            if self.path == "/api/essai" and self.headers.get("X-Essai") == "1":
+                v = json.loads(b)["set"]["force"]
+                if not math.isfinite(v):
+                    raise ValueError
+                P["force"] = v
+                with open(F, "w") as f:
+                    json.dump(P, f)
+        except (ValueError, KeyError, TypeError, RecursionError, *((OverflowError,) if SOLIDE else ())):
+            code = 400
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+lire()
+threading.Thread(target=ap.web_server(int(os.environ["PORT"]), Page).serve_forever, daemon=True).start()
+""" + FIN
+        # chemin rangé dans une constante, et arrêt sans un mot un peu après la commande ; page qui refuse tout ; page sans chemin écrit
+        tardif = prog.replace('if self.path == "/api/essai"', "if self.path == CHEMIN").replace(
+            "class Page", 'CHEMIN = "/api/essai"\nclass Page').replace(
+            "                P[\"force\"] = v\n", '                P["force"] = v\n                threading.Timer(0.8, os._exit, (0,)).start()\n')
+        progs = {"fragile": prog % False, "solide": prog % True, "tardif": tardif % True,
+                 "ferme": (prog % True).replace("send_response(code)", "send_response(403)"), "muet": (prog % True).replace('"/api/essai"', '"/" + "/".join(("api", "essai"))')}
+        src = avec(progs)
+        for i, pid in enumerate(progs):
+            m = {**json.loads(src[pid + "/plugin.json"]), "web_port": "PORT",
+                 "settings": [{"key": "PORT", "label": "Port", "type": "number", "default": 8990 + i}]}
+            src[pid + "/plugin.json"] = json.dumps(m).encode()
+        ind = epreuve.indices(prog % True)
+        self.assertEqual((ind["chemins"], ind["entetes"], ind["tables"], ind["fichiers"]), (["/api/essai"], ["X-Essai"], ["force"], ["reglages.json"]))
+        rang, verrou = banc.rang_libre()
+        self.addCleanup(verrou.close)
+        p = banc.Page("tx", list(progs), source=lambda: src, rang=rang)
+        self.addCleanup(p.arreter)
+        p.demarrer()
+        fin = time.monotonic() + 20
+        while time.monotonic() < fin and not all(q.statut() for q in p.plugins.values()):
+            time.sleep(0.1)
+        r = epreuve.malmener(p)
+        self.assertEqual(r["solide"][0], [])
+        self.assertRegex(r["solide"][1], r"^\d+ commandes$")
+        self.assertTrue(any(x.startswith("arrêté") or "arrêté p" in x for x in r["tardif"][0]), r["tardif"])
+        self.assertIn("elle refuse tout", "\n".join(r["ferme"][0]))
+        self.assertIn("aucun chemin", "\n".join(r["muet"][0]))
+        t = "\n".join(r["fragile"][0])
+        self.assertIn('{"set":{"force":1000', t)
+        self.assertIn("pas de réponse", t)
+        self.assertIn('reglages.json = {"force": Infinity} : ne démarre plus (erreur non prévue : OverflowError', t)
 
     def mesure(self, progs):
         src = avec(progs)

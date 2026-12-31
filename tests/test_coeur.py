@@ -3,7 +3,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, time, unittest, urllib.e
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from coeur import banc, contrat, controle, source  # noqa: E402
+from coeur import banc, contrat, controle, depot, source  # noqa: E402
 
 
 def muet(*_):
@@ -216,6 +216,45 @@ class Depot(unittest.TestCase):
         self.assertEqual(self.apx("deposer", p, "--dossier", "--essai")[0], 0)
         self.assertIn(b"En cours", source.lire(f))
         self.assertEqual(json.loads(source.lire(note))["non_approuves"], ["delay"])        # les contrôles du projet le refusent
+
+    def test_depot_d_essai_d_un_plugin_en_essai(self):
+        """« essai » : déposé seulement avec --essai, si le moteur du projet l'inclut ou s'il est nommé, et toujours noté non approuvé."""
+        p = os.path.join(self.haut, "AudioPiRx")
+        source.ecrire(p, {"web/audiopirx_plugins.py": b"", "engine/moteur.c": b'#include "../plugins/son/son.h"\n'})
+        for pid in ("son", "calme"):
+            source.ecrire(os.path.join(self.d, "plugins"), {
+                f"{pid}/plugin.json": json.dumps({"id": pid, "version": "1.0.0"}).encode(), f"{pid}/{pid}.h": b"/* son */\n",
+                f"{pid}/ap.json": b'{"tx": "absent", "rx": "essai"}'})
+        self.git(self.d, "add", "-A")
+        self.git(self.d, "commit", "-qm", "deux plugins en essai")
+        self.git(self.d, "push", "-q", "origin", "HEAD:refs/heads/publie")
+        self.git(os.path.join(self.haut, "origine"), "merge", "-q", "publie")
+        self.git(self.d, "fetch", "-q")
+
+        def la(pid):
+            return os.path.exists(os.path.join(p, "plugins", pid, pid + ".h"))
+
+        def note():
+            return json.loads(source.lire(os.path.join(p, "plugins", "ap-plugins.json"))).get("non_approuves")
+        self.assertEqual(self.apx("deposer", p)[0], 0)
+        self.assertEqual((la("son"), la("calme"), note()), (False, False, None))
+        code, t = self.apx("deposer", p, "--essai")
+        self.assertEqual((code, la("son"), la("calme"), note()), (0, True, False, ["son"]), t)
+        self.assertIn("ses contrôles refuseront son", t)
+        code, t = self.apx("etat", p)       # ce dépôt d'essai est à jour, et le dit
+        self.assertEqual(code, 0, t)
+        self.assertIn("pas approuvés : son", t)
+        # sans --essai, toujours refusé : ce plugin ne peut pas passer pour livré
+        code, t = self.apx("deposer", p)
+        self.assertNotEqual(code, 0)
+        self.assertIn("ne compilerait plus", t)
+        self.assertEqual(note(), ["son"])
+        self.assertEqual(self.apx("deposer", p, "--essai", "calme")[0], 0)
+        self.assertEqual((la("calme"), note()), (True, ["calme", "son"]))
+        for a in (("deposer", p, "calme"), ("deposer", p, "--essai", "delay"), ("deposer", p, "--essai", "inconnu")):
+            self.assertNotEqual(self.apx(*a)[0], 0, a)
+        # arrivé dans un main sans être noté, il se voit
+        self.assertTrue([r for r in depot.comparer(p, source.sources())[2] if r.startswith("son/")])
 
 
 class Banc(unittest.TestCase):

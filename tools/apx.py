@@ -33,7 +33,9 @@ Livrer
     apx.py versions                   chaque plugin : ici, publié, dans chaque projet
     apx.py etat DEPOT                 compare un dépôt (AudioPiTx ou AudioPiRx, reconnu seul) à ce qui est publié
     apx.py deposer DEPOT [--force]    y écrit les plugins publiés et livrés ; refuse d'écraser un fichier modifié là-bas
-                                      depuis le dernier dépôt (--force : l'écrase quand même) ; --essai : même pas approuvés
+                                      depuis le dernier dépôt (--force : l'écrase quand même)
+    apx.py deposer DEPOT --essai [ID…]  pour une branche d'essai : même pas approuvés, et les plugins « essai » que son moteur inclut
+                                      ou qu'on nomme ; notés non approuvés, les contrôles du projet les refusent
     apx.py generer tx|rx DOSSIER      la version d'un projet, plugins en essai compris
 
 « etat » et « deposer » partent de ce qui est publié (origin/main), jamais d'un travail en cours ; --dossier : partir de
@@ -42,7 +44,7 @@ import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from coeur import approbation, banc, chantier, contrat, controle, coordination, suivi  # noqa: E402
-from coeur.depot import SUIVI, comparer, deposer, etat, tableau  # noqa: E402, F401
+from coeur.depot import SUIVI, comparer, deposer, en_essai, etat, tableau  # noqa: E402, F401
 from coeur.source import (HOTES, Erreur, choisir, ecrire, empreinte, generer, git, lire, nommer, publie, quel_hote,  # noqa: E402, F401
                           sources)
 
@@ -95,7 +97,7 @@ def main(a):
         ecrire(reste[1], f)
         print(f"{HOTES[reste[0]]} : {len(f)} fichiers dans {reste[1]}")
         return 0
-    if cmd in ("etat", "deposer") and len(reste) == 1:
+    if (cmd in ("etat", "deposer") and len(reste) == 1) or (cmd == "deposer" and reste and "--essai" in options):
         ref = None if "--dossier" in options else publie()
         src = sources(ref)
         if cmd == "etat":
@@ -105,7 +107,7 @@ def main(a):
             raise Erreur("pas approuvés, rien n'est écrit :\n  " + "\n  ".join(f"{p} : {x}" for p, x in refuses)
                          + "\nLes faire examiner (apx.py approuver), ou --essai pour une branche d'essai de ce projet, jamais pour son main.")
         deposer(reste[0], "--force" in options, src=src, commit=git("rev-parse", ref) if ref else None,
-                essai=[p for p, _ in refuses])
+                essai={*(p for p, _ in refuses), *(en_essai(reste[0], src, reste[1:]) if "--essai" in options else ())})
         return 0
     if cmd == "controler" and not reste:
         return montrer(*controle.controler(source(), depuis))
