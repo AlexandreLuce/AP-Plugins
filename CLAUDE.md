@@ -43,6 +43,11 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
      `apx.py examiner ID`, `apx.py banc --essai`, et les essais croisés (`tests/essai_croise.py DEPOT`).
    - Quand un nouveau plugin est testé sur un vrai Pi, avant, pendant et après : moteur audio, coupures, pire période, page web,
      réglages, autres plugins. Puis vérifier que le Pi est revenu à son état d'avant.
+9. **Vérifier les ADC et DAC branchés** (règle de l'utilisateur, 2026-12-31) : avant toute mesure, comparaison ou essai sur un Pi,
+   identifier les cartes réellement branchées, en entrée et en sortie. Ni les réglages, ni les notes, ni un ancien bilan ne suffisent :
+   `ADC_MCLK=1` affiche « sans quartz » quelle que soit la carte, et un DAC placé derrière une sortie S/PDIF ne se voit pas du Pi. Dans
+   le doute, le demander à l'utilisateur. Écrire la carte dans les relevés, et ne jamais comparer des mesures faites avec deux cartes
+   différentes.
 
 Sous Windows : `PYTHONUTF8=1`. Contrôles avant de valider : `apx.py controler --depuis origin/main`, `apx.py banc --essai`,
 `tests/test_*.py`.
