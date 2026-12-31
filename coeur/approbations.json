@@ -179,25 +179,25 @@
  },
  "midi": {
   "tx": {
-   "version": "2.5.1",
-   "empreinte": "5cbacbc94e724e16eaa74ead2ab0d3b434f36a6edf126b30cdd592d69ba7e5b2",
+   "version": "2.7.0",
+   "empreinte": "b44b75b21b821c1983147ea0cf17ff70579da259436b62c1dedd80e7c7ba4d2e",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Relu par la session du cœur : synth.h en entier (boucle du moteur : lecture non bloquante, coût borné, valeurs bornées, NaN remis à zéro), main.py, et tout le changement de midi. Essayé et écouté sur un Pi de chaque projet selon la session qui l'a écrit",
    "mesures": {
     "processeur": 0.6,
-    "memoire": 33.0,
+    "memoire": 34.0,
     "requetes": 0.5
    }
   },
   "rx": {
-   "version": "2.5.1",
-   "empreinte": "1c5fee8cf0ef565b42560e3287c82d6481a00db05ecf82137f4c0e716913c6ca",
+   "version": "2.7.0",
+   "empreinte": "10fa58acb0510e5298272398cef109d061af4e6d5080330d746eb04fc071d95e",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Relu par la session du cœur : synth.h en entier (boucle du moteur : lecture non bloquante, coût borné, valeurs bornées, NaN remis à zéro), main.py, et tout le changement de midi. Essayé et écouté sur un Pi de chaque projet selon la session qui l'a écrit",
    "mesures": {
-    "processeur": 0.6,
-    "memoire": 33.6,
-    "requetes": 0.5
+    "processeur": 0.4,
+    "memoire": 35.0,
+    "requetes": 0.4
    }
   }
  },
@@ -323,6 +323,30 @@
     "processeur": 0.2,
     "memoire": 22.7,
     "requetes": 1.0
+   }
+  }
+ },
+ "synth": {
+  "tx": {
+   "version": "1.0.0",
+   "empreinte": "5344a2d976e78ee62c6c0c9728547ba08d472b8255b082a482eb0a89bd5c1d40",
+   "date": "2026-12-31",
+   "motif": "Relu par la session du cœur : synth.h en entier (boucle du moteur : lecture non bloquante, coût borné, valeurs bornées, NaN remis à zéro), main.py, et tout le changement de midi. Essayé et écouté sur un Pi de chaque projet selon la session qui l'a écrit",
+   "mesures": {
+    "processeur": 0.8,
+    "memoire": 27.3,
+    "requetes": 0.0
+   }
+  },
+  "rx": {
+   "version": "1.0.0",
+   "empreinte": "3381a6f7295f3e18f4e673c633f641c7d812e6983b8cfb202e8a94e382520a2c",
+   "date": "2026-12-31",
+   "motif": "Relu par la session du cœur : synth.h en entier (boucle du moteur : lecture non bloquante, coût borné, valeurs bornées, NaN remis à zéro), main.py, et tout le changement de midi. Essayé et écouté sur un Pi de chaque projet selon la session qui l'a écrit",
+   "mesures": {
+    "processeur": 0.4,
+    "memoire": 27.4,
+    "requetes": 0.0
    }
   }
  },
