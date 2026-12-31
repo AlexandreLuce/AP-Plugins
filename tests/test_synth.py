@@ -91,6 +91,38 @@ def child(tree, run):
     out = [e for x in ([0x90, 60], [0xF8, 100, 62], [90, 0xF0, 1, 2, 0xF7, 63, 3], [0x80, 60, 0]) for e in PARSER.feed(x)] if (PARSER := y.Parser()) else []
     check(out == [(0x90, 0, 60, 100), (0x90, 0, 62, 90), (0x80, 0, 60, 0)], "flux MIDI : statut courant, horloge intercalée, SysEx sauté", out)
 
+    # messages reçus par la prise : aucun n'arrête le fil qui les lit (fausse prise : l'essai passe aussi sous Windows)
+    class Fil:
+        AF_UNIX = SOCK_DGRAM = 0
+        todo = [b'j{"set":{"level":1' + b"0" * 400 + b"}}", b'j{"keys":[40],"id":"a","vel":1' + b"0" * 400 + b"}", b"j" + b"[" * 4000, b"j{\xff", b"m\x90", b"panne", b'j{"set":{"res":37}}']
+
+        def socket(self, *a):
+            return self
+
+        def bind(self, path):
+            open(path, "w").close()
+
+        def recv(self, n):
+            if not self.todo:
+                y.ap.stopping.set()
+                raise OSError("fini")
+            return self.todo.pop(0)
+    real, on, one = y.socket, y.ap.stopping, y.datagram
+
+    def datagram(b):
+        if b == b"panne":
+            raise ZeroDivisionError("défaut imprévu")
+        one(b)
+    y.socket, y.ap.stopping, y.datagram = Fil(), threading.Event(), datagram
+    try:
+        y.listener()
+        died = ""
+    except Exception as e:
+        died = repr(e)
+    y.socket, y.ap.stopping, y.datagram = real, on, one
+    os.unlink(y.SOCK)
+    check(not died and y.V["res"] == 37 and not Fil.todo, "prise locale : nombre démesuré, message abîmé, défaut imprévu : le suivant passe quand même", died)
+
     y.command({"keys": [60, 67], "id": "page1", "vel": .5})
     a = block()
     y.command({"keys": [60], "id": "page1"})
@@ -107,8 +139,8 @@ def child(tree, run):
     check(a == 4 and y.S["preset"] == 2 and y.V["level"] == level, "préréglage suivant, précédent ; le niveau reste")
     y.command({"preset": 8}); y.command({"step": 1})
     check(y.S["preset"] == 1, "après le dernier préréglage : le premier")
-    bad = [{"set": {"cut": "x"}}, {"set": {"cut": float("nan")}}, {"set": {"cut": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"preset": 9}, {"preset": "1"}, {"save": 0},
-           {"keys": [128], "id": "a"}, {"keys": [60]}, {"keys": [60], "id": "midi"}, {"keys": list(range(17)), "id": "a"}, {"bend": "x"}, {"learn": "x"},
+    bad = [{"set": {"cut": "x"}}, {"set": {"cut": float("nan")}}, {"set": {"cut": 10 ** 400}}, {"set": {"cut": -10 ** 400}}, {"keys": [60], "id": "a", "vel": 10 ** 400}, {"keys": [60], "id": "a", "vel": float("inf")}, {"set": {"cut": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"preset": 9}, {"preset": "1"}, {"save": 0},
+           {"keys": [128], "id": "a"}, {"keys": [60]}, {"keys": [60], "id": "midi"}, {"keys": list(range(17)), "id": "a"}, {"bend": "x"}, {"bend": 10 ** 400}, {"learn": "x"},
            {"cc": {"cut": 200}}, [1], "x", None]
     kept = json.dumps(y.V)
     refused = 0
@@ -125,10 +157,27 @@ def child(tree, run):
     v = dict(y.V)
     y.V.update(y.DEFAULT); y.PRESETS.clear(); y.load()
     check(os.stat(y.SAVE_FILE).st_mtime_ns == st and y.V == v and y.PRESETS[2]["name"] == "Essai", "état gardé d'un démarrage à l'autre ; rien d'écrit s'il n'a pas changé")
-    with open(y.SAVE_FILE, "w") as f:
-        f.write('{"v": {"cut": "x"}, "presets": 3}')
-    y.PRESETS.clear(); y.load()
-    check(len(y.PRESETS) == 8 and y.CC, "fichier abîmé : le plugin démarre quand même")
+    for txt in ('{"v": {"cut": "x"}, "presets": 3}', '{"v": {}, "cc": {"cut": 1e999}}', '{"v": {"cut": 1' + "0" * 400 + "}}", "[" * 100000):
+        with open(y.SAVE_FILE, "w") as f:
+            f.write(txt)
+        y.PRESETS.clear(); y.load()
+        check(len(y.PRESETS) == 8 and y.CC, f"fichier abîmé : le plugin démarre quand même ({txt[:24]})")
+
+    # enregistrements en même temps, puis impossible, puis de nouveau possible
+    logs, y.ap.log = [], lambda *a: logs.append(a)
+    th = [threading.Thread(target=lambda i=i: [(y.V.update(res=(i * 20 + k) % 100), y.save()) for k in range(20)]) for i in range(4)]
+    [t.start() for t in th]; [t.join() for t in th]
+    good = json.loads(read(y.SAVE_FILE))["v"] == y.V or (y.save(), json.loads(read(y.SAVE_FILE))["v"] == y.V)[1]
+    check(good and not logs and not y.S["error"], "quatre enregistrements en même temps : aucun raté", logs[:2])
+    dest, y.SAVE_FILE = y.SAVE_FILE, os.path.join(y.SAVE_FILE + ".absent", "x")
+    y.save()
+    a, y.SAVE_FILE = y.S["error"], dest
+    y.save()
+    b = y.S["error"]
+    y.UNSAVED[0], y.S["error"] = "vieille", "autre"
+    y.save()
+    check("non enregistrés" in a and b == "" and y.S["error"] == "autre", "enregistrement raté : dit, puis effacé dès qu'il réussit ; une autre erreur reste", (a, b, y.S["error"]))
+    y.S["error"] = ""
     y.command({"factory": 1})
     check([p["name"] for p in y.PRESETS] == [n for n, _ in y.FACTORY] and all(y.clean(k, x) == x for _, p in y.FACTORY for k, x in p.items()), "préréglages d'usine : au complet, valeurs dans les bornes")
 
@@ -168,8 +217,8 @@ def child(tree, run):
     check(st == 200 and b"function Moog" in d and b".mg-case" in d and b"/* panneau" not in d, "page : façade comprise")
     ok = {"X-Synth": "1"}
     codes = [req("POST", "/api/synth", '{"set":{"res":12}}', ok)[0], req("POST", "/api/synth", '{"set":{"res":13}}')[0], req("POST", "/api/synth", "{", ok)[0],
-             req("POST", "/api/synth", '{"preset":99}', ok)[0], req("POST", "/api/synth", "[" * 4000, ok)[0], req("POST", "/api/synth", " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", "/api/synth")[0]]
-    check(codes == [200, 403, 400, 400, 400, 400, 404, 200] and y.V["res"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
+             req("POST", "/api/synth", '{"preset":99}', ok)[0], req("POST", "/api/synth", "[" * 4000, ok)[0], req("POST", "/api/synth", " " * 5000, ok)[0], req("POST", "/api/synth", '{"set":{"res":1' + "0" * 400 + "}}", ok)[0], req("GET", "/api/x")[0], req("GET", "/api/synth")[0]]
+    check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["res"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
     srv.shutdown()
 
     # plugin MIDI : ce qu'il transmet, et mêmes bornes
