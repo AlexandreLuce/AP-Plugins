@@ -48,7 +48,7 @@ def child(tree, run):
             d.MIDI.sysq.append(r)
             d.MIDI.sysev.set()
     d.MIDI.send = send
-    syn, chan, eq, gate = [], [], [], []
+    syn, eq, gate = [], [], []
     d.syn_on = lambda: True
     d.syn_send = lambda x: syn.append(bytes(x)) or True
     d.eq_read = lambda: {"gain": 0.0, "sir_wave": 0}
