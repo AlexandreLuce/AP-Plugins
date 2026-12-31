@@ -149,7 +149,8 @@ def child(tree, run):
     kept = json.dumps([y.V, y.PROGS])
     ok = refused({"set": {"tempo": "x"}}, {"set": {"tempo": float("nan")}}, {"set": {"bdl": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"prog": 0}, {"prog": 17}, {"prog": "1"},
                  {"prog": True}, {"row": [0, "bd", 65536]}, {"row": [2, "bd", 1]}, {"row": [0, "xx", 1]}, {"row": [0, "bd"]}, {"row": 3}, {"hit": "xx"}, {"hit": "bd", "vel": "f"},
-                 {"run": 2}, {"run": True}, {"rec": "x"}, {"copy": 17}, {"learn": "x"}, {"cc": {"bdl": 200}}, [1], "x", None)
+                 {"run": 2}, {"run": True}, {"rec": "x"}, {"copy": 17}, {"learn": "x"}, {"cc": {"bdl": 200}}, [1], "x", None,
+                 *(c for n in (10 ** 400, -10 ** 400, float("inf")) for c in ({"set": {"tempo": n}}, {"hit": "bd", "vel": n}, {"prog": n}, {"copy": n}, {"row": [0, "bd", n]}, {"cc": {"bdl": n}})))
     check(ok[0] and json.dumps([y.V, y.PROGS]) == kept, "commandes mal faites : refusées, rien ne change", ok[1])
     y.command({"set": {"tempo": 9999, "div": 5, "level": -100}})
     check(y.V["tempo"] == 300 and y.V["div"] in y.DIVS and y.V["level"] == -60, "valeurs hors bornes : ramenées dedans")
@@ -162,7 +163,9 @@ def child(tree, run):
     v, p = dict(y.V), json.dumps(y.PROGS)
     y.V.update(y.DEFAULT); y.PROGS.clear(); y.S["prog"] = 9; y.load()
     check(os.stat(y.SAVE_FILE).st_mtime_ns == st and y.V == v and json.dumps(y.PROGS) == p and y.S["prog"] == 2, "état gardé d'un démarrage à l'autre ; rien d'écrit s'il n'a pas changé")
-    for bad in ('{"progs": 3}', '{"progs": [{"name": "x", "steps": [[1], [2]], "values": {}}], "v": {}, "prog": 1, "cc": {}}', "[", '{"v": {}, "prog": 99, "progs": [], "cc": {"bdl": 5}}'):
+    for bad in ('{"progs": 3}', '{"progs": [{"name": "x", "steps": [[1], [2]], "values": {}}], "v": {}, "prog": 1, "cc": {}}', "[", '{"v": {}, "prog": 99, "progs": [], "cc": {"bdl": 5}}',
+                '{"progs": [], "v": {"level": Infinity}, "prog": 1, "cc": {}}', '{"progs": [], "v": {}, "prog": 1, "cc": {"bdl": Infinity}}', '{"progs": [], "v": {"level": 1' + "0" * 400 + '}, "prog": 1, "cc": {}}',
+                '{"progs": [{"name": "x", "steps": [[Infinity], [2]], "values": {}}], "v": {}, "prog": 1, "cc": {}}', "[" * 9000):
         with open(y.SAVE_FILE, "w") as f:
             f.write(bad)
         y.PROGS.clear(); y.load(); y.VOICE_OUT.write()
@@ -203,8 +206,8 @@ def child(tree, run):
     check(st == 200 and b"function Tr808" in d and b".t8-case" in d and b"/* panneau" not in d, "page : façade comprise")
     ok, u = {"X-TR808": "1"}, "/api/tr808"
     codes = [req("POST", u, '{"set":{"bdl":12}}', ok)[0], req("POST", u, '{"set":{"bdl":13}}')[0], req("POST", u, "{", ok)[0], req("POST", u, '{"prog":99}', ok)[0],
-             req("POST", u, "[" * 4000, ok)[0], req("POST", u, " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", u)[0]]
-    check(codes == [200, 403, 400, 400, 400, 400, 404, 200] and y.V["bdl"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
+             req("POST", u, '{"set":{"bdl":1' + "0" * 400 + "}}", ok)[0], req("POST", u, "[" * 4000, ok)[0], req("POST", u, " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", u)[0]]
+    check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["bdl"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
     srv.shutdown()
 
     socket = __import__("socket")
@@ -226,7 +229,7 @@ def child(tree, run):
         threading.Thread(target=y.listener, daemon=True).start()
         time.sleep(.3)
         k, n = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM), block()["trig"][0]
-        for x in (b"m\x99\x24\x64", b"jcass\xc3\xa9", b"", b"x", b'j{"prog": 99}', b'j{"prog": 8}'):
+        for x in (b"m\x99\x24\x64", b"jcass\xc3\xa9", b"", b"x", b'j{"prog": 99}', b'j{"set": {"bdl": 1' + b"0" * 400 + b"}}", b'j{"hit": "bd", "vel": Infinity}', b'j{"prog": 8}'):
             k.sendto(x, y.SOCK)
         time.sleep(.3)
         check(block()["trig"][0] == n + 1 and y.S["prog"] == 8, "prise locale : frappe et commande reçues, messages abîmés ignorés")
