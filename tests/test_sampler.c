@@ -189,6 +189,40 @@ static void sounds(double fs)
     { int k, zero = 0; for (k = 0; k < 16; k++) zero |= S.v[k].on && S.v[k].pad == 0; CHECK(S.act == 16 && !zero, "dix-septième : la plus ancienne cède"); }
 }
 
+/* La voix se calcule par quatre trames, le reste une à une : même son quel que soit le partage (hauteurs, rampes, boucles). */
+static void groups(double fs)
+{
+    static const int LOT[] = { 1, 3, 4, 5, 7, 64 };
+    static float a[6][4000];
+    const uint32_t snd[] = { SINE, STEP, HIGH, LONG_ };
+    int k, i, l;
+    double far = 0;
+    begin(fs);
+    for (k = 0; k < 24; k++) {
+        G.pad[k].sound = snd[k % 4]; G.pad[k].tune = (float)(k * 2) - 23.7f; G.pad[k].vol = 40.0f + (float)k; G.pad[k].hold = 1;
+        G.pad[k].loop = 200; G.pad[k].start = k % 3 ? 90 : 0; G.pad[k].end = 1200 + 100 * (uint32_t)k;
+    }
+    song(); smp_period(&S, T); smp_turn(&S);
+    for (k = 0; k < 24; k++) {
+        memset(a, 0, sizeof a);
+        for (l = 0; l < 6; l++) {
+            smp_v_t *v;
+            for (i = 0; i < SMP_VOICES; i++) S.v[i].on = 0;
+            smp_hit(&S, (uint32_t)k, 100, -1);
+            for (v = S.v; !v->on; v++) { }
+            for (i = 0; i < 4000; i += LOT[l]) {
+                if (i == 420) smp_ramp(v, .3f, 1000);                               /* 420 : au bord de chaque lot, sauf 64 */
+                smp_voice(&S, v, a[l] + i, i + LOT[l] > 4000 ? 4000 - i : LOT[l]);
+            }
+            if (LOT[l] == 64) continue;
+            for (i = 0; i < 4000; i++) far = fmax(far, fabs(a[l][i] - a[0][i]));
+        }
+        for (i = 0; i < 420; i++) far = fmax(far, fabs(a[5][i] - a[0][i]));
+    }
+    S.res = S.tail = 0;
+    CHECK(far < .002, "%.0f Hz, par quatre ou une à une : écart de %.5f sur 32768", fs, far);
+}
+
 static void pads(void)
 {
     const double fs = 48000;
@@ -629,7 +663,7 @@ int main(int argc, char **argv)
         return bad != 0;
     }
 #endif
-    for (i = 0; i < 4; i++) { sounds(FS[i]); sequencer(FS[i]); }
+    for (i = 0; i < 4; i++) { sounds(FS[i]); groups(FS[i]); sequencer(FS[i]); }
     pads();
     stuck();
     memory();
