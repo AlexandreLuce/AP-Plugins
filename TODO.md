@@ -49,8 +49,15 @@ livraison.
 
 - [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31, parce que déjà publiés. Dans cet ordre, du plus exposé
   au moins exposé :
-  - [ ] `sdk` : tous s'en servent
-  - [ ] pages ouvertes sur le réseau : `analyzer`, `recorder`, `ir`, et le reste de `midi` (seul le changement de la 2.7.0 est relu)
+  - [x] `sdk` 1.7.1 (2026-12-31) : relu en entier, avec le lecteur du flux audio ; rien qui gêne un projet. À corriger dans une 1.7.2 :
+    - `status` : un texte au codage abîmé (nom de fichier ou d'appareil) arrête le plugin ; deux fils qui publient ensemble se gênent
+    - préréglages : un fichier avec NaN, un infini ou une imbrication extrême empêche le plugin de démarrer, au lieu de rendre ceux d'usine
+    - récepteur : l'adresse du visiteur n'est pas transmise, des erreurs de mot de passe sur la page d'un plugin bloquent donc cette
+      façon de se connecter pour tous (à faire avec AudioPiRx) ; accès gardé 30 s après un changement de mot de passe
+  - [ ] pages ouvertes sur le réseau : `analyzer`, `recorder`, `ir`, et le reste de `midi`. Fait le 2026-12-31 : ce qui reçoit les requêtes
+    (accès, autres sites, tailles, chemins, délais), sans défaut trouvé ; reste : le fonctionnement d'`analyzer`, d'`ir` et de `midi`
+  - [x] `recorder` 1.5.2 (2026-12-31) : relu en entier. À corriger dans une 1.5.3 : carte SD en erreur pendant qu'un son est présent, il
+    réessaie quatre fois par seconde et remplit le journal (21 essais en 5 s) ; attendre 30 s entre deux essais
   - [ ] ceux qui parlent à l'extérieur ou au système : `discord`, `bluetooth`, `zerotier`, `wled`, `signal-webhook`
   - [ ] son : `siren`, `delay`, `echo`, `filter`, `autoeq`, `eq10`, `peq`, `mixer`
 - [ ] **20. Pensés pour le récepteur aussi** : textes et réglages d'`analyzer`, `peq`, `eq10`, `ir`, `signal-webhook` et `wled`, essayés avec
