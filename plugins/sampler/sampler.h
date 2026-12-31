@@ -25,6 +25,9 @@
  * Rien n'est cru : tailles, versions et sommes vérifiées, valeurs bornées, chaque lecture dans la banque bornée à la frappe.
  * Sans signe de vie du plugin pendant SMP_STALE_NS, ou fichier disparu : séquenceur arrêté, toutes les voix éteintes en 8 ms.
  *
+ * Dans un moteur (engine/sampler_reader.h d'AudioPiXx) : smp_init, puis le fil de lecture, créé avant la boucle audio, sans
+ * priorité temps réel et sans signaux ; à chaque période smp_poll, sem_post si smp_asked répond 1, smp_render ; après la boucle, le fil
+ * fini, smp_close et smp_drop. Sans ce fil, ne pas appeler smp_poll : le sampler reste muet.
  * SMP_NO_FILE : sans la lecture des fichiers (essais hors de Linux).
  */
 #ifndef SAMPLER_H
