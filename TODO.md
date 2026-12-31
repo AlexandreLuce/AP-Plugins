@@ -46,8 +46,6 @@ livraison.
 
 ### À décider
 
-- [ ] **35. Écoute à faible retard dans la page web d'AudioPiTx** (à décider par l'utilisateur) : il sent un retard quand il joue du clavier et
-  écoute par la page. Cause probable, lue dans `web/page/ecoute.js` et pas mesurée : la réserve de son de l'écoute. À faire dans AudioPiTx
 - [ ] **26. Départ calé de la TB-303 et de la TR-808** (à décider par l'utilisateur) : aujourd'hui, chacune part à son propre instant et à
   son propre tempo. Il manque de quoi partager le repère et le tempo ; les moteurs savent déjà compter à partir d'un repère commun
 - [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
@@ -110,6 +108,10 @@ livraison.
     - aujourd'hui, `recorder` n'écrit que la date et son nom dans ses fichiers FLAC, et sa page ne sait pas recevoir d'étiquettes ni de photo ;
       l'appli n'utilise pas encore l'appareil photo
     - quatre dépôts possibles : ici, AudioPiTx, l'appli, et AudioPiRx seulement après le point 21
+- [ ] **35. Écoute à faible retard dans la page web d'AudioPiTx** (pour plus tard, décidé par l'utilisateur le 2026-12-31) : il sent un retard
+  quand il joue du clavier et écoute par la page. À faire dans AudioPiTx, au choix de l'auditeur, le mode actuel restant celui d'origine
+  - cause probable, lue dans `web/page/ecoute.js` et pas mesurée : la réserve de son de l'écoute ; la mesurer d'abord
+  - risque : de petites coupures si le Wi-Fi est mauvais
 
 ### Fait
 
