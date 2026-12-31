@@ -147,6 +147,22 @@ def child(tree, run):
     d.mpk_poll(); drain()
     check(not d.SIREN["held"] and not d.SIREN["keys"] and d.S["sections"][0]["title"] == "Boutons rotatifs", "changement de programme : sirène relâchée, dessin du programme principal")
 
+    # autre profil choisi (générique) : les programmes dédiés marchent quand même, ses associations restent
+    d.S["evt"] = 0
+    d.activate("generic")
+    g = json.dumps(d.entry("generic")["mapping"])
+    d.mpk_press("synth", True)
+    b = cc(15, 70, 0)
+    check(dev["on"] == 2 and d.mpk_data().get("mpk_synth") == 2 and b == ({}, [{"set": {"cut": 20}}]) and json.dumps(d.entry("generic")["mapping"]) == g, "profil générique : programme Synthé appelé et joué", (dev["on"], b))
+    for body in ({"action": "adapt", "prog": 1}, {"action": "write", "prog": 1}):
+        try:
+            d.do_action(body)
+            check(False, f"profil générique, refusé : {body}")
+        except ValueError:
+            pass
+    d.mpk_press("main", True)
+    d.activate("mpk2")
+
     # association à la main sur une commande d'un programme dédié : elle passe devant
     d.do_action({"action": "assign", "key": "cc:15:77", "fn": "syn_drive"})
     b = cc(15, 77, 127)
