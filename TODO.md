@@ -17,7 +17,7 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
   recherche de secrets, `SECURITY.md`, `CONTRIBUTING.md`, formulaires de tickets
 - [x] **12. Le cœur garant des projets** (2026-12-31) : aucun plugin livré sans approbation, liée à son contenu exact ; examen du code, du
   contrat et mesures sur le banc ; `suite` et `livrer` coordonnent les trois dépôts, jamais en arrière
-- [ ] **25. Rien d'invisible entre sessions** (2026-12-31, écrit, à fusionner) : `suite` montre aussi les chantiers sans commit, les travaux
+- [x] **25. Rien d'invisible entre sessions** (2026-12-31) : `suite` montre aussi les chantiers sans commit, les travaux
   d'un seul projet, un même plugin changé à deux endroits et la version qu'un projet prépare ; `pi` dit ce qui est installé sur un Pi
 
 ## Plugins
@@ -27,17 +27,33 @@ livraison.
 
 ### En cours
 
-- [ ] **15. TB-303, ligne de basse** (`tb303` ; passe en premier)
+- [ ] **15. TB-303, ligne de basse** (`tb303` 1.0.0, avec `midi` 2.8.0 et `synth` 1.0.1 ; écrite et relue, branches `plugin/tb303`)
   - [ ] son et séquenceur 16 pas, avec accent et glissé, comptés en trames dans le moteur ; carte et page (port 8945)
-  - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé ; muets, la sortie reste au bit près
+  - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé
   - [ ] `midi` 2.8.0 : touches transmises à plusieurs instruments ; programme commun « TB-303 + TR-808 » du MPK mini (emplacement 1) et
     son bouton d'appel commun
-- [ ] **16. TR-808, boîte à rythmes** (`tr808` ; après la TB-303, dont elle reprend le raccordement)
-  - [x] sons et séquenceur 16 pas, façade et page (port 8946) ; même horloge que la TB-303, pour rester calées
-  - [ ] moteurs et consoles d'AudioPiTx et d'AudioPiRx
-  - [ ] `midi` 2.9.0 : les 16 pads du programme commun, sans réécrire le MPK mini
-- [ ] **17. Les trois instruments ensemble** : `synth`, `tb303` et `tr808` jouent en même temps sur le Pi le plus lent, sans coupure du
-  son. Condition de l'approbation des deux derniers
+  - [ ] **à décider par l'utilisateur** : essai de la TB-303 seule sur les deux Pi, et par quelle session (celle de la TR-808 devait le faire).
+    Versions figées pour cet essai : AP-Plugins `b405a39`, AudioPiTx `5431a0d`, AudioPiRx `f5dd15d` ; leurs contrôles n'ont plus de rouge
+    que l'approbation et ce que corrige le point 30
+  - [ ] essai et mesures sur un Pi de chaque projet, écoute, approbation, livraison
+  - [ ] au prochain changement du plugin : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
+    TR-808 existe déjà (point 26)
+- [ ] **17. Les instruments ensemble** : `synth`, `tb303`, puis `tr808`, jouent en même temps sur le Pi le plus lent, sans coupure du son.
+  Condition de l'approbation de la TB-303 (à deux) et de la TR-808 (à trois)
+
+### En pause
+
+- [ ] **16. TR-808, boîte à rythmes** (`tr808` 1.0.0, avec `midi` 2.9.0 ; en pause depuis le 2026-12-31, à la demande de l'utilisateur).
+  Développement fini et relu ; rien n'est installé sur les Pi. Commits : AP-Plugins `dd370fa`, AudioPiTx `6089e91`, AudioPiRx `6f708ba`,
+  branches `plugin/tr808`, sur le PC seulement : ne pas fermer ces trois chantiers. Pour reprendre :
+  - [ ] reprendre les `main` et `plugin/tb303` du moment, refaire le dépôt d'essai et les contrôles ; relire ce qui a changé
+  - [ ] avec l'accord de l'utilisateur, redemandé (essai, son dans les enceintes, Pi où le laisser pour l'écoute) : un Pi à la fois, avec
+    sauvegarde et retour en arrière ; contrôles réservés à Linux (DSP, API, contrat, sécurité, prise locale, moteur isolé, dates extrêmes),
+    puis mesures à trois instruments, limiteur compris, comparées à la version publiée du moment, du son en lecture
+  - [ ] écoute, approbation, livraison
+- [ ] **26. Départ calé de la TB-303 et de la TR-808** (à décider par l'utilisateur) : aujourd'hui, chacune part à son propre instant et à
+  son propre tempo. Il manque de quoi partager le repère et le tempo ; les moteurs savent déjà compter à partir d'un repère commun
+- [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
 
 ### À essayer sur un Pi
 
@@ -52,15 +68,16 @@ livraison.
 
 - [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31, parce que déjà publiés. Dans cet ordre, du plus exposé
   au moins exposé :
-  - [x] `sdk` 1.7.1 (2026-12-31) : relu en entier, avec le lecteur du flux audio ; rien qui gêne un projet. À corriger dans une 1.7.2 :
+  - [x] `sdk` 1.7.1 (2026-12-31) : relu en entier, avec le lecteur du flux audio ; rien qui gêne un projet. Corrigé dans la 1.7.2, sauf le
+    récepteur :
     - `status` : un texte au codage abîmé (nom de fichier ou d'appareil) arrête le plugin ; deux fils qui publient ensemble se gênent
     - préréglages : un fichier avec NaN, un infini ou une imbrication extrême empêche le plugin de démarrer, au lieu de rendre ceux d'usine
     - récepteur : l'adresse du visiteur n'est pas transmise, des erreurs de mot de passe sur la page d'un plugin bloquent donc cette
       façon de se connecter pour tous (à faire avec AudioPiRx) ; accès gardé 30 s après un changement de mot de passe
   - [ ] pages ouvertes sur le réseau : `analyzer`, `recorder`, `ir`, et le reste de `midi`. Fait le 2026-12-31 : ce qui reçoit les requêtes
     (accès, autres sites, tailles, chemins, délais), sans défaut trouvé ; reste : le fonctionnement d'`analyzer`, d'`ir` et de `midi`
-  - [x] `recorder` 1.5.2 (2026-12-31) : relu en entier. À corriger dans une 1.5.3 : carte SD en erreur pendant qu'un son est présent, il
-    réessaie quatre fois par seconde et remplit le journal (21 essais en 5 s) ; attendre 30 s entre deux essais
+  - [x] `recorder` 1.5.2 (2026-12-31) : relu en entier. Carte SD en erreur pendant qu'un son est présent, il
+    réessayait quatre fois par seconde et remplissait le journal. Corrigé dans la 1.5.3
   - [ ] ceux qui parlent à l'extérieur ou au système : `discord`, `bluetooth`, `zerotier`, `wled`, `signal-webhook`
   - [ ] son : `siren`, `delay`, `echo`, `filter`, `autoeq`, `eq10`, `peq`, `mixer`
 - [ ] **20. Pensés pour le récepteur aussi** : textes et réglages d'`analyzer`, `peq`, `eq10`, `ir`, `signal-webhook` et `wled`, essayés avec
@@ -82,8 +99,16 @@ livraison.
 - [ ] **8. Essai sur un Pi depuis le cœur** : installer un plugin en développement sur un Pi de test en une commande, réglages gardés, et
   revenir en arrière. Aujourd'hui fait à la main
 - [ ] **9. Charge** : mesurer sur un Pi 2 ce que coûtent les plugins lancés ensemble ; le banc ne le dit pas
-- [ ] **24. `suite` montre tout** (en cours) : les chantiers ouverts sans rien de validé, deux chantiers qui changent le même plugin, les
+- [x] **24. `suite` montre tout** (2026-12-31) : les chantiers ouverts sans rien de validé, deux chantiers qui changent le même plugin, les
   versions en préparation des projets
+- [x] **28. `plugin.json` lu par les règles de chaque projet** (2026-12-31) : une limite dépassée, comme le nombre de boutons, se voit ici
+- [ ] **29. Commandes mal faites et réglages abîmés dans `examiner`** (branche `hostiles`) : à fusionner avec `synth` 1.0.1, le 1.0.0 est refusé
+- [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, `642ebad`, relue, contrôles GitHub tous réussis) : **fusion
+  dans `main` à décider par l'utilisateur**. Ensuite, `plugin/tb303` reprend `main` : l'essai croisé avec la TB-303 dans le moteur n'a
+  tourné que sous Windows
+- [ ] **31. Essais plus rapides** (branche `essais-rapides`, en relecture) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
+- [ ] **32. Télécommande infrarouge 1.1.4** (branche `ir-reglages`, en relecture) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
+  défaut trouvé par le point 29
 
 ## Sécurité
 
