@@ -257,6 +257,10 @@ static void sequencer(double fs)
       CHECK(S.bad == b0 + 4 && S.run && !S.pend && S.tempo == 120, "repères absurdes : %lu écartés", S.bad - b0); }
     run(buf, (long)fs, 128);
     CHECK(starts(buf, (long)fs, at, 64, (long)(.05 * fs)) == 8, "le séquenceur continue");
+    { tr8_msg_t x = m; const unsigned long b0 = S.bad;      /* dates extrêmes : écartées sans débordement (-fsanitize=undefined) */
+      x.start = INT64_MIN; put(&x); x.start = INT64_MAX; put(&x); put(&m);
+      CHECK(S.bad == b0 + 2 && S.run && !S.pend, "dates extrêmes, en marche : %lu écartées", S.bad - b0);
+      x.run = 0; x.start = INT64_MIN; put(&x); CHECK(!S.run && !S.pend, "date extrême, à l'arrêt : sans effet"); put(&m); }
     m.run = 0; put(&m); run(buf, (long)fs, 128);
     CHECK(!S.run && !S.act, "arrêt : les sons finissent, puis plus rien n'est calculé");
     m.run = 1; m.start = T + SEC / 25; m.pas = 0; put(&m); run(buf, (long)(.3 * fs), 128);
@@ -344,6 +348,8 @@ static void file(void)
     CHECK(!S.live && !S.run && !S.pend, "sans signe de vie : arrêté");
     put_file(path, &m, t); tr8_poll(&S, path, t);
     CHECK(S.live && S.run, "signe de vie : le séquenceur reprend à sa place");
+    m.trig[1]++; put_file(path, &m, INT64_MIN); tr8_poll(&S, path, t); put_file(path, &m, INT64_MAX); tr8_poll(&S, path, t); m.trig[1]--;
+    CHECK(S.live && S.run && !(S.hit & 2), "signe de vie d'une date extrême : ignoré");
     unlink(path); t += SEC / 5; tr8_poll(&S, path, t);
     CHECK(S.fd < 0 && !S.live && !S.run, "fichier retiré : arrêté");
     CHECK(symlink("/etc/hostname", path) == 0, "lien"); t += SEC / 5; tr8_poll(&S, path, t); CHECK(S.fd < 0, "lien refusé"); unlink(path);
