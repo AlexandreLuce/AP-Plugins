@@ -230,6 +230,8 @@ def examiner(hotes, voulus=(), dire=print):
             f.join()
         for (h, pid), (bad, v) in out.items():
             dur, note = durs.get(h, {}).get(pid, (["épreuve des commandes et des réglages pas faite"], ""))
+            if v and note is None:                       # mesuré, donc il tournait
+                dur = [*dur, "arrêté tout seul, après ses mesures"]
             out[h, pid] = (bad + dur, {**v, "epreuve": note} if v else v)
     finally:
         for _, page in pages:
