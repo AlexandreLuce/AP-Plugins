@@ -21,9 +21,8 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
 
 ## Plugins
 
-- [ ] **5. Synthé analogique** (`synth` 1.0.0, avec `midi` 2.6.0 ; écrit, sur la branche `synth`). Dans l'ordre : fusionner la branche
-  `synth` d'AudioPiTx et d'AudioPiRx (le moteur doit connaître le synthé), relever les contrats, écrire sa fiche `ap.json`, fusionner
-  ici, essayer sur un Pi avec un vrai clavier
+- [x] **5. Synthé analogique** (2026-12-31 ; `synth` 1.0.0, avec `midi` 2.7.0 et ses programmes Synthé et Sirène pour le MPK mini mk2) :
+  installé, mesuré et écouté sur un Pi de chaque projet, avec un vrai clavier
 - [ ] **6. Discord sur le récepteur** : en essai (`"rx": "essai"`), à essayer sur un Pi avant de le livrer
 - [ ] **7. Fin des essais sur les Pi** : plugins mis à jour sur les deux le 2026-12-31, réglages gardés. Reste, avec du son en lecture :
   l'écoute, la surface MIDI jouée à la main, une vraie LED infrarouge

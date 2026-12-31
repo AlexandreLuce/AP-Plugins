@@ -30,6 +30,7 @@ project is generated from it**. A fix made here reaches both.
 | `peq` [Parametric equalizer](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Parametric-equalizer) | ✓ | ✓ | the output gain is part of the equalizer on the receiver |
 | `signal-webhook` [Signal alert](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Signal-alert) | ✓ | ✓ | texts |
 | `siren` [Dub siren](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Dub-siren) | ✓ | ✓ | none |
+| `synth` Analogue synth | ✓ | ✓ | texts; the sound is made by the audio engine of each project, with `synth.h` |
 | `wled` [WLED Audio Sync](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-WLED-Audio-Sync) | ✓ | ✓ | texts |
 | `bluetooth` [Bluetooth transmitter](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Bluetooth-transmitter) | ✓ | | |
 | `discord` [Discord](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Discord) | ✓ | | to be tried on the receiver |
@@ -95,6 +96,7 @@ python tools/apx.py controler --depuis origin/main        # all the plugins agai
 python tools/apx.py controler --chantiers                 # the same, with every worksite
 python tools/apx.py banc --essai                          # each plugin runs, serves its page, accepts its actions
 python tests/test_apx.py && python tests/test_coeur.py    # tests of the tool itself
+python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the MPK mini mk2 programs (simulated)
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # the plugins in a copy of both projects, with their own checks
 python tools/apx.py contrat ../AudioPiTx                  # update a contract, when the project changes what it offers
 ```

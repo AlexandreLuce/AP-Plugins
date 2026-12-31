@@ -34,6 +34,9 @@ jobs:
           git cat-file -e "$AVANT^{commit}" 2>/dev/null || AVANT=origin/main
           python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py
+      - run: python3 tests/test_synth.py
+      - run: python3 tests/test_mpk.py
+      - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
       - run: python3 tests/test_coeur.py
       - run: python3 tests/test_coordination.py
       - run: python3 tests/test_approbation.py Code Mesures Approbations.test_empreinte
