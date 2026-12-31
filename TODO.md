@@ -27,22 +27,15 @@ livraison.
 
 ### En cours
 
-- [ ] **15. TB-303, ligne de basse** (`tb303` 1.0.0, avec `midi` 2.8.0 et `synth` 1.0.1 ; écrite et relue, branches `plugin/tb303`)
-  - [ ] son et séquenceur 16 pas, avec accent et glissé, comptés en trames dans le moteur ; carte et page (port 8945)
-  - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé
-  - [ ] `midi` 2.8.0 : touches transmises à plusieurs instruments ; programme commun « TB-303 + TR-808 » du MPK mini (emplacement 1) et
-    son bouton d'appel commun
-  - [ ] essai et mesures sur un Pi de chaque projet, écoute, approbation, livraison
-  - [ ] au prochain changement du plugin : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
+- [ ] **15. TB-303, ligne de basse** (`tb303` 1.0.0) et **16. TR-808, boîte à rythmes** (`tr808` 1.0.0), avec `midi` 2.9.0 et `synth` 1.0.1 :
+  écrites, relues, essayées sur un Pi de chaque projet et approuvées le 2026-12-31 ; branches `plugin/tr808` des trois dépôts
+  - [ ] fusion dans les projets, puis ici ; versions des projets ; mise à jour des Pi
+  - [ ] écoute par l'utilisateur, clavier et pads du MPK mini joués à la main
+  - [ ] au prochain changement de `tb303` : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
     TR-808 existe déjà (point 26)
-- [ ] **16. TR-808, boîte à rythmes** (`tr808` 1.0.0, avec `midi` 2.9.0 ; reprise le 2026-12-31 à la demande de l'utilisateur, avec la
-  TB-303). Écrite et relue ; branches `plugin/tr808` des trois dépôts, qui contiennent aussi la TB-303
-  - [ ] un Pi à la fois, avec l'accord de l'utilisateur, sauvegarde et retour en arrière : contrôles réservés à Linux (DSP, API, contrat,
-    sécurité, prise locale, moteur isolé, dates extrêmes), puis mesures à trois instruments, limiteur compris, comparées à la version
-    publiée, du son en lecture
-  - [ ] écoute, approbation, livraison
-- [ ] **17. Les instruments ensemble** : `synth`, `tb303`, puis `tr808`, jouent en même temps sur le Pi le plus lent, sans coupure du son.
-  Condition de l'approbation de la TB-303 (à deux) et de la TR-808 (à trois)
+- [x] **17. Les instruments ensemble** (2026-12-31, deux Pi 3 B à 96 kHz, tempo le plus rapide, réglages rétablis ensuite) : `synth`,
+  `tb303` et `tr808` jouent sans coupure du son. Moteur : 30 % d'un cœur sur AudioPiRx, période la plus chargée à 77 % ; 40 % sur
+  AudioPiTx. Pas mesuré sur un Pi 2, ni avec plusieurs zones
 
 ### À décider
 
@@ -101,8 +94,8 @@ livraison.
 - [ ] **30. Dépôt d'essai d'un plugin encore « essai »** (branche `depot-essai`, `642ebad`, relue, contrôles GitHub tous réussis) : **fusion
   dans `main` à décider par l'utilisateur**. Ensuite, `plugin/tb303` reprend `main` : l'essai croisé avec la TB-303 dans le moteur n'a
   tourné que sous Windows
-- [ ] **31. Essais plus rapides** (branche `essais-rapides`, en relecture) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
-- [ ] **32. Télécommande infrarouge 1.1.4** (branche `ir-reglages`, en relecture) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
+- [x] **31. Essais plus rapides** (2026-12-31) : `tests/tout.py` lance tous les essais par morceaux, en parallèle
+- [x] **32. Télécommande infrarouge 1.1.4** (2026-12-31) : un `home-assistant.json` abîmé l'empêchait de démarrer ;
   défaut trouvé par le point 29
 
 ## Sécurité
