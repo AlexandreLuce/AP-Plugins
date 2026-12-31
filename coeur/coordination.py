@@ -8,11 +8,13 @@ synthé, un droit de plus…), sa branche existe aussi là-bas : elles sont lié
     3. la branche d'ici est fusionnée
     4. les plugins publiés sont livrés aux deux projets (« livrer »), qui publient quand ils veulent
 
-« suite » lit l'état des trois dépôts et dit où en est chaque travail et quoi faire maintenant. Il ne change rien.
+« suite » lit l'état des trois dépôts et dit où en est chaque travail et quoi faire maintenant. Il ne change rien. Les chantiers sans
+commit, les travaux d'un seul projet, les fichiers changés à deux endroits et les versions en préparation sont lus par suivi.py.
 « livrer » prépare la mise à jour de chaque projet dans un dossier à part. Il ne fusionne jamais."""
 import json, os, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
-from . import approbation, chantier, contrat, controle, depot
+from . import approbation, chantier, contrat, controle, depot, suivi
 from .source import (HOTES, Erreur, ROOT, dossier_principal, generer, git, lire, projets, publie, sources, versions)
 
 BRANCHE = "livraison/ap-plugins"            # dans chaque projet ; refaite à chaque livraison, jamais travaillée à la main
@@ -24,12 +26,12 @@ def github(depot_git):
     return m.group(1) if m else None
 
 
-def gh(*a, ici=None):
+def gh(*a, ici=None, delai=60):
     """Sortie de gh, ou None (absent, hors ligne, pas connecté) : la coordination marche sans, avec moins de détails."""
     if not shutil.which("gh"):
         return None
     try:
-        r = subprocess.run(["gh", *a], cwd=ici, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        r = subprocess.run(["gh", *a], cwd=ici, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=delai)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
@@ -57,7 +59,8 @@ def branches(ici):
 def controles(ici, nom, ref):
     """Contrôles GitHub du dernier commit de cette branche : « réussis », « en échec », « en cours », ou None (inconnus)."""
     ou = github(ici)
-    t = gh("run", "list", "-R", ou, "-b", nom, "-c", git("rev-parse", ref, ici=ici), "--json", "status,conclusion") if ou else None
+    t = gh("run", "list", "-R", ou, "-b", nom, "-c", git("rev-parse", ref, ici=ici), "--json", "status,conclusion",
+           delai=20) if ou else None
     r = json.loads(t) if t else []
     if not r:
         return None
@@ -67,8 +70,7 @@ def controles(ici, nom, ref):
 
 
 def travaux(deps):
-    """[{nom, ref, poussee, plugins, retard, projets : {hôte : (ref, poussée, retard)}}] ; un travail d'un seul projet compte s'il
-    touche ses plugins."""
+    """[{nom, ref, poussee, plugins, retard, projets : {hôte : (ref, poussée, retard)}}] ; ceux d'un seul projet : suivi.py."""
     ici, la = branches(ROOT), {h: branches(d) for h, d in deps.items()}
     base, out = reference(ROOT), []
     for nom, (ref, poussee) in sorted(ici.items()):
@@ -105,21 +107,36 @@ def presents(depot_projet, ids):
     return out
 
 
+def publiees(ici):
+    """Étiquettes des versions publiées sur GitHub, la plus récente d'abord ; préversions comptées, brouillons non. None : inconnues."""
+    ou = github(ici)
+    t = gh("release", "list", "-R", ou, "-L", "30", "--json", "tagName,isDraft", delai=20) if ou else None
+    return None if t is None else [x["tagName"] for x in json.loads(t or "[]") if not x["isDraft"]]
+
+
 def suite(dire=print):
     """État des travaux et prochaines étapes, dans l'ordre. Renvoie la liste des étapes."""
     deps = projets()
-    for d in (ROOT, *deps.values()):
-        git("fetch", "-q", "origin", ici=d)
-    etapes, lots = [], travaux(deps)
+    with ThreadPoolExecutor(8) as ensemble:
+        list(ensemble.map(lambda d: git("fetch", "-q", "origin", ici=d), (ROOT, *deps.values())))
+        etapes, lots = [], travaux(deps)
+        connus = {t["nom"] for t in lots}
+        seuls = suivi.d_un_projet(deps, {h: branches(d) for h, d in deps.items()}, connus)
+        ouverts = suivi.ouverts(deps, connus | {b for _, b, *_ in seuls})
+        # GitHub, tout à la fois : contrôles de chaque branche, versions publiées de chaque projet
+        voulus = [(ROOT, t["nom"], t["ref"]) for t in lots] + [(deps[h], t["nom"], x[0]) for t in lots for h, x in t["projets"].items()]
+        voulus += [(deps[h], b, ref) for h, b, ref, _ in seuls]
+        vus = dict(zip([(d, b) for d, b, _ in voulus], ensemble.map(lambda x: controles(*x), voulus)))
+        parues = dict(zip(deps, ensemble.map(publiees, deps.values())))
     dire(f"Publié ici : {publie()} ({git('rev-parse', '--short', publie())})")
     for h in HOTES:
         if h not in deps:
             dire(f"{HOTES[h]} : dépôt absent à côté de {os.path.basename(dossier_principal())}, pas suivi")
     # --- travaux en cours
-    dire("\nTravaux en cours" if lots else "\nAucun travail en cours")
+    dire("\nTravaux en cours" if lots or seuls or ouverts else "\nAucun travail en cours")
     for t in lots:
-        etat = controles(ROOT, t["nom"], t["ref"])
-        lies = {h: (*x, controles(deps[h], t["nom"], x[0])) for h, x in t["projets"].items()}
+        etat = vus[ROOT, t["nom"]]
+        lies = {h: (*x, vus[deps[h], t["nom"]]) for h, x in t["projets"].items()}
         dire(f"  {t['nom']} : {', '.join(t['plugins']) or 'documentation'} ; contrôles {etat or 'inconnus'}"
              + ("" if t["poussee"] else " ; pas poussé") + (f" ; {t['retard']} commit(s) de retard" if t["retard"] else ""))
         for h, (_, poussee, retard, e) in lies.items():
@@ -144,6 +161,12 @@ def suite(dire=print):
             dire(f"      {p} : pas encore approuvé dans cet état")
             faire.insert(0, f"faire examiner {p} (apx.py approuver), par une autre session que celle qui l'a écrit")
         etapes += [(t["nom"], x) for x in faire]
+    for h, b, _, poussee in seuls:
+        dire(f"  {b} : {HOTES[h]} seulement ; contrôles {vus[deps[h], b] or 'inconnus'}" + ("" if poussee else " ; pas poussé"))
+    for b, ou in ouverts:
+        dire(f"  {b} : ouvert, rien de validé encore (" + ", ".join(f"{n} : {x} fichier(s) changé(s)" if x else n for n, x in ou) + ")")
+    for nom, x, b in suivi.chevauchements(deps, connus):
+        dire(f"  ATTENTION, {nom} : {x} est changé dans {' et '.join(b)}")
     # --- ce qui se gêne
     for i, a in enumerate(lots):
         for b in lots[i + 1:]:
@@ -177,6 +200,9 @@ def suite(dire=print):
             etapes.append((HOTES[h], f"python tools/apx.py livrer {h}" + (" (peut attendre la fusion de sa branche liée)" if h in attend else "")))
         else:
             dire(f"  {HOTES[h]} : à jour")
+        v = suivi.version(d, reference(d), parues[h])
+        if v:
+            dire(f"  {HOTES[h]} : {v}")
         if change:
             dire(f"  {HOTES[h]} : ce qu'il offre aux plugins a changé ({', '.join(x[0] for x in change)})")
             etapes.append((HOTES[h], f"python tools/apx.py contrat, sur un {HOTES[h]} à jour"))

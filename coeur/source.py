@@ -32,8 +32,9 @@ class Erreur(Exception):
 
 
 def git(*a, ici=ROOT, brut=False, exige=False):
-    """Sortie d'une commande git ; vide si elle échoue, ou Erreur si « exige »."""
-    r = subprocess.run(["git", "-C", ici, *a], capture_output=True)
+    """Sortie d'une commande git ; vide si elle échoue, ou Erreur si « exige ». Lire l'état d'un dossier n'y pose aucun verrou : il
+    est souvent celui d'une autre session."""
+    r = subprocess.run(["git", "--no-optional-locks", "-C", ici, *a], capture_output=True)
     if r.returncode and exige:
         raise Erreur(f"git {' '.join(a[:3])}… : {r.stderr.decode('utf-8', 'replace').strip()}")
     if brut:
