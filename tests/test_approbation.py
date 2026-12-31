@@ -114,8 +114,14 @@ class Page(BaseHTTPRequestHandler):
 lire()
 threading.Thread(target=ap.web_server(int(os.environ["PORT"]), Page).serve_forever, daemon=True).start()
 """ + FIN
-        src = avec({"fragile": prog % False, "solide": prog % True})
-        for i, pid in enumerate(("fragile", "solide")):
+        # chemin rangé dans une constante, et arrêt sans un mot un peu après la commande ; page qui refuse tout ; page sans chemin écrit
+        tardif = prog.replace('if self.path == "/api/essai"', "if self.path == CHEMIN").replace(
+            "class Page", 'CHEMIN = "/api/essai"\nclass Page').replace(
+            "                P[\"force\"] = v\n", '                P["force"] = v\n                threading.Timer(0.8, os._exit, (0,)).start()\n')
+        progs = {"fragile": prog % False, "solide": prog % True, "tardif": tardif % True,
+                 "ferme": (prog % True).replace("code, b = 200", "code, b = 403"), "muet": (prog % True).replace('"/api/essai"', '"/api/" + "essai"')}
+        src = avec(progs)
+        for i, pid in enumerate(progs):
             m = {**json.loads(src[pid + "/plugin.json"]), "web_port": "PORT",
                  "settings": [{"key": "PORT", "label": "Port", "type": "number", "default": 8990 + i}]}
             src[pid + "/plugin.json"] = json.dumps(m).encode()
@@ -123,15 +129,19 @@ threading.Thread(target=ap.web_server(int(os.environ["PORT"]), Page).serve_forev
         self.assertEqual((ind["chemins"], ind["entetes"], ind["tables"], ind["fichiers"]), (["/api/essai"], ["X-Essai"], ["force"], ["reglages.json"]))
         rang, verrou = banc.rang_libre()
         self.addCleanup(verrou.close)
-        p = banc.Page("tx", ["fragile", "solide"], source=lambda: src, rang=rang)
+        p = banc.Page("tx", list(progs), source=lambda: src, rang=rang)
         self.addCleanup(p.arreter)
         p.demarrer()
         fin = time.monotonic() + 20
         while time.monotonic() < fin and not all(q.statut() for q in p.plugins.values()):
             time.sleep(0.1)
         r = epreuve.malmener(p)
-        self.assertEqual(r["solide"], [])
-        t = "\n".join(r["fragile"])
+        self.assertEqual(r["solide"][0], [])
+        self.assertRegex(r["solide"][1], r"^\d+ commandes$")
+        self.assertTrue(any(x.startswith("arrêté") or "arrêté p" in x for x in r["tardif"][0]), r["tardif"])
+        self.assertIn("elle refuse tout", "\n".join(r["ferme"][0]))
+        self.assertIn("aucun chemin", "\n".join(r["muet"][0]))
+        t = "\n".join(r["fragile"][0])
         self.assertIn('{"set":{"force":1000', t)
         self.assertIn("pas de réponse", t)
         self.assertIn('reglages.json = {"force": Infinity} : ne démarre plus (erreur non prévue : OverflowError', t)

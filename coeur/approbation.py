@@ -229,7 +229,8 @@ def examiner(hotes, voulus=(), dire=print):
         for f in fils:
             f.join()
         for (h, pid), (bad, v) in out.items():
-            out[h, pid] = (bad + durs.get(h, {}).get(pid, []), v)
+            dur, note = durs.get(h, {}).get(pid, (["épreuve des commandes et des réglages pas faite"], ""))
+            out[h, pid] = (bad + dur, {**v, "epreuve": note} if v else v)
     finally:
         for _, page in pages:
             page.arreter()
@@ -239,6 +240,7 @@ def examiner(hotes, voulus=(), dire=print):
         for (hh, pid), (bad, v) in out.items():
             if hh == h:
                 m = "pas mesurable sur ce PC" if v is None else f"{v.get('processeur')} %, {v.get('memoire')} Mo, {v.get('requetes')} req/s" if v else ""
+                m += f" ; {v['epreuve']}" if v and v.get("epreuve") else ""
                 dire(f"{'REFUS' if bad else 'ok':6}{pid:16}{m}")
                 for x in bad:
                     dire(f"      {x}")
