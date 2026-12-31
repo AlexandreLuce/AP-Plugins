@@ -28,7 +28,7 @@ def lancer(m):
                            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=DELAI,
                            env=dict(os.environ, PYTHONUTF8="1"))
     except subprocess.TimeoutExpired as e:
-        return m, 1, f"{(e.stdout or b'').decode('utf-8', 'replace')}\narrêté : plus de {DELAI} s", time.monotonic() - t
+        return m, 1, f"{e.stdout.decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else e.stdout or ''}\narrêté : plus de {DELAI} s", time.monotonic() - t
     return m, r.returncode, r.stdout, time.monotonic() - t
 
 
