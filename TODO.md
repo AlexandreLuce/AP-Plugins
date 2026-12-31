@@ -106,7 +106,7 @@ livraison.
 
 ### Fait
 
-- [x] **5. Synthé analogique** (2026-12-31 ; `synth` 1.0.0, avec `midi` 2.7.0 et ses programmes Synthé et Sirène pour le MPK mini mk2) :
+- [x] **5. Synthé analogique** (2026-12-31 ; `synth` 1.0.0, avec `midi` 2.7.0 et ses programmes Synthé et Sirène pour le premier MPK mini, 2010) :
   approuvé, installé, mesuré et écouté sur un Pi de chaque projet ; publié dans AudioPiTx 0.9.6 et AudioPiRx 0.4.1
 
 ## Cœur

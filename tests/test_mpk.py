@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Essai des programmes Synthé et Sirène du MPK mini mk2 (plugin MIDI), sans Pi : un MPK mini simulé répond aux SysEx.
+"""Essai des programmes Synthé et Sirène du MPK mini (plugin MIDI), sans Pi : un MPK mini simulé répond aux SysEx.
 Écriture à la place d'un programme inutilisé, original gardé et remis, programme choisi et retour, commandes de chaque
 programme, associations faites à la main intactes, clavier vers le synthé ou la sirène.
 
@@ -82,7 +82,7 @@ def child(tree, run):
         ok = not dev["sent"]
     check(ok, "sans MPK mini : appel refusé, rien d'envoyé")
 
-    d.S.update(model="Akai MPK mini mk2", device="MPK mini 2", active="mpk2")
+    d.S.update(model=d.MPK, device="MPK mini", active="mpk2")
     for p in range(1, 5):
         d.MIDI.read_prog(p)
     d.MIDI.read_active()
