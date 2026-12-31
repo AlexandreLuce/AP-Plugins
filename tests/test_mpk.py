@@ -53,6 +53,9 @@ def child(tree, run):
     d.INSTR["synth"].send = lambda x: syn.append(bytes(x)) or True
     d.INSTR["tb303"].on = lambda: bass["on"]
     d.INSTR["tb303"].send = lambda x: bas.append(bytes(x)) or True
+    drm, box = [], {"on": False}
+    d.INSTR["tr808"].on = lambda: box["on"]
+    d.INSTR["tr808"].send = lambda x: drm.append(bytes(x)) or box["on"]
     d.eq_read = lambda: {"gain": 0.0, "sir_wave": 0}
     d.ap.set_eq = lambda **k: eq.append(k)
     d.ap.api = lambda m, p, b=None, **k: gate.append(b) or {"gate": (b or {}).get("gate", 0)}
@@ -141,14 +144,39 @@ def child(tree, run):
     b = cc(13, 76, 0)
     check(not b[0] and not b[1] and [json.loads(x[1:]) for x in bas] == [{"set": {"tempo": 40}}], "programme commun : K7 règle le tempo de la basse", (b, bas))
     bas.clear(); syn.clear()
-    for ev in ((0x90, 13, 48, 100), (0x80, 13, 48, 0), (0x90, 15, 50, 100), (0x80, 15, 50, 0), (0x90, 0, 52, 90), (0x80, 0, 52, 0), (0x90, 9, 100, 90), (0x80, 9, 100, 0)):
+    for ev in ((0x90, 13, 48, 100), (0x80, 13, 48, 0), (0x90, 15, 50, 100), (0x80, 15, 50, 0), (0x90, 0, 52, 90), (0x80, 0, 52, 0)):
         d.handle(ev)
     check(bas == [b"m\x9d\x30\x64", b"m\x8d\x30\x00"] and syn == [b"m\x9f\x32\x64", b"m\x8f\x32\x00", b"m\x90\x34\x5a", b"m\x80\x34\x00"],
-          "canal 14 : la basse ; 16 et les autres : le synthé ; pads du programme commun : rien", (bas, syn))
+          "canal 14 : la basse ; 16 et les autres : le synthé", (bas, syn))
     bas.clear(); syn.clear()
     for ch in (9, 0, 15):
         d.handle((0xC0, ch, 5))
-    check(bas == [b"m\xc9\x05", b"m\xc0\x05", b"m\xcf\x05"] and not syn, "changement de programme : à la basse, quel que soit le canal", (bas, syn))
+    check(bas == [b"m\xc9\x05", b"m\xc0\x05", b"m\xcf\x05"] and not syn, "boîte à rythmes arrêtée, changement de programme : à la basse, quel que soit le canal", (bas, syn))
+    box["on"] = True
+    bas.clear(); syn.clear(); drm.clear()
+    for i in range(16):
+        d.handle((0x90, 9, 100 + i, 8 * i + 7)); d.handle((0x80, 9, 100 + i, 0))
+    got = [json.loads(x[1:]) for x in drm]
+    check([g["hit"] for g in got] == ["bd", "sd", "lt", "mt", "ht", "rs", "cp", "cb", "cy", "oh", "ch", "lc", "mc", "hc", "cl", "ma"] and not bas and not syn
+          and [g["vel"] for g in got] == [round((8 * i + 7) / 127, 3) for i in range(16)], "programme commun : les seize pads jouent la boîte à rythmes, force comprise", got)
+    drm.clear()
+    d.handle((0x90, 9, 98, 64)); d.handle((0x80, 9, 98, 0)); d.handle((0xC0, 9, 5)); d.handle((0xC0, 0, 5)); d.handle((0x90, 0, 52, 90)); d.handle((0x80, 0, 52, 0))
+    check(drm == [b"m\x99\x62\x40", b"m\x89\x62\x00", b"m\xc9\x05"] and bas == [b"m\xc0\x05"] and len(syn) == 2,
+          "canal 10 sans fonction : notes et changements de programme à la boîte à rythmes ; le reste, aux autres", (drm, bas, syn))
+    drm.clear()
+    d.do_action({"action": "assign", "key": "note:9:98", "fn": "tr_run"})
+    d.handle((0x90, 9, 98, 64)); d.handle((0x80, 9, 98, 0))
+    check(drm == [b'j{"run": -1}'], "pad associé à lecture / arrêt : un seul ordre", drm)
+    d.do_action({"action": "clear", "fn": "tr_run"})
+    d.INSTR["tr808"].state = {"run": 1, "rec": False, "prog": 3}
+    lit = [d.fn_state(k, {}) if hasattr(d, "fn_state") else None for k in ("tr_run", "tr_rec", "tr_prog3", "tr_prog4", "tr_tap")]
+    check(lit == [True, False, True, False, None], "voyants : lecture, enregistrement, programme choisi", lit)
+    real, d.INSTR["synth"].on, bass["on"] = d.INSTR["synth"].on, lambda: False, False
+    drm.clear()
+    d.handle((0x90, 0, 52, 90)); d.handle((0x80, 0, 52, 0))
+    check(not drm, "boîte à rythmes seule : le clavier ne la joue pas", drm)
+    d.INSTR["synth"].on, bass["on"], box["on"] = real, True, False
+    bas.clear(); syn.clear()
     d.do_action({"action": "assign", "key": "pc:0:5", "fn": "tb_run"})
     bas.clear()
     d.handle((0xC0, 0, 5))

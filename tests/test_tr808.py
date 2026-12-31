@@ -206,6 +206,20 @@ def child(tree, run):
     srv.shutdown()
 
     socket = __import__("socket")
+    # plugin MIDI : mêmes bornes, chaque fonction est une commande acceptée
+    s = importlib.util.spec_from_file_location("midi", os.path.join(tree, "midi", "main.py"))
+    sys.path.insert(0, os.path.join(tree, "midi"))
+    d = importlib.util.module_from_spec(s)
+    s.loader.exec_module(d)
+    fn = {k[3:]: f for k, f in d.FUNCS.items() if k.startswith("tr_") and f["kind"] == "knob"}
+    check(len(fn) == 25 and all((f["lo"], f["hi"], f["step"]) == (*y.PARAMS[k][:2], y.PARAMS[k][3]) for k, f in fn.items()), "plugin MIDI : mêmes bornes que la boîte à rythmes")
+    btn = [f["to"][1] for k, f in d.FUNCS.items() if k.startswith("tr_") and f["kind"] == "button"]
+    for c in btn:
+        y.command(json.loads(json.dumps(c)))
+    y.command({"run": 0, "rec": 0})
+    check(len(btn) == 37 and [c["hit"] for c in btn if "hit" in c] == list(y.SOUNDS), "plugin MIDI : chaque fonction de pad est acceptée, les sons dans l'ordre", len(btn))
+    check([f"tr_hit_{y.NOTES[100 + i]}" for i in range(16)] == d.MPK_KINDS["acid"]["pads"], "programme TB-303 + TR-808 : les pads jouent le son de leur note")
+
     if hasattr(socket, "AF_UNIX"):                                             # la vraie prise, comme sur le Pi
         threading.Thread(target=y.listener, daemon=True).start()
         time.sleep(.3)
