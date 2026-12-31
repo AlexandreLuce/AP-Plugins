@@ -37,11 +37,19 @@ jobs:
       - run: python3 tests/test_sdk.py
       - run: python3 tests/test_synth.py
       - run: python3 tests/test_tr808.py
+      - run: python3 tests/test_sampler.py
       - run: python3 tests/test_mpk.py
       - run: python3 tests/test_tb303.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tb303" tests/test_tb303.c -lm && "$RUNNER_TEMP/test_tb303"
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tr808" tests/test_tr808.c -lm && "$RUNNER_TEMP/test_tr808"
+      - name: Sampler (lecture des sons, la vraie banque, puis les deux fils sous les détecteurs de gcc)
+        run: |
+          s="-fno-math-errno -Wall -Wextra -Werror tests/test_sampler.c -lm -lpthread"
+          gcc -O2 -o "$RUNNER_TEMP/test_sampler" $s && "$RUNNER_TEMP/test_sampler"
+          python3 tests/test_sampler.py --kit "$RUNNER_TEMP/bank" && "$RUNNER_TEMP/test_sampler" banque "$RUNNER_TEMP/bank"
+          gcc -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o "$RUNNER_TEMP/test_sampler_a" $s && "$RUNNER_TEMP/test_sampler_a" fils
+          gcc -O1 -g -fsanitize=thread -o "$RUNNER_TEMP/test_sampler_t" $s && "$RUNNER_TEMP/test_sampler_t" fils
       - run: python3 tests/test_coeur.py
       - run: python3 tests/test_coordination.py
       - run: python3 tests/test_approbation.py Code Mesures Approbations.test_empreinte

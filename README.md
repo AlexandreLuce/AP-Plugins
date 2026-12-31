@@ -33,6 +33,7 @@ project is generated from it**. A fix made here reaches both.
 | `synth` Analogue synth | ✓ | ✓ | texts; the sound is made by the audio engine of each project, with `synth.h` |
 | `tb303` Acid bass (TB-303 style) | trial | trial | texts; the sound and the sequencer are computed by the audio engine of each project, with `tb303.h` |
 | `tr808` 808 drum machine | trial | trial | texts; the sound is made by the audio engine of each project, with `tr808.h` |
+| `sampler` Sampler (MPC1000 style) | trial | trial | texts; the sound and the sequencer are computed by the audio engine of each project, with `sampler.h` |
 | `wled` [WLED Audio Sync](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-WLED-Audio-Sync) | ✓ | ✓ | texts |
 | `bluetooth` [Bluetooth transmitter](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Bluetooth-transmitter) | ✓ | | |
 | `discord` [Discord](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Discord) | ✓ | | to be tried on the receiver |
@@ -102,6 +103,7 @@ python tests/test_apx.py && python tests/test_coeur.py    # tests of the tool it
 python tests/test_synth.py && python tests/test_mpk.py    # the synth and its link with the MIDI control surface; the MPK mini mk2 programs (simulated)
 python tests/test_tb303.py                                # the acid bass: patterns, clock, keyboard, link with the MIDI control surface
 python tests/test_tr808.py                                # the 808 drum machine: programs, patterns, sequencer, MIDI, page
+python tests/test_sampler.py                              # the sampler: factory kit, pads, recording, slicing, MIDI, page
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # the plugins in a copy of both projects, with their own checks
 python tools/apx.py contrat ../AudioPiTx                  # update a contract, when the project changes what it offers
 ```
