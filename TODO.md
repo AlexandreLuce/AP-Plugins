@@ -15,25 +15,73 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
   plugin, banc sans Pi
 - [x] **4. Sécurité et participation** (2026-12-31, sur le modèle d'AudioPiTx) : signalement privé des failles, analyse du code,
   recherche de secrets, `SECURITY.md`, `CONTRIBUTING.md`, formulaires de tickets
-
 - [x] **12. Le cœur garant des projets** (2026-12-31) : aucun plugin livré sans approbation, liée à son contenu exact ; examen du code, du
   contrat et mesures sur le banc ; `suite` et `livrer` coordonnent les trois dépôts, jamais en arrière
 
 ## Plugins
 
+Chaque plugin passe par les mêmes étapes : chantier, banc, examen et approbation (`apx.py approuver`), essai sur un Pi de chaque projet,
+livraison.
+
+### En cours
+
+- [ ] **15. TB-303, ligne de basse** (`tb303` ; passe en premier)
+  - [ ] son et séquenceur 16 pas, avec accent et glissé, comptés en trames dans le moteur ; carte et page (port 8945)
+  - [ ] moteurs d'AudioPiTx et d'AudioPiRx : plusieurs instruments additionnés, au lieu du seul synthé ; muets, la sortie reste au bit près
+  - [ ] `midi` 2.8.0 : touches transmises à plusieurs instruments ; programme commun « TB-303 + TR-808 » du MPK mini (emplacement 1) et
+    son bouton d'appel commun
+- [ ] **16. TR-808, boîte à rythmes** (`tr808` ; après la TB-303, dont elle reprend le raccordement)
+  - [x] sons et séquenceur 16 pas, façade et page (port 8946) ; même horloge que la TB-303, pour rester calées
+  - [ ] moteurs et consoles d'AudioPiTx et d'AudioPiRx
+  - [ ] `midi` 2.9.0 : les 16 pads du programme commun, sans réécrire le MPK mini
+- [ ] **17. Les trois instruments ensemble** : `synth`, `tb303` et `tr808` jouent en même temps sur le Pi le plus lent, sans coupure du
+  son. Condition de l'approbation des deux derniers
+
+### À essayer sur un Pi
+
+- [ ] **7. Avec du son en lecture** : écoute de tous les plugins mis à jour le 2026-12-31, une vraie LED infrarouge, d'autres surfaces MIDI
+  que le MPK mini
+- [ ] **18. Mixage et sons 8 bits de la sirène** : à juger à l'oreille, et charge à mesurer sur un Pi 2
+- [ ] **6. Discord sur le récepteur** : en essai (`"rx": "essai"`), à essayer sur un Pi avant de le livrer. À chaque version de discord.py :
+  voir si PyNaCl peut passer en 1.6.2 (faille connue, sans effet sur la voix, notée dans `requirements.txt`)
+- [ ] **19. Bluetooth** : liaison par Ethernet, autres appareils, Pi 2 (AudioPiTx, avant sa 1.0)
+
+### À relire
+
+- [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31, parce que déjà publiés. Dans cet ordre, du plus exposé
+  au moins exposé :
+  - [x] `sdk` 1.7.1 (2026-12-31) : relu en entier, avec le lecteur du flux audio ; rien qui gêne un projet. À corriger dans une 1.7.2 :
+    - `status` : un texte au codage abîmé (nom de fichier ou d'appareil) arrête le plugin ; deux fils qui publient ensemble se gênent
+    - préréglages : un fichier avec NaN, un infini ou une imbrication extrême empêche le plugin de démarrer, au lieu de rendre ceux d'usine
+    - récepteur : l'adresse du visiteur n'est pas transmise, des erreurs de mot de passe sur la page d'un plugin bloquent donc cette
+      façon de se connecter pour tous (à faire avec AudioPiRx) ; accès gardé 30 s après un changement de mot de passe
+  - [ ] pages ouvertes sur le réseau : `analyzer`, `recorder`, `ir`, et le reste de `midi`. Fait le 2026-12-31 : ce qui reçoit les requêtes
+    (accès, autres sites, tailles, chemins, délais), sans défaut trouvé ; reste : le fonctionnement d'`analyzer`, d'`ir` et de `midi`
+  - [x] `recorder` 1.5.2 (2026-12-31) : relu en entier. À corriger dans une 1.5.3 : carte SD en erreur pendant qu'un son est présent, il
+    réessaie quatre fois par seconde et remplit le journal (21 essais en 5 s) ; attendre 30 s entre deux essais
+  - [ ] ceux qui parlent à l'extérieur ou au système : `discord`, `bluetooth`, `zerotier`, `wled`, `signal-webhook`
+  - [ ] son : `siren`, `delay`, `echo`, `filter`, `autoeq`, `eq10`, `peq`, `mixer`
+- [ ] **20. Pensés pour le récepteur aussi** : textes et réglages d'`analyzer`, `peq`, `eq10`, `ir`, `signal-webhook` et `wled`, essayés avec
+  plusieurs zones (aujourd'hui, un plugin ne voit que la zone 1)
+
+### À faire ensuite
+
+- [ ] **21. Enregistreur sur le récepteur** : demande d'abord qu'AudioPiRx donne la clé USB aux plugins (`storage`)
+- [ ] **22. Relais ou prise connectée de l'ampli** : allumé quand une zone joue (récepteur)
+- [ ] **23. Touches de pré-écoute dans `midi`** : quand AudioPiRx aura la pré-écoute
+
+### Fait
+
 - [x] **5. Synthé analogique** (2026-12-31 ; `synth` 1.0.0, avec `midi` 2.7.0 et ses programmes Synthé et Sirène pour le MPK mini mk2) :
-  installé, mesuré et écouté sur un Pi de chaque projet, avec un vrai clavier
-- [ ] **15. Boîte à rythmes 808** (`tr808` 1.0.0, en essai) : son, séquenceur, programmes et façade faits. Reste : moteurs et consoles des
-  deux projets, `midi` 2.9.0 (pads et Program Change ; après `tb303` et `midi` 2.8.0), charge et écoute sur un Pi
-- [ ] **6. Discord sur le récepteur** : en essai (`"rx": "essai"`), à essayer sur un Pi avant de le livrer
-- [ ] **7. Fin des essais sur les Pi** : plugins mis à jour sur les deux le 2026-12-31, réglages gardés. Reste, avec du son en lecture :
-  l'écoute, la surface MIDI jouée à la main, une vraie LED infrarouge
+  approuvé, installé, mesuré et écouté sur un Pi de chaque projet ; publié dans AudioPiTx 0.9.6 et AudioPiRx 0.4.1
 
 ## Cœur
 
 - [ ] **8. Essai sur un Pi depuis le cœur** : installer un plugin en développement sur un Pi de test en une commande, réglages gardés, et
   revenir en arrière. Aujourd'hui fait à la main
 - [ ] **9. Charge** : mesurer sur un Pi 2 ce que coûtent les plugins lancés ensemble ; le banc ne le dit pas
+- [ ] **24. `suite` montre tout** (en cours) : les chantiers ouverts sans rien de validé, deux chantiers qui changent le même plugin, les
+  versions en préparation des projets
 
 ## Sécurité
 
@@ -41,10 +89,8 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
   d'un autre site. AudioPiTx a fait la sienne le 2026-12-25 ; à refaire ici à chaque nouvelle page
 - [ ] **11. Dépôt signé** : aujourd'hui, `ap-plugins.json` dit d'où viennent les plugins, et chaque projet signe ses mises à jour
   (AudioPiTx) ; vérifier qu'un dépôt vient bien d'un commit publié pendant les contrôles de chaque projet
-
-- [ ] **13. Verrou dans les projets aussi** : leurs contrôles refusent un fichier de `plugins/` qui ne vient pas d'ici, et un plugin déposé
-  pour essai (branches `regle-plugins` d'AudioPiTx et d'AudioPiRx, à fusionner)
-- [ ] **14. Relecture ligne à ligne** des plugins approuvés d'office le 2026-12-31 (déjà publiés avant le garant)
+- [x] **13. Verrou dans les projets aussi** (2026-12-31) : leurs contrôles refusent un fichier de `plugins/` qui ne vient pas d'ici, et un
+  plugin déposé pour essai
 
 ## Règles
 
