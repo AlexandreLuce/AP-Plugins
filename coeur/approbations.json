@@ -179,51 +179,53 @@
  },
  "midi": {
   "tx": {
-   "version": "2.9.0",
-   "empreinte": "c39e2fe2cb0cb2801ac0da39d2d6750e8e935ebfb4655f5183240b443fd830be",
+   "version": "2.9.1",
+   "empreinte": "4909625e843114bd236413eceb68bfe045d7c41c54f75ec8b11a64d1bdbb47a8",
    "date": "2026-12-31",
-   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
+   "motif": "Tout le changement (mixer 1.0.0 à 1.0.1, midi 2.9.0 à 2.9.1) relu par la session du cœur, qui ne l'a pas écrit : la voie « Sirène » du mixage s'appelle « Instruments », clés et réglages inchangés, moteur non touché. Banc, examen, essais croisés et contrôles GitHub des deux projets. Pas essayé sur un Pi ; midi 2.9.0 l'a été le 2026-12-31. Le reste de midi attend sa relecture (TODO, point 14).",
    "mesures": {
     "processeur": 0.4,
-    "memoire": 34.6,
-    "requetes": 0.4,
-    "epreuve": "1872 commandes sur 13941 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "memoire": 34.7,
+    "requetes": 0.5,
+    "epreuve": "1734 commandes sur 13941 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   },
   "rx": {
-   "version": "2.9.0",
-   "empreinte": "e10354ab61eabd96d04948ed2061c3f6211b9598c760de22737abfd598af8e26",
+   "version": "2.9.1",
+   "empreinte": "6cb523698461c1f3a2fb5883ac8a6d69b4be0d9f8eb48622fe58b6af6b563c78",
    "date": "2026-12-31",
-   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
+   "motif": "Tout le changement (mixer 1.0.0 à 1.0.1, midi 2.9.0 à 2.9.1) relu par la session du cœur, qui ne l'a pas écrit : la voie « Sirène » du mixage s'appelle « Instruments », clés et réglages inchangés, moteur non touché. Banc, examen, essais croisés et contrôles GitHub des deux projets. Pas essayé sur un Pi ; midi 2.9.0 l'a été le 2026-12-31. Le reste de midi attend sa relecture (TODO, point 14).",
    "mesures": {
-    "processeur": 0.6,
-    "memoire": 35.2,
-    "requetes": 0.5,
-    "epreuve": "1820 commandes sur 16974 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "processeur": 1.0,
+    "memoire": 35.6,
+    "requetes": 0.4,
+    "epreuve": "1723 commandes sur 16974 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   }
  },
  "mixer": {
   "tx": {
-   "version": "1.0.0",
-   "empreinte": "5b0660de81b8383d434f265cfdfa410ec9ab7baa2468d07d5d248d9041f87ca7",
+   "version": "1.0.1",
+   "empreinte": "a1639bcd1768dc4aa5de2d6e8b967ffbbcee4f315c913a8f3cd0d48e8b223496",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Tout le changement (mixer 1.0.0 à 1.0.1, midi 2.9.0 à 2.9.1) relu par la session du cœur, qui ne l'a pas écrit : la voie « Sirène » du mixage s'appelle « Instruments », clés et réglages inchangés, moteur non touché. Banc, examen, essais croisés et contrôles GitHub des deux projets. Pas essayé sur un Pi ; midi 2.9.0 l'a été le 2026-12-31. Le reste de midi attend sa relecture (TODO, point 14).",
    "mesures": {
-    "processeur": 0.2,
-    "memoire": 22.0,
-    "requetes": 0.0
+    "processeur": 0.4,
+    "memoire": 21.4,
+    "requetes": 0.0,
+    "epreuve": ""
    }
   },
   "rx": {
-   "version": "1.0.0",
-   "empreinte": "9b629fe08e41e17b1b53ba725984e68099a277db2f45133eb9b344f82dac8f4d",
+   "version": "1.0.1",
+   "empreinte": "5d1672c72fdb0d9fa62675db23c53f9565247b31a951af920ffa43d02078cf81",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Tout le changement (mixer 1.0.0 à 1.0.1, midi 2.9.0 à 2.9.1) relu par la session du cœur, qui ne l'a pas écrit : la voie « Sirène » du mixage s'appelle « Instruments », clés et réglages inchangés, moteur non touché. Banc, examen, essais croisés et contrôles GitHub des deux projets. Pas essayé sur un Pi ; midi 2.9.0 l'a été le 2026-12-31. Le reste de midi attend sa relecture (TODO, point 14).",
    "mesures": {
-    "processeur": 0.2,
-    "memoire": 22.1,
-    "requetes": 0.0
+    "processeur": 0.0,
+    "memoire": 21.3,
+    "requetes": 0.0,
+    "epreuve": ""
    }
   }
  },
