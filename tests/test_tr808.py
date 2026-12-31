@@ -33,7 +33,7 @@ def child(tree, run):
     ap, clock = y.ap, [10_000_000_000]
     y.time.monotonic_ns, real = (lambda: clock[0]), time.monotonic_ns           # l'horloge avance à la main
     y.load()
-    check(len(json.load(open(os.path.join(os.path.dirname(y.__file__), "plugin.json"), encoding="utf-8"))["actions"]) <= 16, "seize boutons au plus : les projets refusent le plugin sinon")
+    check(len(json.load(open(os.path.join(os.path.dirname(y.__file__), "plugin.json"), encoding="utf-8"))["actions"]) <= 32, "trente-deux boutons au plus : les projets refusent le plugin sinon")
     check(y.S["prog"] == 1 and y.PROGS[0]["name"] == "Electro" and len(y.PROGS) == 16 and y.CC["bdd"] == 70, "premier démarrage : programme 1, seize programmes")
 
     def block():

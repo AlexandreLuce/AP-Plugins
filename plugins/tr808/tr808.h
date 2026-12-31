@@ -204,6 +204,7 @@ static inline void tr8_init(tr8_t *s, double fs)
     s->hold = fs > 150000.0 ? 4 : fs > 64000.0 ? 2 : 1;
     s->bar = 16; s->parts = 1; s->div = 4;
     s->tempo = 120.0;
+    s->pos = -1.0;
     for (i = 0; i < 6; i++) {
         s->mdt[i] = HZ[i] / fs;
         s->mph[i] = i / 6.0;
@@ -660,6 +661,10 @@ static inline int tr8_render(tr8_t *s, double *out, int n)
     }
     return 1;
 }
+
+/* relevé des niveaux : elle sonne, pas en cours (-1 : arrêtée), motif joué, instant de ce relevé, pas où ce motif a commencé */
+#define TR8_JSON "[%d,%.3f,%u,%lld,%u]"
+#define TR8_JSON_ARGS(s) (s)->act, (s)->pos, (unsigned)(s)->pat, (long long)(s)->now, (unsigned)(s)->pat0
 
 #ifndef TR8_NO_FILE
 #include <errno.h>

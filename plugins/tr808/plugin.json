@@ -29,6 +29,14 @@
     {"id": "prog6", "label": "Programme 6"},
     {"id": "prog7", "label": "Programme 7"},
     {"id": "prog8", "label": "Programme 8"},
+    {"id": "prog9", "label": "Programme 9"},
+    {"id": "prog10", "label": "Programme 10"},
+    {"id": "prog11", "label": "Programme 11"},
+    {"id": "prog12", "label": "Programme 12"},
+    {"id": "prog13", "label": "Programme 13"},
+    {"id": "prog14", "label": "Programme 14"},
+    {"id": "prog15", "label": "Programme 15"},
+    {"id": "prog16", "label": "Programme 16"},
     {"id": "factory", "label": "Programmes d'usine", "confirm": "Remettre les seize programmes d'usine ? Les vôtres seront perdus."}
   ]
 }
