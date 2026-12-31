@@ -34,6 +34,7 @@ jobs:
           git cat-file -e "$AVANT^{commit}" 2>/dev/null || AVANT=origin/main
           python3 tools/apx.py controler --depuis "$AVANT"
       - run: python3 tests/test_apx.py
+      - run: python3 tests/test_sdk.py
       - run: python3 tests/test_synth.py
       - run: python3 tests/test_tr808.py
       - run: python3 tests/test_mpk.py

@@ -251,30 +251,30 @@
  },
  "recorder": {
   "tx": {
-   "version": "1.5.2",
-   "empreinte": "a38c8d1f64b7ebb357be51099d544662b7f78357dd0e5e7c56b90765f28b8742",
+   "version": "1.5.3",
+   "empreinte": "55be63103dd9c9ca62497dff196bd5761b799907fc2fb14459b451336d6e77e6",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Changement depuis 3e7c57d relu en entier par la session du synthé (auteur : session du cœur), commit 0cf436f ; le reste des fichiers n'a pas été relu ici ligne à ligne. Essayé sur PC Windows : test_sdk, deux fils qui publient, reprise après une écriture refusée, contrôle et examen. Rien essayé sur un Pi.",
    "mesures": {
-    "processeur": 0.0,
-    "memoire": 26.6,
+    "processeur": 0.2,
+    "memoire": 25.9,
     "requetes": 0.0
    }
   }
  },
  "sdk": {
   "tx": {
-   "version": "1.7.1",
-   "empreinte": "9adb9c3032abe7b807c2b2a657e787be39cc7c229b30b92742730a05f932c424",
+   "version": "1.7.2",
+   "empreinte": "ec43f0a5b318f494b5d5a008dd209d0590bd333b68cb34a5de426c1e600c443d",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Changement depuis 3e7c57d relu en entier par la session du synthé (auteur : session du cœur), commit 0cf436f ; le reste des fichiers n'a pas été relu ici ligne à ligne. Essayé sur PC Windows : test_sdk, deux fils qui publient, reprise après une écriture refusée, contrôle et examen. Rien essayé sur un Pi.",
    "mesures": "faites par les plugins"
   },
   "rx": {
-   "version": "1.7.1",
-   "empreinte": "4bfb0091a3080398805a58d1cf6ceac245266a7b2ece10ec9b8fc1b614bbe91e",
+   "version": "1.7.2",
+   "empreinte": "863923f0413ce9368a5530bdf104fa81ade12f38249afe896e3c2173919dfc52",
    "date": "2026-12-31",
-   "motif": "Déjà publié et installé sur les Pi d'essai le 2026-12-31 ; examen automatique du cœur, code non relu ligne à ligne",
+   "motif": "Changement depuis 3e7c57d relu en entier par la session du synthé (auteur : session du cœur), commit 0cf436f ; le reste des fichiers n'a pas été relu ici ligne à ligne. Essayé sur PC Windows : test_sdk, deux fils qui publient, reprise après une écriture refusée, contrôle et examen. Rien essayé sur un Pi.",
    "mesures": "faites par les plugins"
   }
  },
