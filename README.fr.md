@@ -63,6 +63,7 @@ Le banc coupe le réseau aux plugins, pour qu'aucune LED ni aucun appareil ne r�
 python tools/apx.py controler --depuis origin/main        # tous les plugins face aux deux contrats
 python tools/apx.py controler --chantiers                 # de même, avec tous les chantiers
 python tools/apx.py banc --essai                          # chaque plugin tourne, sert sa page, accepte ses actions
+python tests/tout.py                                      # tous les essais ci-dessous sauf le dernier, plusieurs à la fois
 python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lui-même
 python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du MPK mini mk2 (simulé)
 python tests/test_tb303.py                                # la basse acid : motifs, horloge, clavier, liaison avec la surface MIDI
