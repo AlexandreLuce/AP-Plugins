@@ -189,7 +189,9 @@ static void sounds(double fs)
     { int k, zero = 0; for (k = 0; k < 16; k++) zero |= S.v[k].on && S.v[k].pad == 0; CHECK(S.act == 16 && !zero, "dix-septième : la plus ancienne cède"); }
 }
 
-/* La voix se calcule par quatre trames, le reste une à une : même son quel que soit le partage (hauteurs, rampes, boucles). */
+/* La voix se calcule par quatre trames, le reste une à une : le partage ne doit pas s'entendre (hauteurs, rampes, boucles).
+ * Ancienne et nouvelle boucle : identiques sur PC ; sur le Pi, l'arrondi diffère (multiplication et addition fusionnées). Écart simulé
+ * sur PC avec cette fusion : environ -145 dB sous la pleine échelle. L'essai compare donc avec une tolérance, jamais par empreinte. */
 static void groups(double fs)
 {
     static const int LOT[] = { 1, 3, 4, 5, 7, 64 };
