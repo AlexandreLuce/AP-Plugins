@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Essai des programmes Synthé et Sirène du MPK mini mk2 (plugin MIDI), sans Pi : un MPK mini simulé répond aux SysEx.
+Écriture à la place d'un programme inutilisé, original gardé et remis, programme choisi et retour, commandes de chaque
+programme, associations faites à la main intactes, clavier vers le synthé ou la sirène.
+
+    python3 tests/test_mpk.py
+"""
+import json, os, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FAILS = 0
+
+
+def check(ok, what, detail=""):
+    global FAILS
+    print(("ok    " if ok else "ÉCHEC ") + what + (f"  ({detail})" if detail != "" and not ok else ""))
+    FAILS += not ok
+
+
+def child(tree, run):
+    """Dans un programme à part : le plugin MIDI d'une version générée."""
+    import importlib.util
+    sys.path[:0] = [os.path.join(tree, "sdk"), os.path.join(tree, "midi")]
+    s = importlib.util.spec_from_file_location("midi", os.path.join(tree, "midi", "main.py"))
+    d = importlib.util.module_from_spec(s)
+    s.loader.exec_module(d)
+    head = d.MPK_HEAD
+
+    # MPK simulé : 4 programmes différents, le 4 choisi ; écrire un programme le choisit, comme le vrai
+    orig = {p: d.mpk_preset([p, 0, p - 1, 4] + [p] * (d.MPK_LEN - 4)) for p in range(1, 5)}
+    dev = {"prog": {p: list(x) for p, x in orig.items()}, "on": 4, "dead": False, "sent": []}
+
+    def send(data):
+        data = list(data)
+        dev["sent"].append(data)
+        if dev["dead"] or data[1:4] != head:
+            return
+        cmd, body, r = data[4], data[7:-1], None
+        if cmd == 0x61:
+            dev["prog"][body[0]], dev["on"] = list(body), body[0]
+        elif cmd == 0x62:
+            dev["on"] = body[0]
+        elif cmd == 0x63:
+            r = [*head, 0x63, 0, d.MPK_LEN, *dev["prog"][body[0]]]
+        elif cmd == 0x64:
+            r = [*head, 0x64, 0, 1, dev["on"]]
+        if r:
+            d.MIDI.sysq.append(r)
+            d.MIDI.sysev.set()
+    d.MIDI.send = send
+    syn, chan, eq, gate = [], [], [], []
+    d.syn_on = lambda: True
+    d.syn_send = lambda x: syn.append(bytes(x)) or True
+    d.eq_read = lambda: {"gain": 0.0, "sir_wave": 0}
+    d.ap.set_eq = lambda **k: eq.append(k)
+    d.ap.api = lambda m, p, b=None, **k: gate.append(b) or {"gate": (b or {}).get("gate", 0)}
+
+    def drain():                                         # ce que ferait siren_keeper, sans attendre
+        while not d.SIREN_Q.empty():
+            _, b = d.SIREN_Q.get()
+            d.sir_pitch() if "pitch" in b else d.siren(b)
+    d.load_map()
+    mine = d.entry("mpk2")
+    mine["mapping"] = [{"fn": "sir_play", "type": "note", "ch": 9, "num": 47}, {"fn": "sir_pitch", "type": "cc", "ch": -1, "num": 74, "mode": "abs"},
+                       {"fn": "gain", "type": "cc", "ch": -1, "num": 70, "mode": "abs"}]
+    d.rebuild()
+    before = json.dumps(mine)
+    known = [f for k in d.MPK_KINDS.values() for f in k["knobs"] + k["pads"]]
+    check(all(f in d.FUNCS for f in known) and all(d.FUNCS[f]["kind"] == "knob" for k in d.MPK_KINDS.values() for f in k["knobs"])
+          and all(d.FUNCS[f]["kind"] != "knob" for k in d.MPK_KINDS.values() for f in k["pads"]) and all(len(k["pads"]) == 16 and len(k["knobs"]) == 8 for k in d.MPK_KINDS.values()),
+          "fonctions des programmes : toutes connues, 8 boutons et 16 pads")
+    check(d.mpk_data() == {}, "sans MPK mini : rien pour la console")
+    try:
+        d.mpk_call("synth", True)
+        ok = False
+    except ValueError:
+        ok = not dev["sent"]
+    check(ok, "sans MPK mini : appel refusé, rien d'envoyé")
+
+    d.S.update(model="Akai MPK mini mk2", device="MPK mini 2", active="mpk2")
+    for p in range(1, 5):
+        d.MIDI.read_prog(p)
+    d.MIDI.read_active()
+    check(d.mpk_data() == {"mpk_prog": 4, "mpk_main": 4, "mpk_synth": -2, "mpk_siren": -3}, "MPK neuf : emplacements 2 et 3 proposés", d.mpk_data())
+    d.mpk_press("synth")
+    check("pas encore écrit" in d.S["last"][1] and dev["prog"] == orig and dev["on"] == 4, "depuis un pad : un programme absent n'est jamais écrit", d.S["last"])
+    d.mpk_press("synth", True)
+    check(dev["on"] == 2 and d.mpk_kind(d.mpk_decode(dev["prog"][2])) == "synth" and all(dev["prog"][p] == orig[p] for p in (1, 3, 4)), "programme Synthé : écrit en 2 et choisi, les autres intacts")
+    check(dev["prog"][2][0] == 2 and dev["prog"][2][3:14] == orig[2][3:14], "octave et arpégiateur gardés")
+    d.mpk_press("siren", True)
+    check(dev["on"] == 3 and d.mpk_data() == {"mpk_prog": 3, "mpk_main": 4, "mpk_synth": 2, "mpk_siren": 3}, "programme Sirène : écrit en 3 et choisi", d.mpk_data())
+    d.mpk_press("synth", True)
+    d.mpk_press("main", True)
+    check(dev["on"] == 4 and sum(x[4] == 0x61 for x in dev["sent"] if x[1:4] == head) == 2, "déjà écrits : appelés sans être réécrits ; retour au principal")
+    check(json.dumps(d.entry("mpk2")) == before, "associations de l'utilisateur inchangées")
+    dev["dead"] = True
+    d.mpk_press("siren", True)
+    check("pas choisi" in d.S["last"][1] and d.S["prog"] == 4, "MPK muet : signalé, sans faux voyant", d.S["last"])
+    dev["dead"] = False
+
+    # commandes : programme de l'utilisateur, puis Synthé, puis Sirène
+    def cc(ch, n, v):
+        d.PENDING.clear(); syn.clear(); d.CAUGHT.clear(); d.LASTX.clear()
+        d.handle((0xB0, ch, n, v))
+        return dict(d.PENDING), [json.loads(x[1:]) for x in syn if x[:1] == b"j"]
+    a, b, c = cc(3, 74, 127), cc(15, 70, 127), cc(14, 70, 127)
+    check(list(a[0]) == ["sir_pitch"] and not a[1], "programme principal : ses boutons gardent leurs fonctions", a)
+    check(b == ({}, [{"set": {"cut": 18000}}]), "programme Synthé : K1 règle la coupure, malgré l'association « tous canaux »", b)
+    check(c == ({"sir_pitch": 5000}, []), "programme Sirène : K1 règle la hauteur", c)
+    syn.clear()
+    for n in (52, 59, 60):
+        d.handle((0x90, 9, n, 100)); d.handle((0x80, 9, n, 0))
+    check([json.loads(x[1:]) for x in syn] == [{"preset": 1}, {"preset": 8}, {"step": -1}], "programme Synthé : pads A, préréglages ; B1, précédent", syn)
+    syn.clear()
+    d.handle((0x90, 15, 60, 100)); d.handle((0x80, 15, 60, 0)); d.handle((0xE0, 15, 0, 70))
+    check(syn == [b"m\x9f\x3c\x64", b"m\x8f\x3c\x00", b"m\xef\x00\x46"], "programme Synthé : le clavier joue le synthé", syn)
+    syn.clear(); eq.clear(); gate.clear()
+    for ev in ((0x90, 14, 69, 100), (0x90, 14, 81, 100), (0x80, 14, 81, 0), (0x80, 14, 69, 0)):
+        d.handle(ev)
+        drain()
+    check(not syn and [e["sir_pitch"] for e in eq] == [440, 880, 440] and gate == [{"gate": 1, "mode": "hold"}, {"gate": 0}], "programme Sirène : le clavier la joue, dernière touche prioritaire", (syn, eq, gate))
+    eq.clear(); gate.clear()
+    d.handle((0x90, 14, 69, 100)); drain(); d.handle((0x90, 9, 76, 100)); d.handle((0x80, 9, 76, 0)); drain()
+    held = d.SIREN["held"]
+    d.handle((0x80, 14, 69, 0)); drain()
+    check(held and not d.SIREN["held"] and gate[-1] == {"gate": 0}, "sirène : pad lâché pendant une touche tenue, elle continue ; touche lâchée, elle s'arrête", gate)
+    d.handle((0x90, 9, 76, 100)); drain()
+    held = d.SIREN["held"]
+    d.handle((0x80, 9, 76, 0)); drain()
+    check(held and not d.SIREN["held"], "programme Sirène : pad B1, tenue")
+
+    # touche tenue pendant un changement de programme fait à la main (PROG SELECT)
+    dev["on"] = 2
+    d.S["evt"] = 0
+    d.mpk_poll()
+    check(d.S["prog"] == 2 and d.S["sections"][0]["title"].startswith("Programme Synthé"), "PROG SELECT : programme relevé, dessin à jour", d.S["prog"])
+    d.handle((0x90, 15, 64, 100))
+    syn.clear()
+    dev["on"] = 3
+    d.mpk_poll()
+    check(d.S["prog"] == 2, "pas de relevé pendant qu'on joue")
+    d.S["evt"] = 0
+    d.mpk_poll()
+    check(d.S["prog"] == 3 and syn == [b"m\x8f\x40\x00"] and not d.SYN["held"], "changement de programme : touche tenue relâchée", syn)
+    d.handle((0x90, 14, 69, 100)); drain()
+    dev["on"], d.S["evt"] = 4, 0
+    d.mpk_poll(); drain()
+    check(not d.SIREN["held"] and not d.SIREN["keys"] and d.S["sections"][0]["title"] == "Boutons rotatifs", "changement de programme : sirène relâchée, dessin du programme principal")
+
+    # association à la main sur une commande d'un programme dédié : elle passe devant
+    d.do_action({"action": "assign", "key": "cc:15:77", "fn": "syn_drive"})
+    b = cc(15, 77, 127)
+    check(b[1] == [{"set": {"drive": 100}}], "association faite à la main : passe devant", b)
+    d.do_action({"action": "clear", "fn": "syn_drive"})
+    check(cc(15, 77, 127)[1] == [{"set": {"level": -3}}], "retirée : la fonction du programme revient")
+
+    for body in ({"action": "call", "kind": "x"}, {"action": "write", "prog": 2, "kind": "x"}, {"action": "write", "prog": 5, "kind": "synth"}, {"action": "adapt", "prog": 2}):
+        try:
+            d.do_action(body)
+            check(False, f"refusé : {body}")
+        except ValueError:
+            pass
+    st = d.state_json()
+    check(st["prog"] == 4 and st["programs"][2]["own"] == "synth" and st["backup"] == [2, 3] and json.dumps(st), "état de la page", st["backup"])
+    d.do_action({"action": "restore", "prog": 2})
+    check(dev["prog"][2] == orig[2] and d.mpk_data()["mpk_synth"] < 0 and d.state_json()["backup"] == [3], "original remis à l'identique", d.mpk_data())
+    dev["prog"][2][20] = 99                              # modifié ensuite avec l'éditeur d'Akai
+    d.do_action({"action": "write", "prog": 2, "kind": "synth"})
+    d.do_action({"action": "restore", "prog": 2})
+    check(dev["prog"][2][20] == 99, "remis puis modifié : c'est la dernière version qui est sauvegardée")
+    # cas limites de l'emplacement : programme principal en 2, puis en 3
+    for on in (1, 2, 3, 4):
+        dev.update(prog={p: list(x) for p, x in orig.items()}, on=on)
+        d.S.update(programs={}, slots={}, prog=0, main=0)
+        os.path.exists(d.BACKUP_FILE) and os.unlink(d.BACKUP_FILE)
+        for p in range(1, 5):
+            d.MIDI.read_prog(p)
+        d.MIDI.read_active()
+        d.mpk_press("synth", True); d.mpk_press("siren", True); d.mpk_press("main", True)
+        check(dev["on"] == on and dev["prog"][on] == orig[on] and set(d.S["slots"]) == {"synth", "siren"}, f"programme principal {on} : jamais remplacé", d.S["slots"])
+    sys.stdout.flush()
+    os._exit(bool(FAILS))
+
+
+def main():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        for h in ("tx", "rx"):
+            tree, run = os.path.join(tmp, h), os.path.join(tmp, h + "-run")
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools", "apx.py"), "generer", h, tree], check=True, stdout=subprocess.DEVNULL)
+            os.makedirs(os.path.join(run, "state"))
+            print(f"--- AudioPi{h.capitalize()}", flush=True)
+            env = {**os.environ, "STATE_DIRECTORY": os.path.join(run, "state"), "RUNTIME_DIRECTORY": os.path.join(run, "run"), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+            check(subprocess.run([sys.executable, os.path.abspath(__file__), "--dedans", tree, run], env=env, timeout=60).returncode == 0, f"version AudioPi{h.capitalize()}")
+    print("MPK mini :", "tout est bon" if not FAILS else f"{FAILS} échec(s)")
+    sys.exit(bool(FAILS))
+
+
+if __name__ == "__main__":
+    child(*sys.argv[2:4]) if sys.argv[1:2] == ["--dedans"] else main()

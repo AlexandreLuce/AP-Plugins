@@ -17,6 +17,7 @@ jobs:
       - run: python3 tools/apx.py controler
       - run: python3 tests/test_apx.py
       - run: python3 tests/test_synth.py
+      - run: python3 tests/test_mpk.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
       - name: ruff (outil, puis versions générées)
         run: |

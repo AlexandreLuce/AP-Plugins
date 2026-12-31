@@ -1,7 +1,7 @@
 {
   "id": "midi",
   "name": "Surface de contrôle MIDI",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "author": "AudioPiXx",
   "category": "control",
 // [tx]
@@ -14,6 +14,11 @@
   "exec": ["python3", "main.py"],
   "groups": ["audio"],
   "web_port": "WEB_PORT",
+  "actions": [
+    {"id": "mpk_synth", "label": "MPK mini : programme Synthé", "confirm": "Appeler le programme Synthé du MPK mini mk2 ? S'il n'y est pas encore, il remplace un programme inutilisé ; l'original est sauvegardé (page du plugin : « Remettre l'original »)."},
+    {"id": "mpk_siren", "label": "MPK mini : programme Sirène", "confirm": "Appeler le programme Sirène du MPK mini mk2 ? S'il n'y est pas encore, il remplace un programme inutilisé ; l'original est sauvegardé (page du plugin : « Remettre l'original »)."},
+    {"id": "mpk_main", "label": "MPK mini : programme principal"}
+  ],
   "settings": [
     {"key": "DEVICE", "label": "Contrôleur MIDI", "type": "text", "default": "auto",
      "help": "auto : le premier branché (un contrôleur connu en priorité) ; sinon une partie de son nom, par exemple nanoKONTROL"},

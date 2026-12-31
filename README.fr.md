@@ -35,6 +35,7 @@ est générée**. Une correction faite ici arrive dans les deux.
 python tools/apx.py controler                             # la source : repères, manifestes, noms
 python tests/test_apx.py                                  # l'outil lui-même
 python tests/test_synth.py                                # le synthé et sa liaison avec la surface MIDI
+python tests/test_mpk.py                                  # programmes Synthé et Sirène du MPK mini mk2 (simulé)
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
 python tools/apx.py etat ../AudioPiTx                     # ce qui diffère dans un projet
 python tools/apx.py deposer ../AudioPiTx                  # y écrire les plugins

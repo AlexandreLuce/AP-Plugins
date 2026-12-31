@@ -66,6 +66,7 @@ Translations (`lang/`) are only delivered to AudioPiTx, since the AudioPiRx page
 python tools/apx.py controler                             # check the source: markers, manifests, names
 python tests/test_apx.py                                  # test the tool itself
 python tests/test_synth.py                                # test the synth and its link with the MIDI control surface
+python tests/test_mpk.py                                  # test the Synth and Siren programs of the MPK mini mk2 (simulated)
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # cross test: the plugins in a copy of both projects, with their checks
 python tools/apx.py etat ../AudioPiTx                     # show what differs in a project
 python tools/apx.py deposer ../AudioPiTx                  # write the plugins into it
