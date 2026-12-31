@@ -7,6 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__))
 SEPARES = ("test_coordination.py", "test_coeur.py", "test_approbation.py")       # chaque essai y prépare ses propres dossiers
 
+DELAI = 300                                              # s par morceau ; au-delà, c'est un échec
+
 
 def morceaux():
     for f in sorted(glob.glob(os.path.join(ICI, "test_*.py")), key=lambda f: (os.path.basename(f) not in SEPARES, f)):
@@ -21,8 +23,12 @@ def morceaux():
 
 def lancer(m):
     t = time.monotonic()
-    r = subprocess.run([sys.executable, os.path.join(ICI, m[0]), *filter(None, m[1:])], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1"))
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ICI, m[0]), *filter(None, m[1:])], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=DELAI,
+                           env=dict(os.environ, PYTHONUTF8="1"))
+    except subprocess.TimeoutExpired as e:
+        return m, 1, f"{(e.stdout or b'').decode('utf-8', 'replace')}\narrêté : plus de {DELAI} s", time.monotonic() - t
     return m, r.returncode, r.stdout, time.monotonic() - t
 
 
