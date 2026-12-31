@@ -88,6 +88,19 @@ livraison.
     ensemble, le moteur atteint déjà 92 % du temps d'une période dans les pires moments
   - stockage des sons : AudioPiRx ne donne pas encore la clé USB aux plugins (point 21)
   - moteurs d'AudioPiTx et d'AudioPiRx à changer aussi : chantier dans les trois dépôts, le cœur prévenu avant ; ports 8944 à 8946 déjà pris
+- [ ] **34. Enregistrement avancé** (demandé par l'utilisateur le 2026-12-31) : numériser un CD ou un vinyle et obtenir des morceaux
+  séparés, nommés et étiquetés. Base : le plugin `recorder`
+  - [ ] photo de la pochette dans l'appli compagnon (AudioPiTx-AndroidCompanion), pour un CD ou un vinyle : le texte est lu sur la photo
+    (OCR) et proposé comme étiquettes (artiste, album, année, titres)
+  - [ ] découpage automatique de l'enregistrement en morceaux
+  - [ ] étiquettes remplies automatiquement dans chaque fichier
+  - à prévoir avant de commencer :
+    - à décider par l'utilisateur : agrandir `recorder`, ou en faire un second plugin parti de son code
+    - vérifier et corriger avant d'écrire : un texte lu sur une photo contient des erreurs, et des morceaux enchaînés ou un passage calme
+      trompent un découpage par les silences ; garder l'enregistrement d'origine jusqu'à la validation
+    - aujourd'hui, `recorder` n'écrit que la date et son nom dans ses fichiers FLAC, et sa page ne sait pas recevoir d'étiquettes ni de photo ;
+      l'appli n'utilise pas encore l'appareil photo
+    - quatre dépôts possibles : ici, AudioPiTx, l'appli, et AudioPiRx seulement après le point 21
 
 ### Fait
 
