@@ -13,6 +13,10 @@ if "--manifest" in sys.argv:
 """
 
 
+def moteur(*plugins):
+    return "".join(f'#include "../plugins/{p}/{p}.h"\n' for p in plugins) + "int main(void) { return 0; }\n"
+
+
 def faux_projet(h):
     """Ce que le cœur lit d'un projet : ses listes, tirées du contrat."""
     c, n = contrat.charger(h), source.HOTES[h].lower()
@@ -23,7 +27,7 @@ def faux_projet(h):
                                                                                       "CATEGORIES") if k.lower() in c) + f"APIS = {c['api']!r}\n",
             f"web/{n}_web.py": f"EQ = {eq!r}\nEQ_SERVER = {c['eq_page']!r}\nDSPDEF = {zones!r}\nZONE_KEYS = {sorted(zones)!r}\n\n\n"
                                f"class H:\n    PLUGIN_API = { {(m, p): d for m, p, d in c['adresses']}!r}\n",
-            f"web/{n}_update.py": MAJ, essai: "", "engine/moteur.c": "int main(void) { return 0; }\n"}
+            f"web/{n}_update.py": MAJ, essai: "", "engine/moteur.c": moteur(*c["moteur"])}
 
 
 class Coordination(unittest.TestCase):
@@ -157,7 +161,7 @@ class Coordination(unittest.TestCase):
         self.approuver(self.d)
         self.valider(self.d)
         self.git(self.d, "push", "-q", "origin", "main")
-        source.ecrire(self.rx, {"engine/moteur.c": b'#include "../plugins/delay/delay.h"\n'})
+        source.ecrire(self.rx, {"engine/moteur.c": moteur("delay", *contrat.charger("rx")["moteur"]).encode()})
         self.valider(self.rx)
         self.git(self.rx, "push", "-q", "origin", "main")
         code, t = self.apx("livrer")
