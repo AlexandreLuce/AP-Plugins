@@ -38,6 +38,7 @@ jobs:
       - run: python3 tests/test_synth.py
       - run: python3 tests/test_tr808.py
       - run: python3 tests/test_mpk.py
+      - run: python3 tests/test_midi_distance.py
       - run: python3 tests/test_tb303.py
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_synth" tests/test_synth.c -lm && "$RUNNER_TEMP/test_synth"
       - run: gcc -O2 -fno-math-errno -Wall -Wextra -Werror -o "$RUNNER_TEMP/test_tb303" tests/test_tb303.c -lm && "$RUNNER_TEMP/test_tb303"
