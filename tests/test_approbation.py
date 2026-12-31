@@ -119,7 +119,7 @@ threading.Thread(target=ap.web_server(int(os.environ["PORT"]), Page).serve_forev
             "class Page", 'CHEMIN = "/api/essai"\nclass Page').replace(
             "                P[\"force\"] = v\n", '                P["force"] = v\n                threading.Timer(0.8, os._exit, (0,)).start()\n')
         progs = {"fragile": prog % False, "solide": prog % True, "tardif": tardif % True,
-                 "ferme": (prog % True).replace("code, b = 200", "code, b = 403"), "muet": (prog % True).replace('"/api/essai"', '"/api/" + "essai"')}
+                 "ferme": (prog % True).replace("send_response(code)", "send_response(403)"), "muet": (prog % True).replace('"/api/essai"', '"/" + "/".join(("api", "essai"))')}
         src = avec(progs)
         for i, pid in enumerate(progs):
             m = {**json.loads(src[pid + "/plugin.json"]), "web_port": "PORT",
