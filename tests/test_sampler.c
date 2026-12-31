@@ -510,6 +510,10 @@ static void put_voice(int64_t beat)
     fclose(f);
 }
 
+/* la banque redemandée, comme après l'attente : le fil de lecture est réveillé, lit, et ce qu'il pose est pris */
+#define AGAIN() do { S.t_bank -= 100 * SEC; put_voice(t); smp_poll(&S, P[0], t); CHECK(smp_asked(&S) && S.q_bank == 7, "redemandée"); \
+                     smp_load(&S, DIR); CHECK(S.q_bank == SMP_NONE, "demande prise"); smp_poll(&S, P[0], t); } while (0)
+
 static void files(void)
 {
     static const char *const NAME[3] = { "voice", "song", "bank" };
@@ -532,10 +536,10 @@ static void files(void)
     CHECK(S.live && smp_asked(&S), "plugin apparu : le fil de lecture est réveillé");
     smp_load(&S, DIR); t += 2666667; put_voice(t); smp_poll(&S, P[0], t);
     CHECK(S.seen == 77 && !S.bank[S.bk].f, "séquence lue ; banque absente : on attend");
-    put_file(P[2], f, size - 2); smp_load(&S, DIR); smp_poll(&S, P[0], t); CHECK(!S.bank[S.bk].f, "banque trop courte : refusée");
-    unlink(P[2]); CHECK(symlink("/etc/hostname", P[2]) == 0, "lien"); smp_load(&S, DIR); smp_poll(&S, P[0], t); CHECK(!S.bank[S.bk].f, "banque : lien refusé"); unlink(P[2]);
-    CHECK(mkfifo(P[2], 0600) == 0, "tube"); smp_load(&S, DIR); smp_poll(&S, P[0], t); CHECK(!S.bank[S.bk].f, "banque : tube refusé"); unlink(P[2]);
-    put_file(P[2], f, size); smp_load(&S, DIR); smp_poll(&S, P[0], t);
+    put_file(P[2], f, size - 2); AGAIN(); CHECK(!S.bank[S.bk].f, "banque trop courte : refusée");
+    unlink(P[2]); CHECK(symlink("/etc/hostname", P[2]) == 0, "lien"); AGAIN(); CHECK(!S.bank[S.bk].f, "banque : lien refusé"); unlink(P[2]);
+    CHECK(mkfifo(P[2], 0600) == 0, "tube"); AGAIN(); CHECK(!S.bank[S.bk].f, "banque : tube refusé"); unlink(P[2]);
+    put_file(P[2], f, size); AGAIN();
     CHECK(S.bank[S.bk].f && S.bank[S.bk].f->id == 7, "banque lue");
     CHECK(truncate(P[2], 10) == 0, "fichier raccourci");
     CHECK(smp_asked(&S), "prise : l'ancienne est à libérer"); smp_load(&S, DIR); smp_poll(&S, P[0], t); CHECK(S.bank[S.bk].f && !smp_asked(&S), "rien n'est relu");
