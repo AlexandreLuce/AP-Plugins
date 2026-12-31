@@ -114,7 +114,7 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `peq` Égaliseur paramétrique | ✓ | ✓ | le gain de sortie fait partie de l'égaliseur du récepteur |
 | `signal-webhook` Alerte de signal | ✓ | ✓ | textes |
 | `siren` Sirène dub | ✓ | ✓ | aucune |
-| `synth` Synthé analogique | | | à essayer sur les deux ; textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
+| `synth` Synthé analogique | ✓ | ✓ | textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
 | `wled` WLED Audio Sync | ✓ | ✓ | textes |
 | `bluetooth` Émetteur Bluetooth | ✓ | | |
 | `discord` Discord | ✓ | | à essayer sur le récepteur |

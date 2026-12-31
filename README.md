@@ -30,7 +30,7 @@ project is generated from it**. A fix made here reaches both.
 | `peq` [Parametric equalizer](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Parametric-equalizer) | ✓ | ✓ | the output gain is part of the equalizer on the receiver |
 | `signal-webhook` [Signal alert](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Signal-alert) | ✓ | ✓ | texts |
 | `siren` [Dub siren](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Dub-siren) | ✓ | ✓ | none |
-| `synth` Analogue synth | | | to be tried on both; texts; the sound is made by the audio engine of each project, with `synth.h` |
+| `synth` Analogue synth | ✓ | ✓ | texts; the sound is made by the audio engine of each project, with `synth.h` |
 | `wled` [WLED Audio Sync](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-WLED-Audio-Sync) | ✓ | ✓ | texts |
 | `bluetooth` [Bluetooth transmitter](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Bluetooth-transmitter) | ✓ | | |
 | `discord` [Discord](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Discord) | ✓ | | to be tried on the receiver |
