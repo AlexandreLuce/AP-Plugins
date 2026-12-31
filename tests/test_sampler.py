@@ -250,8 +250,12 @@ def child(tree, run):
     check(y.V["tempo"] == 120, "tap tempo : quatre appuis à 0,5 s", y.V["tempo"])
     y.command({"name": "  Essai  "}); y.command({"copy": 12}); y.command({"prog": 12})
     check(y.PROGS[11]["name"] == "Essai" and y.PROGS[11]["pads"] is not y.PROGS[10]["pads"], "nom, programme copié")
+    m(0x90, 9, 36 + 5, 90); m(0x80, 9, 36 + 5, 0); y.command({"set": {"pvol": 33, "ptune": -7, "swing": 60}})
+    v, x = json.loads(y.state())["v"], y.cur()["pads"][5]
+    check(y.S["sel"] == 5 and (x[1], x[2], y.V["swing"]) == (33, -7, 60) and (v["pvol"], v["ptune"]) == (33, -7), "dernier pad frappé : choisi, ses volume et hauteur réglés d'un bouton", (y.S["sel"], x, v))
+    y.command({"set": {"swing": 50}}); y.command({"sel": 8})
     kept = json.dumps([y.V, y.PROGS, y.S["sel"], y.CC])
-    ok = refused({"set": {"tempo": "x"}}, {"set": {"tempo": float("nan")}}, {"set": {"bars": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"prog": 0}, {"prog": 17}, {"prog": "1"}, {"prog": True},
+    ok = refused({"set": {"tempo": "x"}}, {"set": {"tempo": float("nan")}}, {"set": {"bars": True}}, {"set": {"swing": 70, "pvol": "x"}}, {"set": {"ptune": True}}, {"set": {"inconnu": 1}}, {"set": 3}, {"prog": 0}, {"prog": 17}, {"prog": "1"}, {"prog": True},
                  {"pad": 3}, {"pad": [64, {}]}, {"pad": [0, 3]}, {"pad": [0, {"x": 1}]}, {"pad": [0, {"vol": None}]}, {"pad": [0, {"vol": 10, "x": 1}]}, {"sel": 64}, {"sel": None}, {"sel": 1.0}, {"hit": 3}, {"hit": [0, 128]},
                  {"hit": [64, 1]}, {"hit": [0, 1.5]}, {"cell": [0, 32, 1]}, {"cell": [0, 0]}, {"cell": [0, 0, 200]}, {"cell": [0, 0, 1, 0]}, {"erase": 64}, {"padcopy": [0, 64]}, {"padcopy": 1}, {"run": 2}, {"run": True},
                  {"rec": "x"}, {"copy": 17}, {"learn": "x"}, {"learn": []}, {"cc": {"pvol": 200}}, [1], "x", None,
