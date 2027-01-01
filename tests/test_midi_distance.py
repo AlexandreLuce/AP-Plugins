@@ -40,7 +40,7 @@ def libre():
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
                 s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
             try:
-                s.bind(("0.0.0.0", p))
+                s.bind(("127.0.0.1", p))
             except OSError:
                 continue
             PRIS.add(p)
