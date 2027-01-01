@@ -1,5 +1,5 @@
 {
- "commit": "1d15ae2985577e01359c5e7e6cbb5954aff77f27",
+ "commit": "6fb54c09d7d57de820de2060e8c3c105a8c8ea7b",
  "api": ["eq", "plugins", "zones"],
  "adresses": [["GET", "/api/eq", "eq"], ["GET", "/api/plugins", "plugins"], ["GET", "/api/siren", "eq"], ["GET", "/api/zones", "zones"], ["POST", "/api/eq", "eq"], ["POST", "/api/plugins", "plugins"], ["POST", "/api/siren", "eq"], ["POST", "/api/zones", "zones"]],
  "dsp": ["delay", "echo", "filter", "geq10", "mixer", "peq", "siren"],
