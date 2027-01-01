@@ -58,12 +58,24 @@ class Mesures(unittest.TestCase):
                  "bavard": DEBUT + "while not ap.stopping.is_set():\n    ap.api('GET', '/api/eq')\n    time.sleep(0.005)\n",
                  "regleur": DEBUT + "time.sleep(1)\nap.set_eq(sir_pitch=432)\n" + FIN,
                  "mort": DEBUT + "time.sleep(4)\nsys.exit(3)\n"}
-        r = self.mesure(progs)
+        r = self.mesure(progs, 6.0)
         self.assertEqual(r["sage"][0], [])
         self.assertGreater(r["sage"][1]["memoire"], 8)          # le vrai programme, pas son lanceur
         for pid, quoi in {"glouton": "processeur", "obese": "memoire", "bavard": "requetes", "regleur": "écrit des réglages du cœur",
                           "mort": "arrêté"}.items():
             self.assertIn(quoi, "\n".join(r[pid][0]), (pid, r[pid]))
+
+    def test_preparation(self):
+        """Un plugin qui se prépare à son démarrage est attendu, et c'est noté ; ce qu'il abîme pendant ce temps est vu."""
+        calcul = "fin = time.monotonic() + 9\nx = 0\nwhile time.monotonic() < fin:\n    x += 1\n"
+        r = self.mesure({"prepare": DEBUT + calcul + FIN, "sage": DEBUT + FIN}, 20.0)
+        self.assertEqual(r["prepare"][0], [])
+        self.assertLess(r["prepare"][1]["processeur"], 8)
+        self.assertIn("% au plus", r["prepare"][1]["preparation"])
+        self.assertNotIn("preparation", r["sage"][1])
+        touche = 'with open(os.path.join(os.environ["AUDIOPIXX_PLUGIN_DIR"], "..", "autre", "main.py"), "a") as f:\n    f.write("# touché")\n'
+        r = self.mesure({"saboteur": DEBUT + calcul + touche + FIN, "autre": DEBUT + FIN}, 20.0)
+        self.assertIn("fichier d'un autre changé : plugins/autre/main.py", r["saboteur"][0])
 
     def test_flux_et_fichiers(self):
         prog = DEBUT + """time.sleep(5)
@@ -146,14 +158,14 @@ threading.Thread(target=ap.web_server(int(os.environ["PORT"]), Page).serve_forev
         self.assertIn("pas de réponse", t)
         self.assertIn('reglages.json = {"force": Infinity} : ne démarre plus (erreur non prévue : OverflowError', t)
 
-    def mesure(self, progs):
+    def mesure(self, progs, patience=A.PREPARATION):
         src = avec(progs)
         rang, verrou = banc.rang_libre()
         self.addCleanup(verrou.close)
         p = banc.Page("tx", list(progs), source=lambda: src, rang=rang)
         self.addCleanup(p.arreter)
         p.demarrer()
-        return A.mesurer(p, 5.0)
+        return A.mesurer(p, 5.0, patience)
 
 
 class Approbations(unittest.TestCase):

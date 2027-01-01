@@ -31,9 +31,9 @@ project is generated from it**. A fix made here reaches both.
 | `signal-webhook` [Signal alert](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Signal-alert) | ✓ | ✓ | texts |
 | `siren` [Dub siren](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Dub-siren) | ✓ | ✓ | none |
 | `synth` Analogue synth | ✓ | ✓ | texts; the sound is made by the audio engine of each project, with `synth.h` |
-| `tb303` Acid bass (TB-303 style) | trial | trial | texts; the sound and the sequencer are computed by the audio engine of each project, with `tb303.h` |
-| `tr808` 808 drum machine | trial | trial | texts; the sound is made by the audio engine of each project, with `tr808.h` |
-| `sampler` Sampler (MPC1000 style) | trial | trial | texts; the sound and the sequencer are computed by the audio engine of each project, with `sampler.h` |
+| `tb303` Acid bass (TB-303 style) | ✓ | ✓ | texts; the sound and the sequencer are computed by the audio engine of each project, with `tb303.h` |
+| `tr808` 808 drum machine | ✓ | ✓ | texts; the sound is made by the audio engine of each project, with `tr808.h` |
+| `sampler` Sampler (MPC1000 style) | ✓ | ✓ | texts; the sound and the sequencer are computed by the audio engine of each project, with `sampler.h` |
 | `wled` [WLED Audio Sync](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-WLED-Audio-Sync) | ✓ | ✓ | texts |
 | `bluetooth` [Bluetooth transmitter](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Bluetooth-transmitter) | ✓ | | |
 | `discord` [Discord](https://github.com/AlexandreLuce/AudioPiTx/wiki/EN-Plugin-Discord) | ✓ | | to be tried on the receiver |
