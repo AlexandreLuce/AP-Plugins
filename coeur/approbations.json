@@ -411,25 +411,25 @@
  },
  "synth": {
   "tx": {
-   "version": "1.0.1",
-   "empreinte": "f57e08131b686c4b28ff90b221dba3db99497789ddb720f61a09c2939ead2a1f",
-   "date": "2026-12-31",
-   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
+   "version": "1.0.2",
+   "empreinte": "cd7d31d06cfe7610fb13eab003b19e6155c90ce262ca7b4e7a71535ad74b4c41",
+   "date": "2027-01-01",
+   "motif": "Correction d'une alerte CodeQL d'AudioPiTx : une ligne de synth.h (calcul élargi), et la version. Relue par la session du cœur, qui ne l'a pas écrite ; essais du plugin en Python et en C compilé, examen dans la cage, sur un PC Windows. Pas essayé : aucun Pi, moteurs complets, CI.",
    "mesures": {
-    "processeur": 1.2,
-    "memoire": 26.9,
+    "processeur": 1.0,
+    "memoire": 27.0,
     "requetes": 0.0,
     "epreuve": "1527 commandes"
    }
   },
   "rx": {
-   "version": "1.0.1",
-   "empreinte": "1a0d55e8087a77e31253dab8c7a8f539ddf4f8d0759b24105a4ab92246d34011",
-   "date": "2026-12-31",
-   "motif": "Tout le changement depuis la version approuvée (synth 1.0.0, midi 2.7.0) relu par la session du cœur, qui ne l'a pas écrit ; le reste de midi attend sa relecture (TODO, point 14). Essayé le 2026-12-31 sur les deux Pi 3 B (96 kHz, une zone), synthé, TB-303 et TR-808 ensemble au tempo le plus rapide : 0 xrun en 3 min sur AudioPiRx, de la musique en lecture (moteur à 30 % d'un cœur, pointe d'une période 77 %), et en 100 s sur AudioPiTx (40 %) ; retour à la version publiée vérifié. Pas essayé : écoute par l'utilisateur, MPK mini joué à la main, plusieurs zones d'AudioPiRx, limiteur, Pi 2.",
+   "version": "1.0.2",
+   "empreinte": "5f1c219252fd5bee1abe85a687f2eaf19030f790f363d4d980b734af2789d9ae",
+   "date": "2027-01-01",
+   "motif": "Correction d'une alerte CodeQL d'AudioPiTx : une ligne de synth.h (calcul élargi), et la version. Relue par la session du cœur, qui ne l'a pas écrite ; essais du plugin en Python et en C compilé, examen dans la cage, sur un PC Windows. Pas essayé : aucun Pi, moteurs complets, CI.",
    "mesures": {
-    "processeur": 1.0,
-    "memoire": 26.9,
+    "processeur": 1.6,
+    "memoire": 27.2,
     "requetes": 0.0,
     "epreuve": "1494 commandes"
    }
