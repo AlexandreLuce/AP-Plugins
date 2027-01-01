@@ -6,7 +6,7 @@
 Chaque période, comme sur un Pi : le moteur lit les blocs écrits par les plugins, puis compte ses trames. Sa carte son n'a pas
 l'heure du Pi (100 millionièmes d'écart) et la période est datée à 0,3 ms près. Ce qui est comparé est la position jouée par chaque
 moteur dans sa mesure, pas ce que les plugins en disent."""
-import ctypes, importlib.util, json, math, os, random, shlex, shutil, subprocess, sys, tempfile, time
+import ctypes, importlib.util, json, os, random, shlex, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDS = ("bass33", "beat88", "sampler")
