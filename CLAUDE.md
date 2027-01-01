@@ -48,6 +48,12 @@ ne perturbe en aucun cas le cœur de ce projet » (moteur audio, page web, régl
    `ADC_MCLK=1` affiche « sans quartz » quelle que soit la carte, et un DAC placé derrière une sortie S/PDIF ne se voit pas du Pi. Dans
    le doute, le demander à l'utilisateur. Écrire la carte dans les relevés, et ne jamais comparer des mesures faites avec deux cartes
    différentes.
+10. **Ménager la session qui tient le cœur** : chaque message lui fait relire toute sa conversation.
+    - Ne lui écrire que pour une décision, une relecture, un Pi pris ou rendu, ou un écart. Pas de simple accusé de réception.
+    - Regrouper le reste dans le prochain message utile : un seul par étape, avec commits, résultats et ce qui est attendu d'elle.
+    - Un écart ou un danger pour un Pi se signale toujours tout de suite.
+    - Quand un lot est fini (fusionné, livré, Pi rendus), continuer le cœur dans une nouvelle session, qui commence par
+      `apx.py suite`. Noter avant dans `TODO.md` ce que `suite` ne montre pas : accords donnés, décisions en attente.
 
 Sous Windows : `PYTHONUTF8=1`. Contrôles avant de valider : `apx.py controler --depuis origin/main`, `apx.py banc --essai`,
 `tests/test_*.py`.
