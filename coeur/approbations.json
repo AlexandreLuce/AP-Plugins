@@ -75,25 +75,25 @@
  },
  "beat88": {
   "tx": {
-   "version": "1.1.0",
-   "empreinte": "198c24b8aa4104786fdd5448490b956716e1d1fa6fef691085caa3ca0deefd32",
+   "version": "1.1.1",
+   "empreinte": "2dc2f929803d3be677272bbe4a36cdf383f3a3261c96ea43614720fef9f991b6",
    "date": "2027-01-01",
-   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "motif": "Correction d'une alerte CodeQL d'AudioPiTx : une ligne de beat88.h (calcul élargi), et la version. Relue par la session du cœur, qui ne l'a pas écrite ; essais du plugin en Python et en C compilé, examen dans la cage, sur un PC Windows. Pas essayé : aucun Pi, moteurs complets, CI.",
    "mesures": {
-    "processeur": 1.6,
-    "memoire": 27.9,
+    "processeur": 0.8,
+    "memoire": 27.8,
     "requetes": 0.0,
     "epreuve": "2355 commandes"
    }
   },
   "rx": {
-   "version": "1.1.0",
-   "empreinte": "acf643fef75a12e5935f4c3a508e044395fb56f9484361c5217441edd2e77398",
+   "version": "1.1.1",
+   "empreinte": "43466c92651a9d8b7141abd21ae93eca896d10b1ff2650baec0a915c5f5398e3",
    "date": "2027-01-01",
-   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "motif": "Correction d'une alerte CodeQL d'AudioPiTx : une ligne de beat88.h (calcul élargi), et la version. Relue par la session du cœur, qui ne l'a pas écrite ; essais du plugin en Python et en C compilé, examen dans la cage, sur un PC Windows. Pas essayé : aucun Pi, moteurs complets, CI.",
    "mesures": {
-    "processeur": 1.6,
-    "memoire": 27.9,
+    "processeur": 0.8,
+    "memoire": 27.8,
     "requetes": 0.0,
     "epreuve": "2304 commandes"
    }
