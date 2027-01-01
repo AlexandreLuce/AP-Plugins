@@ -7,6 +7,23 @@ et ses contrôles réussis.
 
 L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici : `python tools/apx.py versions` le lit.
 
+## Reprise (note du 2027-01-01)
+
+Publiés ce jour : AudioPiTx 0.9.7 et AudioPiRx 0.4.3 (sampler, TB-303, TR-808, contrôleur MIDI à distance). Dans les trois `main` mais pas
+encore dans une version : `midi` 2.12.0 (Firefox). Aucun travail en cours. Commencer par `python tools/apx.py suite`.
+
+À faire, dans l'ordre conseillé :
+
+1. Essai d'AudioPiTx 0.9.7 par l'utilisateur, après la mise à jour de son Pi depuis la page (Système).
+2. Pi d'AudioPiTx, pendant qu'on joue du sampler : charge, coupures, pire période (point 33). Quand l'utilisateur le dira.
+3. Pi d'AudioPiRx : deux coupures en trois heures, avec trois flux mélangés et des effets ; cause inconnue. Noter le moment s'il y en a d'autres.
+4. `midi` : modèle du MPK mini pas reconnu à la première connexion depuis Firefox (point 37).
+5. Plugin `discord` d'AudioPiTx : alerte de sécurité moyenne sur PyNaCl, corrigée en 1.6.2.
+6. Avec l'accord de l'utilisateur : `midi` 2.12.0 sur le Pi d'AudioPiRx ; sauvegardes des essais à retirer des deux Pi ; branches et dossiers
+   déjà fusionnés à fermer (`midi`, `mixer`, `sampler`, `tb303`, `tr808`).
+7. Pi d'AudioPiTx : son alimentation a été trop faible au moins une fois ; réglage de l'horloge de la carte ADC à remettre sur auto (redémarre le moteur).
+8. Plus tard : enregistrement avancé (point 34), écoute à faible retard (point 35).
+
 ## Fondations
 
 - [x] **1. Plugins des deux projets réunis en une source** (2026-12-31 ; versions générées identiques aux originaux)
@@ -117,7 +134,7 @@ livraison.
   - cause probable, lue dans `web/page/ecoute.js` et pas mesurée : la réserve de son de l'écoute ; la mesurer d'abord
   - risque : de petites coupures si le Wi-Fi est mauvais
 
-- [ ] **37. Surface MIDI dans Firefox** (2027-01-01 ; `midi` 2.12.0) : le contrôleur branché sur un PC se joue aussi depuis Firefox. Firefox
+- [ ] **37. Surface MIDI dans Firefox** (2027-01-01 ; `midi` 2.12.0, fusionné, sera dans les prochaines versions) : le contrôleur branché sur un PC se joue aussi depuis Firefox. Firefox
   refuse le MIDI à une page ouverte par une adresse IP : la page s'ouvre par le nom du Pi, s'il existe, et dit quoi accepter. Essayé dans
   Firefox 162 sur ce PC, ports MIDI simulés ; Chrome et Edge inchangés
   - [x] essayé par l'utilisateur sur le Pi d'AudioPiTx avec le vrai MPK (2027-01-01), 0 coupure ; approuvé
