@@ -402,14 +402,14 @@ def etat_allume(tree):
     before = json.dumps(d.entry()["mapping"])
     d.do_action({"action": "layer", "kind": "acid"})
     r = play((0x90, 48, 100), (0x80, 48, 0), (0x99, 36, 127), (0x89, 36, 0), (0xB0, 70, 127))
-    check(r["tb303"][:2] == [b"m\x90\x30\x64", b"m\x80\x30\x00"] and b'"cut"' in r["tb303"][-1] and [json.loads(x[1:]) for x in r["tr808"]] == [{"hit": "bd", "vel": 1.0}]
-          and not r["synth"], "Jouer avec TB-303 + TR-808 : clavier, bouton et pad", r)
+    check(r["bass33"][:2] == [b"m\x90\x30\x64", b"m\x80\x30\x00"] and b'"cut"' in r["bass33"][-1] and [json.loads(x[1:]) for x in r["beat88"]] == [{"hit": "bd", "vel": 1.0}]
+          and not r["synth"], "Jouer avec Bass33 + Beat88 : clavier, bouton et pad", r)
     check(all(i["fixed"] for i in d.state_json()["board"]["pads"]), "dessin : commandes prises, signalées")
     play((0x90, 50, 100))
     d.do_action({"action": "layer", "kind": "synth"})
-    check(got["tb303"][-1] == b"m\x80\x32\x00", "changement pendant une note : relâchée", got["tb303"])
+    check(got["bass33"][-1] == b"m\x80\x32\x00", "changement pendant une note : relâchée", got["bass33"])
     r = play((0x90, 48, 100), (0x80, 48, 0), (0x99, 36, 127), (0x89, 36, 0))
-    check(r["synth"] == [b"m\x90\x30\x64", b"m\x80\x30\x00", b'j{"preset": 1}'] and not r["tr808"], "Jouer avec Synthé", r)
+    check(r["synth"] == [b"m\x90\x30\x64", b"m\x80\x30\x00", b'j{"preset": 1}'] and not r["beat88"], "Jouer avec Synthé", r)
     play((0x99, 50, 127), (0x89, 50, 0))                  # pad 15 : programme Sirène, pad 16 : principal
     check(d.MAP["layer"] == "siren" and until(lambda: d.sir_ch(0)), "pad 15 : passe à la Sirène, sans toucher au MPK", d.MAP["layer"])
     play((0x99, 51, 127), (0x89, 51, 0))
@@ -435,7 +435,7 @@ def etat_allume(tree):
 
     d.do_action({"action": "layer", "kind": "sampler"})
     r = play((0x99, 36, 90), (0x99, 37, 80), (0x89, 37, 0), (0xB0, 70, 127))
-    check(r["sampler"][:3] == [b"m\x99\x24\x5a", b"m\x99\x25\x50", b"m\x89\x25\x00"] and json.loads(r["sampler"][3][1:]) == {"set": {"pvol": 100}} and not r["tr808"],
+    check(r["sampler"][:3] == [b"m\x99\x24\x5a", b"m\x99\x25\x50", b"m\x89\x25\x00"] and json.loads(r["sampler"][3][1:]) == {"set": {"pvol": 100}} and not r["beat88"],
           "Jouer avec Sampler : pads avec leur force et leur relâchement, bouton", r)
     d.do_action({"action": "layer", "kind": None})
     check(got["sampler"][-1] == b"m\x89\x24\x00", "retour aux associations, pad tenu : relâché", got["sampler"])

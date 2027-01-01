@@ -1,7 +1,7 @@
 /*
- * Essais de plugins/tb303/tb303.h, sans moteur ni carte son :
+ * Essais de plugins/bass33/bass33.h, sans moteur ni carte son :
  *
- *     gcc -O2 -Wall -Wextra -o /tmp/test_tb303 tests/test_tb303.c -lm && /tmp/test_tb303 [DOSSIER]
+ *     gcc -O2 -Wall -Wextra -o /tmp/test_bass33 tests/test_bass33.c -lm && /tmp/test_bass33 [DOSSIER]
  *
  * DOSSIER : y écrit aussi quelques motifs en WAV, à écouter. Lecture du fichier du plugin essayée sous Linux seulement.
  */
@@ -9,7 +9,7 @@
 #define TB3_NO_FILE
 #endif
 #define _GNU_SOURCE
-#include "../plugins/tb303/tb303.h"
+#include "../plugins/bass33/bass33.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -446,7 +446,7 @@ static void save(const char *path, tb3_msg_t *m, int64_t beat, size_t size, int 
 
 static void test_file(void)
 {
-    char dir[] = "/tmp/tb303XXXXXX", path[64];
+    char dir[] = "/tmp/bass33XXXXXX", path[64];
     int64_t t = T0;
     tb3_msg_t m = song(120, t + 1000000000, 0);
     if (!mkdtemp(dir))

@@ -1,12 +1,12 @@
-"""Boîte à rythmes 808 : seize sons et un séquenceur de seize pas dans l'esprit de la TR-808, joués depuis sa page (port
+"""Boîte à rythmes Beat88 : seize sons et un séquenceur de seize pas, joués depuis sa page (port
 8946), depuis sa carte dans la console d'AudioPiXx, ou aux pads d'un contrôleur MIDI USB (Akai MPK mini…).
 
-Le son et le compte des pas sont dans le moteur audio (tr808.h, dans ce dossier) : un plugin ne peut pas en ajouter
+Le son et le compte des pas sont dans le moteur audio (beat88.h, dans ce dossier) : un plugin ne peut pas en ajouter
 lui-même, et une minuterie Python ne tiendrait pas le tempo. Ici : les programmes, les réglages, les notes et les
 changements de programme MIDI, l'enregistrement au vol et la page. L'état en cours est écrit d'un bloc dans RUN_DIR/voice,
 que le moteur relit à chaque période ; sans signe de vie pendant 2 s, il s'arrête.
 
-Horloge : un repère (instant « start » du pas « pas », tempo) écrit AHEAD ns à l'avance ; la même forme que la TB-303. Un
+Horloge : un repère (instant « start » du pas « pas », tempo) écrit AHEAD ns à l'avance ; la même forme que la Bass33. Un
 changement de tempo est un nouveau repère au pas suivant ; un changement de programme, au début de la mesure suivante.
 
 Synchro (réglage « sync ») : les instruments à séquenceur qui l'ont en service partagent leur tempo et leur mesure (ap.Tempo).
@@ -16,7 +16,7 @@ gardé tout de suite, comme sur l'original ; « Programmes d'usine » les remet.
 
 Un périphérique MIDI n'a qu'un lecteur à la fois : si le plugin « Surface de contrôle MIDI » tourne, c'est lui qui le tient,
 et il transmet ici les pads et les changements de programme. Sinon ce plugin le lit lui-même, sauf si un autre instrument
-(synthé, TB-303) en a l'usage.
+(synthé, Bass33) en a l'usage.
 
 RUN_DIR/keys.sock (Unix, datagrammes) reçoit du plugin MIDI et de la page web d'AudioPiXx :
     m + octets MIDI          message du contrôleur
@@ -32,20 +32,20 @@ DEVICE = (ap.setting("DEVICE", "auto") or "auto").strip()
 CHANNEL = ap.setting("CHANNEL", "10")
 WEB_PORT = ap.setting("WEB_PORT", 8946, int)
 HERE = os.path.dirname(os.path.abspath(__file__))
-SAVE_FILE = os.path.join(ap.STATE_DIR, "tr808.json")
+SAVE_FILE = os.path.join(ap.STATE_DIR, "beat88.json")
 VOICE = os.path.join(ap.RUN_DIR, "voice")
 STATE = os.path.join(ap.RUN_DIR, "state.json")
 SOCK = os.path.join(ap.RUN_DIR, "keys.sock")
 RUNS = os.path.dirname(ap.RUN_DIR.rstrip("/\\"))
 MIDI_RUN = os.environ.get("AUDIOPIXX_MIDI_RUN") or os.path.join(RUNS, "audiopixx-plugin-midi")
-OTHERS = {"synth": "le synthé", "tb303": "la TB-303"}   # instruments qui lisent eux aussi le contrôleur sans le plugin MIDI
+OTHERS = {"synth": "le synthé", "bass33": "la Bass33"}   # instruments qui lisent eux aussi le contrôleur sans le plugin MIDI
 
 # ------------------------------------------------------------------ sons et réglages
 ROWS = ("bd", "sd", "lt", "mt", "ht", "rs", "cp", "cb", "cy", "oh", "ch", "ac")          # voies d'un motif ; ac : accent
-SOUNDS = ROWS[:11] + ("lc", "mc", "hc", "cl", "ma")                                      # ordre de tr808.h
+SOUNDS = ROWS[:11] + ("lc", "mc", "hc", "cl", "ma")                                      # ordre de beat88.h
 ALT = {"lc": ("lt", "ltc"), "mc": ("mt", "mtc"), "hc": ("ht", "htc"), "cl": ("rs", "rsc"), "ma": ("cp", "cpc")}
 # clé -> (minimum, maximum, courbe d'un bouton, pas, valeur de départ). Les 29 premiers vont au moteur, dans cet ordre
-# (enum de tr808.h) ; les autres restent ici.
+# (enum de beat88.h) ; les autres restent ici.
 PARAMS = {
     "level": (-60, -3, "lin", .5, -12), "acc": (0, 100, "lin", 1, 60), "swing": (50, 75, "lin", 1, 50),
     "bdl": (0, 100, "lin", 1, 90), "bdt": (0, 100, "lin", 1, 40), "bdd": (0, 100, "lin", 1, 50),
@@ -114,7 +114,7 @@ FACTORY = [
 ]
 # Boutons d'un contrôleur lu directement (CC 70 à 77 : ceux du MPK mini) ; changés par apprentissage
 CC_DEFAULT = {"bdd": 70, "bdt": 71, "sds": 72, "ohd": 73, "cyd": 74, "swing": 75, "tempo": 76, "level": 77}
-# Notes : batterie General MIDI, puis les pads du programme « TB-303 + TR-808 » du MPK mini (100 à 115, ordre de SOUNDS)
+# Notes : batterie General MIDI, puis les pads du programme « Bass33 + Beat88 » du MPK mini (100 à 115, ordre de SOUNDS)
 NOTES = {35: "bd", 36: "bd", 37: "rs", 38: "sd", 39: "cp", 40: "sd", 41: "lt", 42: "ch", 43: "lt", 44: "ch", 45: "mt", 46: "oh", 47: "mt", 48: "ht",
          49: "cy", 50: "ht", 51: "cy", 55: "cy", 56: "cb", 57: "cy", 59: "cy", 62: "hc", 63: "mc", 64: "lc", 70: "ma", 75: "cl",
          **{100 + i: s for i, s in enumerate(SOUNDS)}}
@@ -354,7 +354,7 @@ class Sequencer:
 
     def sync(self, lv):
         """Relevé du moteur : [sonne, position ou -1, motif, instant, début du motif]. Sa carte son n'a pas l'heure du Pi."""
-        x = lv.get("tr808") if isinstance(lv, dict) else None
+        x = lv.get("beat88") if isinstance(lv, dict) else None
         if not isinstance(x, list) or len(x) < 5 or not all(number(v) for v in x):
             return
         now = time.monotonic_ns()
@@ -370,7 +370,7 @@ SYNC = ap.Tempo(SEQ.move, SEQ.jump)
 
 
 class Voice:
-    """Le bloc lu par le moteur (tr8_msg_t de tr808.h) : écrit d'un seul appel, sa somme de contrôle écarte une lecture au
+    """Le bloc lu par le moteur (tr8_msg_t de beat88.h) : écrit d'un seul appel, sa somme de contrôle écarte une lecture au
     milieu d'une écriture."""
     FMT = "<IIqq35I46f"
     MAGIC = 0x31385254
@@ -790,10 +790,10 @@ def engine(lv):
     """Moteur audio : (état, conseil affiché)."""
     if lv is None:
         return "off", "Moteur audio arrêté"
-    if "tr808" not in lv:
+    if "beat88" not in lv:
         return "old", "Moteur audio trop ancien : il ne connaît pas la boîte à rythmes, le mettre à jour"
     proto = lv.get("proto")                              # version du bloc attendue ; sans elle : moteur d'avant ce relevé
-    n = proto.get("tr808") if isinstance(proto, dict) else None
+    n = proto.get("beat88") if isinstance(proto, dict) else None
     if isinstance(n, int) and n != VOICE_OUT.MAGIC:      # bloc refusé sans un mot : muet. Le chiffre de version est l'octet de poids fort
         return ("old", "Moteur audio à mettre à jour : il attend un plugin plus ancien") if n < VOICE_OUT.MAGIC else ("plugin", "Plugin à mettre à jour : le moteur audio en attend un plus récent")
 # [tx]
@@ -814,7 +814,7 @@ def pads():
     if mp is None:
         return (f"Contrôleur pris par {S['busy']} : activer la Surface de contrôle MIDI pour le partager", False) if S["busy"] \
             else ("Aucun contrôleur MIDI branché", False)
-    if not mp.get("tr808"):
+    if not mp.get("beat88"):
         return "Mettre à jour le plugin Surface de contrôle MIDI : il ne transmet pas les pads", False
     return ("Par la surface de contrôle MIDI", True) if mp.get("connected") else ("Aucun contrôleur MIDI branché", False)
 
@@ -904,7 +904,7 @@ class Page(BaseHTTPRequestHandler):
             except OSError:
                 return self.send(500, b"page absente", "text/plain")
             return self.send(200, ap.web_lang(self, pg) if hasattr(ap, "web_lang") else pg, "text/html")
-        if path == "/api/tr808":
+        if path == "/api/beat88":
             return self.send(200, state())
         self.send(404, {"error": "introuvable"})
 
@@ -918,10 +918,10 @@ class Page(BaseHTTPRequestHandler):
             self.close_connection = n > 1 << 16 or self.headers.get("Connection", "").lower() == "close"
         except (ValueError, OSError):
             raw = b""
-        if self.path.split("?", 1)[0] != "/api/tr808":
+        if self.path.split("?", 1)[0] != "/api/beat88":
             return self.send(404, {"error": "introuvable"})
-        if self.headers.get("X-TR808") != "1":           # requête venue d'un autre site
-            return self.send(403, {"error": "en-tête X-TR808 manquant"})
+        if self.headers.get("X-Beat88") != "1":           # requête venue d'un autre site
+            return self.send(403, {"error": "en-tête X-Beat88 manquant"})
         try:
             if not 0 < len(raw) <= 4096:
                 raise ValueError("commande vide ou trop longue")

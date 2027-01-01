@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Essai du plugin Basse acid et de sa liaison avec le plugin MIDI, sans Pi : clavier (jeu lié, accent, transposition), motifs,
 horloge (départ, changement de tempo en jouant), changements de programme, commandes de la page, bloc lu par le moteur, bornes
-communes aux trois endroits qui les écrivent (main.py, panneau.js, tb303.h) et aux fonctions du plugin MIDI. Sous Linux, aussi :
+communes aux trois endroits qui les écrivent (main.py, panneau.js, bass33.h) et aux fonctions du plugin MIDI. Sous Linux, aussi :
 messages échangés par la prise locale.
 
-    python3 tests/test_tb303.py                    les deux versions générées (AudioPiTx, AudioPiRx)
-    python3 tests/test_tb303.py DEPOT…             en plus : façade et tb303.h de ces dépôts identiques à la source
+    python3 tests/test_bass33.py                    les deux versions générées (AudioPiTx, AudioPiRx)
+    python3 tests/test_bass33.py DEPOT…             en plus : façade et bass33.h de ces dépôts identiques à la source
 """
 import json, os, re, struct, subprocess, sys, tempfile, time, zlib
 
@@ -27,14 +27,14 @@ def read(*p):
 def child(tree, run):
     """Dans un programme à part : une version générée, ses deux plugins chargés."""
     import importlib.util, threading
-    sys.path[:0] = [os.path.join(tree, "sdk"), os.path.join(tree, "midi"), os.path.join(tree, "tb303")]
+    sys.path[:0] = [os.path.join(tree, "sdk"), os.path.join(tree, "midi"), os.path.join(tree, "bass33")]
 
     def load(pid):
         s = importlib.util.spec_from_file_location(pid, os.path.join(tree, pid, "main.py"))
         m = importlib.util.module_from_spec(s)
         s.loader.exec_module(m)
         return m
-    y = load("tb303")
+    y = load("bass33")
     ap = y.ap
     y.load()
     check(y.S["preset"] == 1 and y.S["pat"] == 1 and y.CC["cut"] == 70 and len(y.PATS) == 16, "premier démarrage : son 1, motif 1, boutons du MPK mini")
@@ -220,20 +220,20 @@ def child(tree, run):
 
     # moteur et clavier annoncés
     said = []
-    for lv in (None, {"synth": 0}, {"tb303": [0, -1, 1, 0, 0], "stall": 1}, {"tb303": [], "zones": [{"eq": 0}]}, {"tb303": []}):
+    for lv in (None, {"synth": 0}, {"bass33": [0, -1, 1, 0, 0], "stall": 1}, {"bass33": [], "zones": [{"eq": 0}]}, {"bass33": []}):
         ap.level = lambda lv=lv: lv
         said.append(y.engine()[0])
         y.listen()
     check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
-    h, said = int(re.search(r"TB3_MAGIC\s+0x(\w+)u", read(ROOT, "plugins", "tb303", "tb303.h"))[1], 16), []
-    for p in ({"tb303": h}, {"tb303": h - (1 << 24)}, {"tb303": h + (1 << 24)}, {"tb303": "x"}, 3, {}):
-        ap.level = lambda p=p: {"tb303": [], "proto": p}
+    h, said = int(re.search(r"TB3_MAGIC\s+0x(\w+)u", read(ROOT, "plugins", "bass33", "bass33.h"))[1], 16), []
+    for p in ({"bass33": h}, {"bass33": h - (1 << 24)}, {"bass33": h + (1 << 24)}, {"bass33": "x"}, 3, {}):
+        ap.level = lambda p=p: {"bass33": [], "proto": p}
         said.append(y.engine()[0])
     check(said == ["ok", "old", "plugin", "ok", "ok", "ok"], "bloc d'une autre version que celle du moteur : lequel mettre à jour", said)
-    ap.level = lambda: {"tb303": []}
+    ap.level = lambda: {"bass33": []}
     y.S["fwd"] = {"synth": True, "connected": True}
     a = y.keyboard()
-    y.S["fwd"] = {"tb303": True, "connected": True}
+    y.S["fwd"] = {"bass33": True, "connected": True}
     check(not a[1] and "Mettre à jour" in a[0] and y.keyboard()[1], "clavier : plugin MIDI trop ancien, puis à jour")
     y.S["fwd"] = None
     y.publish()
@@ -263,9 +263,9 @@ def child(tree, run):
         return r.status, d
     st, d = req("GET", "/")
     check(st == 200 and b"function Acid" in d and b".tb-case" in d and b"/* panneau" not in d, "page : façade comprise")
-    ok = {"X-Tb303": "1"}
-    codes = [req("POST", "/api/tb303", '{"set":{"res":12}}', ok)[0], req("POST", "/api/tb303", '{"set":{"res":13}}')[0], req("POST", "/api/tb303", "{", ok)[0], req("POST", "/api/tb303", '{"pattern":99}', ok)[0],
-             req("POST", "/api/tb303", "[" * 4000, ok)[0], req("POST", "/api/tb303", " " * 5000, ok)[0], req("POST", "/api/tb303", '{"set":{"res":1' + "0" * 400 + "}}", ok)[0], req("GET", "/api/x")[0], req("GET", "/api/tb303")[0]]
+    ok = {"X-Bass33": "1"}
+    codes = [req("POST", "/api/bass33", '{"set":{"res":12}}', ok)[0], req("POST", "/api/bass33", '{"set":{"res":13}}')[0], req("POST", "/api/bass33", "{", ok)[0], req("POST", "/api/bass33", '{"pattern":99}', ok)[0],
+             req("POST", "/api/bass33", "[" * 4000, ok)[0], req("POST", "/api/bass33", " " * 5000, ok)[0], req("POST", "/api/bass33", '{"set":{"res":1' + "0" * 400 + "}}", ok)[0], req("GET", "/api/x")[0], req("GET", "/api/bass33")[0]]
     check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["res"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
     srv.shutdown()
 
@@ -275,7 +275,7 @@ def child(tree, run):
     fn = {k: f for k, f in d.FUNCS.items() if k.startswith("tb_") and f["kind"] == "knob"}
     check(len(fn) == 11 and all((f["lo"], f["hi"]) == y.PARAMS[k[3:]][:2] for k, f in fn.items()), "plugin MIDI : mêmes bornes que la basse")
     check(all(abs(d.to_pos(f, d.to_value(f, .4)) - .4) < .03 for f in fn.values()), "plugin MIDI : position et valeur d'un bouton, aller et retour")
-    sent, x = [], d.INSTR["tb303"]
+    sent, x = [], d.INSTR["bass33"]
     x.on = lambda: True
     x.send = lambda b: sent.append(bytes(b)) or True
     d.eq_read = lambda: {"gain": 0.0}
@@ -290,7 +290,7 @@ def child(tree, run):
     if hasattr(__import__("socket"), "AF_UNIX"):                               # la vraie prise, comme sur le Pi
         threading.Thread(target=y.listener, daemon=True).start()
         time.sleep(.3)
-        x = load("midi").INSTR["tb303"]
+        x = load("midi").INSTR["bass33"]
         x.run = ap.RUN_DIR
         got = x.on() and x.send(b"m\x90\x40\x64")
         time.sleep(.2)
@@ -310,7 +310,7 @@ def child(tree, run):
 
 def main():
     # bornes et valeurs de départ : main.py, façade, moteur
-    src, js, h = (read(ROOT, "plugins", "tb303", f) for f in ("main.py", "panneau.js", "tb303.h"))
+    src, js, h = (read(ROOT, "plugins", "bass33", f) for f in ("main.py", "panneau.js", "bass33.h"))
     py = {}
     exec("py.update(" + re.search(r"^PARAMS = (\{.*?^\})", src, re.S | re.M)[1] + ")", {"py": py})
     ui = {k: (float(a), float(b), c, float(s), float(d)) for k, a, b, c, s, d in
@@ -318,16 +318,16 @@ def main():
     want = {k: tuple(x if isinstance(x, str) else float(x) for x in v) for k, v in py.items()}
     check(ui == want, "bornes, courbes, pas et valeurs de départ : main.py et panneau.js", [k for k in py if ui.get(k) != want[k]])
     lim = [[float(x.strip().rstrip("f")) for x in re.search(rf"TB3_{w}\[TBP_N\] = \{{(.*?)\}}", h, re.S)[1].split(",")] for w in ("LO", "HI")]
-    check(lim == [[float(v[i]) for v in list(py.values())[:11]] for i in (0, 1)], "bornes : main.py et tb303.h")
+    check(lim == [[float(v[i]) for v in list(py.values())[:11]] for i in (0, 1)], "bornes : main.py et bass33.h")
     check([float(re.search(rf"TB3_BPM_{w} ([\d.]+)", h)[1]) for w in ("LO", "HI")] == [float(x) for x in py["tempo"][:2]], "tempo : mêmes bornes que le moteur")
     check([int(x) for x in re.search(r"TB_LOW = (\d+), TB_HIGH = (\d+)", js).groups()] == [int(x) for x in re.search(r"LOW, HIGH, NPAT = (\d+), (\d+)", src).groups()], "notes d'un pas : main.py et panneau.js")
     for repo in sys.argv[1:]:
         tx = os.path.exists(os.path.join(repo, "web", "page"))
-        page = read(repo, "web", "page", "tb303-panneau.js") + read(repo, "web", "page", "tb303-panneau.css") if tx else read(repo, "web", "index.html")
+        page = read(repo, "web", "page", "bass33-panneau.js") + read(repo, "web", "page", "bass33-panneau.css") if tx else read(repo, "web", "index.html")
         nom = "AudioPiTx" if tx else "AudioPiRx"
-        inc = os.path.join(repo, "plugins", "tb303", "tb303.h")
+        inc = os.path.join(repo, "plugins", "bass33", "bass33.h")
         same = not os.path.exists(inc) or read(inc) == h.replace("AudioPiXx", nom).replace("audiopixx", nom.lower())
-        check(js in page and read(ROOT, "plugins", "tb303", "panneau.css") in page and same, f"{os.path.basename(os.path.abspath(repo))} : façade de la console et tb303.h identiques à la source")
+        check(js in page and read(ROOT, "plugins", "bass33", "panneau.css") in page and same, f"{os.path.basename(os.path.abspath(repo))} : façade de la console et bass33.h identiques à la source")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for h in ("tx", "rx"):
             tree, run = os.path.join(tmp, h), os.path.join(tmp, h + "-run")

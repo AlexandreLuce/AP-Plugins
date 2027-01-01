@@ -300,9 +300,9 @@ def child(tree, run):
     said = [y.engine(lv)[0] for lv in (None, {}, {"sampler": [], "stall": 1}, {"sampler": [], "zones": [{"eq": 0}]}, {"sampler": []})]
     check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
     said = []
-    for y.S["fwd"], y.S["busy"] in (({}, None), ({"sampler": True, "connected": True}, None), (None, "la TR-808"), (None, None)):
+    for y.S["fwd"], y.S["busy"] in (({}, None), ({"sampler": True, "connected": True}, None), (None, "la Beat88"), (None, None)):
         said.append(y.pads())
-    check([x[1] for x in said] == [False, True, False, False] and "Mettre à jour" in said[0][0] and "TR-808" in said[2][0], "contrôleur : plugin MIDI trop ancien, à jour, pris par un autre instrument, absent", said)
+    check([x[1] for x in said] == [False, True, False, False] and "Mettre à jour" in said[0][0] and "Beat88" in said[2][0], "contrôleur : plugin MIDI trop ancien, à jour, pris par un autre instrument, absent", said)
     y.publish()
     check(set(json.loads(read(y.STATE))) >= {"t", "v", "prog", "names", "pads", "events", "sounds", "run", "rec", "seq", "hit", "engine", "hint", "kbd", "cc"}, "état publié pour la console")
 

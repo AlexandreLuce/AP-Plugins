@@ -9,7 +9,7 @@ L'état de chaque plugin (ici, publié, dans chaque projet) ne se note pas ici :
 
 ## Reprise (note du 2027-01-01)
 
-Publiés ce jour : AudioPiTx 0.9.7 et AudioPiRx 0.4.3 (sampler, TB-303, TR-808, contrôleur MIDI à distance). Dans les trois `main` mais pas
+Publiés ce jour : AudioPiTx 0.9.7 et AudioPiRx 0.4.3 (sampler, Bass33, Beat88, contrôleur MIDI à distance). Dans les trois `main` mais pas
 encore dans une version : `midi` 2.12.0 (Firefox). Aucun travail en cours. Commencer par `python tools/apx.py suite`.
 
 À faire, dans l'ordre conseillé :
@@ -20,7 +20,7 @@ encore dans une version : `midi` 2.12.0 (Firefox). Aucun travail en cours. Comme
 4. `midi` : modèle du MPK mini pas reconnu à la première connexion depuis Firefox (point 37).
 5. Plugin `discord` d'AudioPiTx : alerte de sécurité moyenne sur PyNaCl, corrigée en 1.6.2.
 6. Avec l'accord de l'utilisateur : `midi` 2.12.0 sur le Pi d'AudioPiRx ; sauvegardes des essais à retirer des deux Pi ; branches et dossiers
-   déjà fusionnés à fermer (`midi`, `mixer`, `sampler`, `tb303`, `tr808`).
+   déjà fusionnés à fermer (`midi`, `mixer`, `sampler`, `bass33`, `beat88`).
 7. Pi d'AudioPiTx : son alimentation a été trop faible au moins une fois ; réglage de l'horloge de la carte ADC à remettre sur auto (redémarre le moteur).
 8. Plus tard : enregistrement avancé (point 34), écoute à faible retard (point 35).
 
@@ -44,16 +44,16 @@ livraison.
 
 ### En cours
 
-- [ ] **15. TB-303, ligne de basse** (`tb303` 1.0.0) et **16. TR-808, boîte à rythmes** (`tr808` 1.0.0), avec `midi` 2.9.0 et `synth` 1.0.1 :
+- [ ] **15. Bass33, ligne de basse** (`bass33` 1.0.0) et **16. Beat88, boîte à rythmes** (`beat88` 1.0.0), avec `midi` 2.9.0 et `synth` 1.0.1 :
   écrites, relues, essayées sur un Pi de chaque projet et approuvées le 2026-12-31
   - [x] fusion dans les projets, puis ici ; les deux Pi mis à jour (2026-12-31), avec le Mixage 1.0.1 (voie « Sirène » renommée
     « Instruments ») et `midi` 2.9.1
   - [ ] versions des projets, avec l'accord de l'utilisateur
   - [ ] écoute par l'utilisateur, clavier et pads du MPK mini joués à la main
-  - [ ] au prochain changement de `tb303` : les commentaires en tête de `tb303.h` et de `main.py` laissent croire que le départ calé avec la
-    TR-808 existe déjà (point 26)
+  - [ ] au prochain changement de `bass33` : les commentaires en tête de `bass33.h` et de `main.py` laissent croire que le départ calé avec la
+    Beat88 existe déjà (point 26)
 - [x] **17. Les instruments ensemble** (2026-12-31, deux Pi 3 B à 96 kHz, tempo le plus rapide, réglages rétablis ensuite) : `synth`,
-  `tb303` et `tr808` jouent sans coupure du son. Moteur : 30 % d'un cœur sur AudioPiRx, période la plus chargée à 77 % ; 40 % sur
+  `bass33` et `beat88` jouent sans coupure du son. Moteur : 30 % d'un cœur sur AudioPiRx, période la plus chargée à 77 % ; 40 % sur
   AudioPiTx.
   - [x] Avec le limiteur à crêtes vraies et le son poussé à fond (2026-12-31) : 40 % d'un cœur sur AudioPiTx ; sur AudioPiRx, une zone,
     pas de coupure mais une période la plus chargée à 92 %
@@ -111,7 +111,7 @@ livraison.
   - [ ] charge, coupures et pire période du Pi d'AudioPiTx pendant qu'on joue (remis à plus tard par l'utilisateur) ; programme Sampler avec le vrai MPK
   - pas mesuré : 32 bits en moteur entier, plusieurs zones, Pi 2
   - noté avant de commencer :
-    - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `tb303`, `tr808` et le nouveau limiteur
+    - charge : à mesurer tôt sur un Pi. Sur le Pi 3 d'AudioPiRx à 96 kHz, avec une zone, `synth`, `bass33`, `beat88` et le nouveau limiteur
       ensemble, le moteur atteint déjà 92 % du temps d'une période dans les pires moments
     - stockage des sons : AudioPiRx ne donne pas encore la clé USB aux plugins (point 21)
     - moteurs d'AudioPiTx et d'AudioPiRx à changer aussi : chantier dans les trois dépôts, le cœur prévenu avant ; ports 8944 à 8946 déjà pris

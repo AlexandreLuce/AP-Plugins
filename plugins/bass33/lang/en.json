@@ -113,7 +113,7 @@
  "Aucun clavier MIDI branché": "No MIDI keyboard connected",
  "Mettre à jour le plugin Surface de contrôle MIDI : il ne transmet pas les touches": "Update the MIDI control surface plugin: it does not pass on the keys",
  "Par la surface de contrôle MIDI": "Through the MIDI control surface",
- "en-tête X-Tb303 manquant": "X-Tb303 header missing",
+ "en-tête X-Bass33 manquant": "X-Bass33 header missing",
  "commande vide ou trop longue": "command empty or too long",
  "requête invalide": "invalid request",
  "Motif {0} en marche, {1} BPM": "Pattern {0} running, {1} BPM",

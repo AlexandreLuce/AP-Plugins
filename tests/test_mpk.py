@@ -51,11 +51,11 @@ def child(tree, run):
     syn, eq, gate, bas, bass = [], [], [], [], {"on": True}
     d.INSTR["synth"].on = lambda: True
     d.INSTR["synth"].send = lambda x: syn.append(bytes(x)) or True
-    d.INSTR["tb303"].on = lambda: bass["on"]
-    d.INSTR["tb303"].send = lambda x: bas.append(bytes(x)) or True
+    d.INSTR["bass33"].on = lambda: bass["on"]
+    d.INSTR["bass33"].send = lambda x: bas.append(bytes(x)) or True
     drm, box = [], {"on": False}
-    d.INSTR["tr808"].on = lambda: box["on"]
-    d.INSTR["tr808"].send = lambda x: drm.append(bytes(x)) or box["on"]
+    d.INSTR["beat88"].on = lambda: box["on"]
+    d.INSTR["beat88"].send = lambda x: drm.append(bytes(x)) or box["on"]
     d.eq_read = lambda: {"gain": 0.0, "sir_wave": 0}
     d.ap.set_eq = lambda **k: eq.append(k)
     d.ap.api = lambda m, p, b=None, **k: gate.append(b) or {"gate": (b or {}).get("gate", 0)}
@@ -134,7 +134,7 @@ def child(tree, run):
     d.handle((0x80, 9, 76, 0)); drain()
     check(held and not d.SIREN["held"], "programme Sirène : pad B1, tenue")
 
-    # programme commun TB-303 + TR-808 : clavier canal 14 pour la basse, pads sans fonction ; changements de programme
+    # programme commun Bass33 + Beat88 : clavier canal 14 pour la basse, pads sans fonction ; changements de programme
     d.mpk_press("acid")
     check("pas encore écrit" in d.S["last"][1] and dev["prog"][1] == orig[1], "programme commun : jamais écrit depuis un pad")
     d.mpk_press("acid", True)
@@ -168,7 +168,7 @@ def child(tree, run):
     d.handle((0x90, 9, 98, 64)); d.handle((0x80, 9, 98, 0))
     check(drm == [b'j{"run": -1}'], "pad associé à lecture / arrêt : un seul ordre", drm)
     d.do_action({"action": "clear", "fn": "tr_run"})
-    d.INSTR["tr808"].state = {"run": 1, "rec": False, "prog": 3}
+    d.INSTR["beat88"].state = {"run": 1, "rec": False, "prog": 3}
     lit = [d.fn_state(k, {}) if hasattr(d, "fn_state") else None for k in ("tr_run", "tr_rec", "tr_prog3", "tr_prog4", "tr_tap")]
     check(lit == [True, False, True, False, None], "voyants : lecture, enregistrement, programme choisi", lit)
     real, d.INSTR["synth"].on, bass["on"] = d.INSTR["synth"].on, lambda: False, False
@@ -321,7 +321,7 @@ def child(tree, run):
     d.handle((0x90, 9, 98 + 20, 64)); d.handle((0x80, 9, 98 + 20, 0))
     box["on"] = False
     d.handle((0x90, 9, 99 + 20, 64)); d.handle((0x80, 9, 99 + 20, 0))
-    check(len(drm) == 2 and len(smp) == 2, "pads sans fonction : à la 808 ; sans elle, au sampler", (drm, smp))
+    check(len(drm) == 2 and len(smp) == 2, "pads sans fonction : à la Beat88 ; sans elle, au sampler", (drm, smp))
     sam["on"] = False
     smp.clear(); syn.clear()
     d.handle((0x90, 12, 60, 100)); d.handle((0x80, 12, 60, 0))

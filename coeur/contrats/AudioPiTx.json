@@ -1,5 +1,5 @@
 {
- "commit": "3e192b1a706ee2444e7c66c68937ca3c27d634e6",
+ "commit": "2831f55d3b8a2cbbe27722d39eabfe880ab22546+modifié",
  "api": ["eq", "plugins", "storage"],
  "adresses": [["GET", "/api/eq", "eq"], ["GET", "/api/plugins", "plugins"], ["GET", "/api/siren", "eq"], ["GET", "/api/storage", "storage"], ["POST", "/api/eq", "eq"], ["POST", "/api/plugins", "plugins"], ["POST", "/api/siren", "eq"], ["POST", "/api/storage", "storage"]],
  "dsp": ["delay", "echo", "filter", "geq10", "mixer", "peq", "siren"],
@@ -138,5 +138,5 @@
  },
  "eq_page": ["dly_on", "eq_on", "flt_on", "fx_on", "geq_on", "mix_on", "sir_on"],
  "zones": {},
- "moteur": ["sampler", "synth", "tb303", "tr808"]
+ "moteur": ["bass33", "beat88", "sampler", "synth"]
 }

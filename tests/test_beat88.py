@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Essai du plugin Boîte à rythmes 808, sans Pi : programmes, motifs, repères d'horloge donnés au moteur, enregistrement au
+"""Essai du plugin Boîte à rythmes Beat88, sans Pi : programmes, motifs, repères d'horloge donnés au moteur, enregistrement au
 vol, notes et Program Change MIDI, commandes de la page, bloc lu par le moteur, bornes communes aux trois endroits qui les
-écrivent (main.py, panneau.js, tr808.h). Sous Linux, aussi : messages reçus par la prise locale.
+écrivent (main.py, panneau.js, beat88.h). Sous Linux, aussi : messages reçus par la prise locale.
 
-    python3 tests/test_tr808.py                    les deux versions générées (AudioPiTx, AudioPiRx)
-    python3 tests/test_tr808.py DEPOT…             en plus : façade et tr808.h de ces dépôts identiques à la source
+    python3 tests/test_beat88.py                    les deux versions générées (AudioPiTx, AudioPiRx)
+    python3 tests/test_beat88.py DEPOT…             en plus : façade et beat88.h de ces dépôts identiques à la source
 """
 import json, os, re, struct, subprocess, sys, tempfile, time, zlib
 
@@ -26,8 +26,8 @@ def read(*p):
 def child(tree, run):
     """Dans un programme à part : une version générée."""
     import importlib.util, threading
-    sys.path[:0] = [os.path.join(tree, "sdk"), os.path.join(tree, "tr808")]
-    s = importlib.util.spec_from_file_location("tr808", os.path.join(tree, "tr808", "main.py"))
+    sys.path[:0] = [os.path.join(tree, "sdk"), os.path.join(tree, "beat88")]
+    s = importlib.util.spec_from_file_location("beat88", os.path.join(tree, "beat88", "main.py"))
     y = importlib.util.module_from_spec(s)
     s.loader.exec_module(y)
     ap, clock = y.ap, [10_000_000_000]
@@ -83,11 +83,11 @@ def child(tree, run):
     y.command({"set": {"var": 2}})
     f = block()
     check(f["parts"] == 2 and f["pas"] == 32 and f["mask"][0] == y.PROGS[4]["steps"][0][0] | y.PROGS[4]["steps"][1][0] << 16, "variations A puis B : 32 pas, à la mesure suivante", f["pas"])
-    y.SEQ.sync({"tr808": [1, y.SEQ.at(clock[0]) + .25, y.SEQ.shape["pat"], clock[0], 16]})
+    y.SEQ.sync({"beat88": [1, y.SEQ.at(clock[0]) + .25, y.SEQ.shape["pat"], clock[0], 16]})
     check(y.SEQ.at(clock[0]) == 16.25 or abs(y.SEQ.at(clock[0]) - 16.25) < 1e-3, "position recalée sur le relevé du moteur")
     was = y.SEQ.ref
     for x in ([1, 900, y.SEQ.shape["pat"], clock[0], 16], [1, 17, 12345, clock[0], 16], [1, 17, 1, clock[0] + 10 ** 10, 0], [1, None, 1, 1, 1], "x", [1]):
-        y.SEQ.sync({"tr808": x})
+        y.SEQ.sync({"beat88": x})
     check(y.SEQ.ref == was, "relevé périmé ou abîmé : ignoré")
     y.command({"run": -1})
     check(block()["run"] == 0 and y.state()["seq"] is None, "arrêt")
@@ -192,12 +192,12 @@ def child(tree, run):
     check(all(any(q["steps"][0]) and q["steps"][0] != q["steps"][1] for q in y.FACTORY[:15]), "programmes d'usine : A et B différentes, le dernier vide")
 
     # moteur et contrôleur annoncés
-    said = [y.engine({"tr808": [], "proto": p})[0] for p in ({"tr808": y.VOICE_OUT.MAGIC}, {"tr808": y.VOICE_OUT.MAGIC - 1}, {"tr808": y.VOICE_OUT.MAGIC + 1}, {}, 3)]
+    said = [y.engine({"beat88": [], "proto": p})[0] for p in ({"beat88": y.VOICE_OUT.MAGIC}, {"beat88": y.VOICE_OUT.MAGIC - 1}, {"beat88": y.VOICE_OUT.MAGIC + 1}, {}, 3)]
     check(said == ["ok", "old", "plugin", "ok", "ok"], "moteur et plugin de versions différentes : dit lequel mettre à jour", said)
-    said = [y.engine(lv)[0] for lv in (None, {}, {"tr808": [], "stall": 1}, {"tr808": [], "zones": [{"eq": 0}]}, {"tr808": []}, {"tr808": [], "zones": [{"eq": 0}, {"eq": 1}]})]
+    said = [y.engine(lv)[0] for lv in (None, {}, {"beat88": [], "stall": 1}, {"beat88": [], "zones": [{"eq": 0}]}, {"beat88": []}, {"beat88": [], "zones": [{"eq": 0}, {"eq": 1}]})]
     check(said == ["off", "old", "stall" if ap.__name__ == "audiopitx_plugin" else "ok", "zones", "ok", "ok"], "moteur arrêté, trop ancien, sans horloge, sans zone, prêt", said)
     said = []
-    for y.S["fwd"], y.S["busy"] in (({}, None), ({"tr808": True, "connected": True}, "le synthé"), (None, "le synthé"), (None, None)):
+    for y.S["fwd"], y.S["busy"] in (({}, None), ({"beat88": True, "connected": True}, "le synthé"), (None, "le synthé"), (None, None)):
         said.append(y.pads())
     check([x[1] for x in said] == [False, True, False, False] and "Mettre à jour" in said[0][0] and "synthé" in said[2][0], "contrôleur : plugin MIDI trop ancien, à jour, pris par le synthé, absent", said)
     y.publish()
@@ -217,8 +217,8 @@ def child(tree, run):
         d = r.read()
         return r.status, d
     st, d = req("GET", "/")
-    check(st == 200 and b"function Tr808" in d and b".t8-case" in d and b"/* panneau" not in d, "page : façade comprise")
-    ok, u = {"X-TR808": "1"}, "/api/tr808"
+    check(st == 200 and b"function Beat88" in d and b".t8-case" in d and b"/* panneau" not in d, "page : façade comprise")
+    ok, u = {"X-Beat88": "1"}, "/api/beat88"
     codes = [req("POST", u, '{"set":{"bdl":12}}', ok)[0], req("POST", u, '{"set":{"bdl":13}}')[0], req("POST", u, "{", ok)[0], req("POST", u, '{"prog":99}', ok)[0],
              req("POST", u, '{"set":{"bdl":1' + "0" * 400 + "}}", ok)[0], req("POST", u, "[" * 4000, ok)[0], req("POST", u, " " * 5000, ok)[0], req("GET", "/api/x")[0], req("GET", u)[0]]
     check(codes == [200, 403, 400, 400, 400, 400, 400, 404, 200] and y.V["bdl"] == 12, "page : réglage reçu ; sans en-tête, abîmé ou trop long : refusé", codes)
@@ -269,7 +269,7 @@ def child(tree, run):
         y.command(json.loads(json.dumps(c)))
     y.command({"run": 0, "rec": 0})
     check(len(btn) == 37 and [c["hit"] for c in btn if "hit" in c] == list(y.SOUNDS), "plugin MIDI : chaque fonction de pad est acceptée, les sons dans l'ordre", len(btn))
-    check([f"tr_hit_{y.NOTES[100 + i]}" for i in range(16)] == d.MPK_KINDS["acid"]["pads"], "programme TB-303 + TR-808 : les pads jouent le son de leur note")
+    check([f"tr_hit_{y.NOTES[100 + i]}" for i in range(16)] == d.MPK_KINDS["acid"]["pads"], "programme Bass33 + Beat88 : les pads jouent le son de leur note")
 
     if hasattr(socket, "AF_UNIX"):                                             # la vraie prise, comme sur le Pi
         threading.Thread(target=y.listener, daemon=True).start()
@@ -287,19 +287,19 @@ def child(tree, run):
 
 def main():
     # bornes et valeurs de départ : main.py, façade, moteur
-    src, js, h = (read(ROOT, "plugins", "tr808", n) for n in ("main.py", "panneau.js", "tr808.h"))
+    src, js, h = (read(ROOT, "plugins", "beat88", n) for n in ("main.py", "panneau.js", "beat88.h"))
     py = {}
     exec("py.update(" + re.search(r"^PARAMS = (\{.*?^\})", src, re.S | re.M)[1] + ")", {"py": py})
     ui = {k: tuple(map(float, v)) for k, *v in re.findall(r'\b(\w+): \["[^"]*", "[^"]*", ([-\d.]+), ([-\d.]+), ([\d.]+), "[^"]*", ([-\d.]+)', js)}
     want = {k: (float(a), float(b), float(s), float(d)) for k, (a, b, _, s, d) in py.items()}
     check(ui == want, "bornes, pas et valeurs de départ : main.py et panneau.js", [k for k in want if ui.get(k) != want[k]])
     lim = [[float(x.strip().rstrip("f")) for x in re.search(rf"TR8_{w}\[T8P_N\] = \{{(.*?)\}}", h, re.S)[1].split(",")] for w in ("LO", "HI")]
-    check(lim == [[float(v[i]) for v in list(py.values())[:29]] for i in (0, 1)], "bornes : main.py et tr808.h")
+    check(lim == [[float(v[i]) for v in list(py.values())[:29]] for i in (0, 1)], "bornes : main.py et beat88.h")
     for repo in sys.argv[1:]:
         tx = os.path.exists(os.path.join(repo, "web", "page"))
-        page = read(repo, "web", "page", "tr808-panneau.js") + read(repo, "web", "page", "tr808-panneau.css") if tx else read(repo, "web", "index.html")
-        same = read(repo, "plugins", "tr808", "tr808.h") == h.replace("AudioPiXx", "AudioPiTx" if tx else "AudioPiRx").replace("audiopixx", "audiopitx" if tx else "audiopirx")
-        check(js in page and read(ROOT, "plugins", "tr808", "panneau.css") in page and same, f"{os.path.basename(os.path.abspath(repo))} : façade de la console et tr808.h identiques à la source")
+        page = read(repo, "web", "page", "beat88-panneau.js") + read(repo, "web", "page", "beat88-panneau.css") if tx else read(repo, "web", "index.html")
+        same = read(repo, "plugins", "beat88", "beat88.h") == h.replace("AudioPiXx", "AudioPiTx" if tx else "AudioPiRx").replace("audiopixx", "audiopitx" if tx else "audiopirx")
+        check(js in page and read(ROOT, "plugins", "beat88", "panneau.css") in page and same, f"{os.path.basename(os.path.abspath(repo))} : façade de la console et beat88.h identiques à la source")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for h in ("tx", "rx"):
             tree, run = os.path.join(tmp, h), os.path.join(tmp, h + "-run")
@@ -308,7 +308,7 @@ def main():
             print(f"--- AudioPi{h.capitalize()}", flush=True)
             env = {**os.environ, "STATE_DIRECTORY": os.path.join(run, "state"), "RUNTIME_DIRECTORY": os.path.join(run, "run"), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
             check(subprocess.run([sys.executable, os.path.abspath(__file__), "--dedans", tree, run], env=env, timeout=60).returncode == 0, f"version AudioPi{h.capitalize()}")
-    print("Boîte à rythmes 808 :", "tout est bon" if not FAILS else f"{FAILS} échec(s)")
+    print("Boîte à rythmes Beat88 :", "tout est bon" if not FAILS else f"{FAILS} échec(s)")
     sys.exit(bool(FAILS))
 
 

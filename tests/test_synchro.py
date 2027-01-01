@@ -9,7 +9,7 @@ moteur dans sa mesure, pas ce que les plugins en disent."""
 import ctypes, importlib.util, json, math, os, random, shlex, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IDS = ("tb303", "tr808", "sampler")
+IDS = ("bass33", "beat88", "sampler")
 FAILS = 0
 
 
@@ -87,10 +87,10 @@ class Pi:
         self.lib.sy_period(*new, ctypes.c_int64(at), self.N, self.pos)
         p = list(self.pos)
         # relevé du moteur, et le demi-tour de chaque plugin
-        lv = {"tb303": [1, round(p[0], 3), int(p[2]), at, int(p[1])], "tr808": [1, round(p[3], 3), int(p[5]), at, int(p[4])], "sampler": [1, round(p[6], 3), int(p[8]), at, int(p[7]), 0]}
+        lv = {"bass33": [1, round(p[0], 3), int(p[2]), at, int(p[1])], "beat88": [1, round(p[3], 3), int(p[5]), at, int(p[4])], "sampler": [1, round(p[6], 3), int(p[8]), at, int(p[7]), 0]}
         if self.now >= self.beat:
             self.beat = self.now + 500_000_000
-            b = self.p["tb303"]
+            b = self.p["bass33"]
             b.ap.level = lambda: lv
             if b.CLOCK["run"]:
                 b.listen()
@@ -99,7 +99,7 @@ class Pi:
                 self.out(y)
         if self.now >= self.sync:
             self.sync = self.now + 2_000_000_000
-            for i in ("tr808", "sampler"):
+            for i in ("beat88", "sampler"):
                 self.p[i].SEQ.sync(lv)
         self.frames += self.N
         self.now = self.t0 + round(self.frames / self.FS * (1 + self.drift) * 1e9)
@@ -204,7 +204,7 @@ def child(tree, run, lib, h):
     s.command({"set": {"sync": 0}})
     check(not os.path.exists(s.SYNC.file), "synchro coupée : plus de fichier")
     b.command({"set": {"tempo": 100}})
-    w = x.play(5, among=("tb303", "tr808"))
+    w = x.play(5, among=("bass33", "beat88"))
     check(x.tempi() == [100, 100, 140] and all(x.running()) and w < NEAR, "celui qui n'est plus calé continue à son tempo", (x.tempi(), w))
     s.command({"set": {"sync": 1}})
     w = x.play(8, skip=3)

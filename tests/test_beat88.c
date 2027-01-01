@@ -1,7 +1,7 @@
 /*
- * Essais de plugins/tr808/tr808.h, sans moteur ni carte son :
+ * Essais de plugins/beat88/beat88.h, sans moteur ni carte son :
  *
- *     gcc -O2 -Wall -Wextra -o /tmp/test_tr808 tests/test_tr808.c -lm && /tmp/test_tr808 [DOSSIER]
+ *     gcc -O2 -Wall -Wextra -o /tmp/test_beat88 tests/test_beat88.c -lm && /tmp/test_beat88 [DOSSIER]
  *
  * DOSSIER : y écrit aussi chaque son et un rythme en WAV, à écouter. Lecture du fichier du plugin essayée sous Linux seulement.
  */
@@ -9,7 +9,7 @@
 #define TR8_NO_FILE
 #endif
 #define _GNU_SOURCE
-#include "../plugins/tr808/tr808.h"
+#include "../plugins/beat88/beat88.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -333,7 +333,7 @@ static void file(void)
     char path[64];
     tr8_msg_t m = base();
     int64_t t = 500 * SEC;
-    snprintf(path, sizeof path, "/tmp/tr808-%ld", (long)getpid());
+    snprintf(path, sizeof path, "/tmp/beat88-%ld", (long)getpid());
     unlink(path);
     tr8_init(&S, 48000);
     tr8_poll(&S, path, t);

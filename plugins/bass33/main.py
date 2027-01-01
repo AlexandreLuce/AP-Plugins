@@ -1,7 +1,7 @@
-"""Basse acid : une ligne de basse dans l'esprit de la TB-303, avec son séquenceur de 16 pas, jouée depuis sa page (port
+"""Basse acid Bass33 : une ligne de basse, avec son séquenceur de 16 pas, jouée depuis sa page (port
 8945), depuis sa carte dans la console d'AudioPiXx, ou au clavier d'un contrôleur MIDI USB (Akai MPK mini…).
 
-Le son et le séquenceur sont calculés par le moteur audio (tb303.h, dans ce dossier) : les pas y sont comptés en trames, rien
+Le son et le séquenceur sont calculés par le moteur audio (bass33.h, dans ce dossier) : les pas y sont comptés en trames, rien
 ici ne peut les faire trembler. Ici : le clavier, les motifs, les réglages, les préréglages et la page. La note, le motif et
 les réglages en cours sont écrits d'un bloc dans RUN_DIR/voice, que le moteur relit à chaque période ; sans signe de vie
 pendant 2 s, il se tait.
@@ -28,7 +28,7 @@ DEVICE = (ap.setting("DEVICE", "auto") or "auto").strip()
 CHANNEL = ap.setting("CHANNEL", "auto")
 WEB_PORT = ap.setting("WEB_PORT", 8945, int)
 HERE = os.path.dirname(os.path.abspath(__file__))
-SAVE_FILE = os.path.join(ap.STATE_DIR, "tb303.json")
+SAVE_FILE = os.path.join(ap.STATE_DIR, "bass33.json")
 VOICE = os.path.join(ap.RUN_DIR, "voice")
 STATE = os.path.join(ap.RUN_DIR, "state.json")
 SOCK = os.path.join(ap.RUN_DIR, "keys.sock")
@@ -36,7 +36,7 @@ MIDI_RUN = os.environ.get("AUDIOPIXX_MIDI_RUN") or os.path.join(os.path.dirname(
 
 # ------------------------------------------------------------------ réglages
 # clé -> (minimum, maximum, courbe d'un bouton, pas, valeur de départ) ; courbe : lin ou log (géométrique).
-# Les 11 premiers vont au moteur, dans cet ordre (enum de tb303.h) ; les autres restent ici.
+# Les 11 premiers vont au moteur, dans cet ordre (enum de bass33.h) ; les autres restent ici.
 PARAMS = {
     "level": (-60, -3, "lin", .5, -12), "tune": (-1200, 1200, "lin", 5, 0), "wave": (0, 1, "lin", 1, 0),
     "cut": (100, 5000, "log", 0, 420), "res": (0, 100, "lin", 1, 70), "env": (0, 100, "lin", 1, 50),
@@ -58,7 +58,7 @@ FACTORY = [(n, dict(zip(PATCH, v))) for n, v in (
 CC_DEFAULT = {"cut": 70, "res": 71, "env": 72, "decay": 73, "acc": 74, "drive": 75, "tempo": 76, "level": 77}      # ceux du MPK mini
 
 # ------------------------------------------------------------------ motifs
-# Un pas, comme dans tb303.h : note MIDI, sorte << 8 (0 silence, 1 note, 2 note d'avant prolongée), accent 1024, glissé 2048
+# Un pas, comme dans bass33.h : note MIDI, sorte << 8 (0 silence, 1 note, 2 note d'avant prolongée), accent 1024, glissé 2048
 NOTE, TIE, ACC, SLIDE = 1 << 8, 2 << 8, 1 << 10, 1 << 11
 LOW, HIGH, NPAT = 24, 72, 16                             # do 1 à do 5
 STEP0 = 36                                               # note d'un pas jamais réglé
@@ -326,7 +326,7 @@ def pacer():
 
 # ------------------------------------------------------------------ note et motif joués -> moteur
 class Voice:
-    """Le bloc lu par le moteur (tb3_msg_t de tb303.h) : écrit d'un seul appel, sa somme de contrôle écarte une lecture au
+    """Le bloc lu par le moteur (tb3_msg_t de bass33.h) : écrit d'un seul appel, sa somme de contrôle écarte une lecture au
     milieu d'une écriture."""
     FMT = "<IIqqIIfIIIIffI11f16I"
     MAGIC = 0x31334254
@@ -777,10 +777,10 @@ def engine():
     lv = ap.level()
     if lv is None:
         return "off", "Moteur audio arrêté"
-    if "tb303" not in lv:
+    if "bass33" not in lv:
         return "old", "Moteur audio trop ancien : il ne connaît pas la basse acid, le mettre à jour"
     proto = lv.get("proto")                              # version du bloc attendue ; sans elle : moteur d'avant ce relevé
-    n = proto.get("tb303") if isinstance(proto, dict) else None
+    n = proto.get("bass33") if isinstance(proto, dict) else None
     if isinstance(n, int) and n != VOICE_OUT.MAGIC:      # bloc refusé sans un mot : muet. Le chiffre de version est l'octet de poids fort
         return ("old", "Moteur audio à mettre à jour : il attend un plugin plus ancien") if n < VOICE_OUT.MAGIC else ("plugin", "Plugin à mettre à jour : le moteur audio en attend un plus récent")
 # [tx]
@@ -795,7 +795,7 @@ def engine():
 
 def listen():
     """Position relevée par le moteur, pendant que le motif tourne : [sonne, pas, motif joué, instant, pas où il a commencé]."""
-    x = (ap.level() or {}).get("tb303")
+    x = (ap.level() or {}).get("bass33")
     if isinstance(x, list) and len(x) == 5 and all(number(v) for v in x):
         with LOCK:
             CLOCK["eng"] = x if CLOCK["run"] else None
@@ -816,7 +816,7 @@ def keyboard():
         return S["device"], True
     if mp is None:
         return "Aucun clavier MIDI branché", False
-    if not mp.get("tb303"):
+    if not mp.get("bass33"):
         return "Mettre à jour le plugin Surface de contrôle MIDI : il ne transmet pas les touches", False
     return ("Par la surface de contrôle MIDI", True) if mp.get("connected") else ("Aucun clavier MIDI branché", False)
 
@@ -912,7 +912,7 @@ class Page(BaseHTTPRequestHandler):
             except OSError:
                 return self.send(500, b"page absente", "text/plain")
             return self.send(200, ap.web_lang(self, pg) if hasattr(ap, "web_lang") else pg, "text/html")
-        if path == "/api/tb303":
+        if path == "/api/bass33":
             return self.send(200, state())
         self.send(404, {"error": "introuvable"})
 
@@ -926,10 +926,10 @@ class Page(BaseHTTPRequestHandler):
             self.close_connection = n > 1 << 16 or self.headers.get("Connection", "").lower() == "close"
         except (ValueError, OSError):
             raw = b""
-        if self.path.split("?", 1)[0] != "/api/tb303":
+        if self.path.split("?", 1)[0] != "/api/bass33":
             return self.send(404, {"error": "introuvable"})
-        if self.headers.get("X-Tb303") != "1":           # requête venue d'un autre site
-            return self.send(403, {"error": "en-tête X-Tb303 manquant"})
+        if self.headers.get("X-Bass33") != "1":           # requête venue d'un autre site
+            return self.send(403, {"error": "en-tête X-Bass33 manquant"})
         try:
             if not 0 < len(raw) <= 4096:
                 raise ValueError("commande vide ou trop longue")

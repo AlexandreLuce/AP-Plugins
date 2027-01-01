@@ -8,7 +8,7 @@ sons). Sans signe de vie pendant 1,5 s, il s'arrête.
 
 Les sons viennent de kit.py, qui les calcule : une seule fois, au premier démarrage, puis gardés dans STATE_DIR/kit.bank.
 
-Horloge : la même que celle de la TR-808 et de la TB-303 (instant « start » du pas « pas », en doubles croches, et tempo), écrite AHEAD
+Horloge : la même que celle de la Beat88 et de la Bass33 (instant « start » du pas « pas », en doubles croches, et tempo), écrite AHEAD
 ns à l'avance. Un changement de tempo est un nouveau repère au pas suivant ; un changement de programme, à la mesure suivante.
 
 Synchro (réglage « sync ») : les instruments à séquenceur qui l'ont en service partagent leur tempo et leur mesure (ap.Tempo).
@@ -42,7 +42,7 @@ STATE = os.path.join(ap.RUN_DIR, "state.json")
 SOCK = os.path.join(ap.RUN_DIR, "keys.sock")
 RUNS = os.path.dirname(ap.RUN_DIR.rstrip("/\\"))
 MIDI_RUN = os.environ.get("AUDIOPIXX_MIDI_RUN") or os.path.join(RUNS, "audiopixx-plugin-midi")
-OTHERS = {"synth": "le synthé", "tb303": "la TB-303", "tr808": "la TR-808"}      # ils lisent eux aussi le contrôleur sans le plugin MIDI
+OTHERS = {"synth": "le synthé", "bass33": "la Bass33", "beat88": "la Beat88"}      # ils lisent eux aussi le contrôleur sans le plugin MIDI
 
 # ------------------------------------------------------------------ réglages : mêmes bornes que sampler.h et panneau.js
 NPROG, NPAD, NEVENT, BAR = 16, 64, 512, 384              # BAR : 96es de noire dans une mesure à quatre temps
@@ -258,7 +258,7 @@ def touched(heavy=True):
 # ------------------------------------------------------------------ séquenceur : repères donnés au moteur
 class Sequencer:
     """Le compte du temps est dans le moteur ; ici, le repère qu'on lui donne et la position qu'on en déduit (recalée sur son relevé),
-    pour les voyants, l'enregistrement et le début de la mesure suivante. Positions en doubles croches, comme sur la TR-808."""
+    pour les voyants, l'enregistrement et le début de la mesure suivante. Positions en doubles croches, comme sur la Beat88."""
     AHEAD = 40_000_000                                   # ns : le moteur l'a lu avant l'échéance
 
     def __init__(self):

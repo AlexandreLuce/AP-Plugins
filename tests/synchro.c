@@ -6,8 +6,8 @@
 #define TB3_NO_FILE
 #define TR8_NO_FILE
 #define SMP_NO_FILE
-#include "../plugins/tb303/tb303.h"
-#include "../plugins/tr808/tr808.h"
+#include "../plugins/bass33/bass33.h"
+#include "../plugins/beat88/beat88.h"
 #include "../plugins/sampler/sampler.h"
 
 #ifdef _WIN32
