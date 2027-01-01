@@ -120,7 +120,8 @@ livraison.
 - [ ] **37. Surface MIDI dans Firefox** (2027-01-01 ; `midi` 2.12.0) : le contrôleur branché sur un PC se joue aussi depuis Firefox. Firefox
   refuse le MIDI à une page ouverte par une adresse IP : la page s'ouvre par le nom du Pi, s'il existe, et dit quoi accepter. Essayé dans
   Firefox 162 sur ce PC, ports MIDI simulés ; Chrome et Edge inchangés
-  - reste : essai sur un Pi avec le vrai clavier, approbation
+  - [x] essayé par l'utilisateur sur le Pi d'AudioPiTx avec le vrai MPK (2027-01-01), 0 coupure ; approuvé
+  - [ ] à la première connexion, le modèle du MPK n'a pas été reconnu (il l'a été après rechargement de la page) : reposer la question une fois
   - à décider : un nom donne d'abord une adresse IPv6, où ni les plugins ni les pages des projets n'écoutent ; Firefox échoue alors
     parfois (1 fois sur 12 en simulation), et réussit en réessayant
 

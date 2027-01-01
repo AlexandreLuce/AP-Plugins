@@ -179,27 +179,27 @@
  },
  "midi": {
   "tx": {
-   "version": "2.11.0",
-   "empreinte": "d919409c86020ee1fb5f43a114f665814db3a95880de4740fabf97b25b1e4e00",
+   "version": "2.12.0",
+   "empreinte": "7fb4b52bce294aadeeb9a29309672ce8eebfd5964637c967c69587bbecc438b0",
    "date": "2027-01-01",
-   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "motif": "Changement de la 2.11.0 à la 2.12.0 (contrôleur à distance dans Firefox) relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2027-01-01 sur le Pi 3 d'AudioPiTx par l'utilisateur, MPK mini mk1 branché sur un PC, dans Firefox : page ouverte par le nom du Pi, jeu, deux reconnexions, 0 coupure, réglages et autres plugins intacts. À la première connexion, le modèle n'a pas été reconnu ; il l'a été après rechargement de la page. Pas essayé : Pi d'AudioPiRx, macOS, Linux",
    "mesures": {
-    "processeur": 2.0,
+    "processeur": 0.4,
     "memoire": 35.7,
     "requetes": 0.5,
-    "epreuve": "2495 commandes sur 16311 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "epreuve": "1744 commandes sur 16740 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   },
   "rx": {
-   "version": "2.11.0",
-   "empreinte": "7441a23a2ce337427992c443657335ff5a3449b09a42ad83e09d4ab1423175b5",
+   "version": "2.12.0",
+   "empreinte": "698c84fdf147452000626a7528fb4d89c3331f58a891a96ea3371a6b70bf5c71",
    "date": "2027-01-01",
-   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "motif": "Changement de la 2.11.0 à la 2.12.0 (contrôleur à distance dans Firefox) relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2027-01-01 sur le Pi 3 d'AudioPiTx par l'utilisateur, MPK mini mk1 branché sur un PC, dans Firefox : page ouverte par le nom du Pi, jeu, deux reconnexions, 0 coupure, réglages et autres plugins intacts. À la première connexion, le modèle n'a pas été reconnu ; il l'a été après rechargement de la page. Pas essayé : Pi d'AudioPiRx, macOS, Linux",
    "mesures": {
-    "processeur": 1.0,
-    "memoire": 36.4,
+    "processeur": 1.6,
+    "memoire": 36.6,
     "requetes": 0.5,
-    "epreuve": "2309 commandes sur 19917 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "epreuve": "1559 commandes sur 20391 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   }
  },
