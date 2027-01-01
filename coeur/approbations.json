@@ -47,6 +47,58 @@
    }
   }
  },
+ "bass33": {
+  "tx": {
+   "version": "1.1.0",
+   "empreinte": "0e285bef530109590e69680bf631ef07e0d00e0f32e3f0e0b554243f6a95c2f2",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "mesures": {
+    "processeur": 1.9,
+    "memoire": 27.5,
+    "requetes": 0.0,
+    "epreuve": "2655 commandes"
+   }
+  },
+  "rx": {
+   "version": "1.1.0",
+   "empreinte": "c6c92b792ccc1f4ce95532765c505882e9f3bd37b93a200e5566872536f8ede0",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "mesures": {
+    "processeur": 0.8,
+    "memoire": 27.4,
+    "requetes": 0.0,
+    "epreuve": "2613 commandes"
+   }
+  }
+ },
+ "beat88": {
+  "tx": {
+   "version": "1.1.0",
+   "empreinte": "198c24b8aa4104786fdd5448490b956716e1d1fa6fef691085caa3ca0deefd32",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "mesures": {
+    "processeur": 1.6,
+    "memoire": 27.9,
+    "requetes": 0.0,
+    "epreuve": "2355 commandes"
+   }
+  },
+  "rx": {
+   "version": "1.1.0",
+   "empreinte": "acf643fef75a12e5935f4c3a508e044395fb56f9484361c5217441edd2e77398",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
+   "mesures": {
+    "processeur": 1.6,
+    "memoire": 27.9,
+    "requetes": 0.0,
+    "epreuve": "2304 commandes"
+   }
+  }
+ },
  "bluetooth": {
   "tx": {
    "version": "0.3.5",
@@ -179,27 +231,27 @@
  },
  "midi": {
   "tx": {
-   "version": "2.12.0",
-   "empreinte": "7fb4b52bce294aadeeb9a29309672ce8eebfd5964637c967c69587bbecc438b0",
+   "version": "2.13.0",
+   "empreinte": "6c3a06307b941e372fd682cc36e890efa9cedb202e4ff9834a29d1508fab9d86",
    "date": "2027-01-01",
-   "motif": "Changement de la 2.11.0 à la 2.12.0 (contrôleur à distance dans Firefox) relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2027-01-01 sur le Pi 3 d'AudioPiTx par l'utilisateur, MPK mini mk1 branché sur un PC, dans Firefox : page ouverte par le nom du Pi, jeu, deux reconnexions, 0 coupure, réglages et autres plugins intacts. À la première connexion, le modèle n'a pas été reconnu ; il l'a été après rechargement de la page. Pas essayé : Pi d'AudioPiRx, macOS, Linux",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": {
-    "processeur": 0.4,
-    "memoire": 35.7,
-    "requetes": 0.5,
-    "epreuve": "1744 commandes sur 16740 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "processeur": 0.6,
+    "memoire": 36.1,
+    "requetes": 0.4,
+    "epreuve": "2814 commandes sur 16740 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   },
   "rx": {
-   "version": "2.12.0",
-   "empreinte": "698c84fdf147452000626a7528fb4d89c3331f58a891a96ea3371a6b70bf5c71",
+   "version": "2.13.0",
+   "empreinte": "761a77453b6cb981ce4f48f7a790f5419e0400487c2ab3b4c936954844867dd7",
    "date": "2027-01-01",
-   "motif": "Changement de la 2.11.0 à la 2.12.0 (contrôleur à distance dans Firefox) relu en entier par la session du cœur, qui ne l'a pas écrit. Essayé le 2027-01-01 sur le Pi 3 d'AudioPiTx par l'utilisateur, MPK mini mk1 branché sur un PC, dans Firefox : page ouverte par le nom du Pi, jeu, deux reconnexions, 0 coupure, réglages et autres plugins intacts. À la première connexion, le modèle n'a pas été reconnu ; il l'a été après rechargement de la page. Pas essayé : Pi d'AudioPiRx, macOS, Linux",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": {
-    "processeur": 1.6,
-    "memoire": 36.6,
-    "requetes": 0.5,
-    "epreuve": "1559 commandes sur 20391 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "processeur": 1.2,
+    "memoire": 36.9,
+    "requetes": 0.6,
+    "epreuve": "2961 commandes sur 20391 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   }
  },
@@ -268,44 +320,44 @@
  },
  "sampler": {
   "tx": {
-   "version": "1.0.0",
-   "empreinte": "9f31aa398f771379e76c022090c5a2d8768d23fad4f03f930548653a82c4e223",
+   "version": "1.1.0",
+   "empreinte": "ecdc35e9d4da1ab3dfb74c6a5f46905c231f4aa6ae3bb8cd004d1740c96e6155",
    "date": "2027-01-01",
-   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": {
-    "processeur": 0.8,
-    "memoire": 36.7,
+    "processeur": 1.2,
+    "memoire": 36.2,
     "requetes": 0.0,
-    "preparation": "9 s, 39.6 % au plus",
-    "epreuve": "4809 commandes"
+    "preparation": "6 s, 39.6 % au plus",
+    "epreuve": "4884 commandes"
    }
   },
   "rx": {
-   "version": "1.0.0",
-   "empreinte": "4c93f1ea714a4e158e2e588bb91c774098083bd989bdbd0d036bd0d659173c21",
+   "version": "1.1.0",
+   "empreinte": "fa4f7a67edd2849064d761effd7b4ae86263c7fd314c314db9060ec8a8980a6c",
    "date": "2027-01-01",
-   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": {
-    "processeur": 0.8,
-    "memoire": 34.7,
+    "processeur": 1.2,
+    "memoire": 35.1,
     "requetes": 0.0,
-    "epreuve": "4734 commandes"
+    "epreuve": "4809 commandes"
    }
   }
  },
  "sdk": {
   "tx": {
-   "version": "1.7.2",
-   "empreinte": "ec43f0a5b318f494b5d5a008dd209d0590bd333b68cb34a5de426c1e600c443d",
-   "date": "2026-12-31",
-   "motif": "Changement depuis 3e7c57d relu en entier par la session du synthé (auteur : session du cœur), commit 0cf436f ; le reste des fichiers n'a pas été relu ici ligne à ligne. Essayé sur PC Windows : test_sdk, deux fils qui publient, reprise après une écriture refusée, contrôle et examen. Rien essayé sur un Pi.",
+   "version": "1.8.0",
+   "empreinte": "de6b595c87bba91e6ced0374b652cf38fac30c1670d33b3a78f2dd1233959b1b",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": "faites par les plugins"
   },
   "rx": {
-   "version": "1.7.2",
-   "empreinte": "863923f0413ce9368a5530bdf104fa81ade12f38249afe896e3c2173919dfc52",
-   "date": "2026-12-31",
-   "motif": "Changement depuis 3e7c57d relu en entier par la session du synthé (auteur : session du cœur), commit 0cf436f ; le reste des fichiers n'a pas été relu ici ligne à ligne. Essayé sur PC Windows : test_sdk, deux fils qui publient, reprise après une écriture refusée, contrôle et examen. Rien essayé sur un Pi.",
+   "version": "1.8.0",
+   "empreinte": "be7553e542e96f8c6e15c47f01aa278e45b3327901bd197ae309b9cc77a9f071",
+   "date": "2027-01-01",
+   "motif": "Synchro du tempo et de la mesure entre Bass33, Beat88 et le sampler (ap.Tempo du kit 1.8.0), et nouveaux noms de tb303 et tr808. Changement des cinq relu par la session du cœur, qui n'en a rien écrit, avec la reprise des réglages des anciens plugins dans les deux projets ; moteurs des deux projets : seuls des noms et des commentaires changent. Essayé sur un PC Windows : examen dans la cage, essais croisés, synchro en temps simulé (aussi de 40 à 49 BPM), calcul du son compilé. Essayé par la CI Linux au commit ac45a66 (AudioPiTx 0127b90, AudioPiRx 6fb54c0) : banc, essais croisés, et pour AudioPiTx moteurs arm64 et armhf NEON, page dans un navigateur, installation et mise à jour sous systemd. Pas essayé : aucun Pi, aucune écoute, reprise des anciens plugins sur une vraie installation ; moteur et sanitizers d'AudioPiRx pas encore finis en CI. À essayer sur un Pi avant toute version.",
    "mesures": "faites par les plugins"
   }
  },
