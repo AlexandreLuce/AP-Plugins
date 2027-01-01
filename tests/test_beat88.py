@@ -296,8 +296,8 @@ def main():
     lim = [[float(x.strip().rstrip("f")) for x in re.search(rf"TR8_{w}\[T8P_N\] = \{{(.*?)\}}", h, re.S)[1].split(",")] for w in ("LO", "HI")]
     check(lim == [[float(v[i]) for v in list(py.values())[:29]] for i in (0, 1)], "bornes : main.py et beat88.h")
     for repo in sys.argv[1:]:
-        tx = os.path.exists(os.path.join(repo, "web", "page"))
-        page = read(repo, "web", "page", "beat88-panneau.js") + read(repo, "web", "page", "beat88-panneau.css") if tx else read(repo, "web", "index.html")
+        tx = os.path.exists(os.path.join(repo, "web", "audiopitx_web.py"))
+        page = read(repo, "web", "page", "beat88-panneau.js") + read(repo, "web", "page", "beat88-panneau.css") if os.path.exists(os.path.join(repo, "web", "page")) else read(repo, "web", "index.html")
         same = read(repo, "plugins", "beat88", "beat88.h") == h.replace("AudioPiXx", "AudioPiTx" if tx else "AudioPiRx").replace("audiopixx", "audiopitx" if tx else "audiopirx")
         check(js in page and read(ROOT, "plugins", "beat88", "panneau.css") in page and same, f"{os.path.basename(os.path.abspath(repo))} : façade de la console et beat88.h identiques à la source")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

@@ -322,8 +322,8 @@ def main():
     check([float(re.search(rf"TB3_BPM_{w} ([\d.]+)", h)[1]) for w in ("LO", "HI")] == [float(x) for x in py["tempo"][:2]], "tempo : mêmes bornes que le moteur")
     check([int(x) for x in re.search(r"TB_LOW = (\d+), TB_HIGH = (\d+)", js).groups()] == [int(x) for x in re.search(r"LOW, HIGH, NPAT = (\d+), (\d+)", src).groups()], "notes d'un pas : main.py et panneau.js")
     for repo in sys.argv[1:]:
-        tx = os.path.exists(os.path.join(repo, "web", "page"))
-        page = read(repo, "web", "page", "bass33-panneau.js") + read(repo, "web", "page", "bass33-panneau.css") if tx else read(repo, "web", "index.html")
+        tx = os.path.exists(os.path.join(repo, "web", "audiopitx_web.py"))
+        page = read(repo, "web", "page", "bass33-panneau.js") + read(repo, "web", "page", "bass33-panneau.css") if os.path.exists(os.path.join(repo, "web", "page")) else read(repo, "web", "index.html")
         nom = "AudioPiTx" if tx else "AudioPiRx"
         inc = os.path.join(repo, "plugins", "bass33", "bass33.h")
         same = not os.path.exists(inc) or read(inc) == h.replace("AudioPiXx", nom).replace("audiopixx", nom.lower())
