@@ -49,17 +49,17 @@ def libre():
 
 class Client:
     """Le navigateur : TLS, requête, trames. Un fil peut envoyer pendant qu'un autre lit : jamais tous deux dans la connexion TLS."""
-    def __init__(self, port, origin=None, auth=AUTH, path="/ws?name=MPK%20mini%202&by=Windows%2C%20Edge", ws=True, extra=()):
+    def __init__(self, port, origin=None, auth=AUTH, path="/ws?name=MPK%20mini%202&by=Windows%2C%20Edge", ws=True, extra=(), host=None, link="Upgrade"):
         ctx = ssl._create_unverified_context()
         self.s = ctx.wrap_socket(socket.create_connection(("127.0.0.1", port), 5))
         self.s.settimeout(5)
         self.lock = threading.Lock()
-        host, self.key = f"127.0.0.1:{port}", base64.b64encode(os.urandom(16)).decode()
+        host, self.key = f"{host or '127.0.0.1'}:{port}", base64.b64encode(os.urandom(16)).decode()
         h = [f"GET {path} HTTP/1.1", f"Host: {host}", *extra]
         if auth:
             h.append("Authorization: " + auth)
         if ws:
-            h += ["Upgrade: websocket", "Connection: Upgrade", f"Sec-WebSocket-Key: {self.key}", "Sec-WebSocket-Version: 13",
+            h += ["Upgrade: websocket", "Connection: " + link, f"Sec-WebSocket-Key: {self.key}", "Sec-WebSocket-Version: 13",
                   "Origin: " + (origin or "https://" + host)]
         self.s.sendall(("\r\n".join(h) + "\r\n\r\n").encode())
         self.buf = b""
@@ -213,6 +213,29 @@ def etat_allume(tree):
     with open(pem, "rb") as f:
         check(b"EC PRIVATE KEY" in f.read(), "certificat abîmé : refait")
 
+    # ---- nom du Pi sur le réseau : Firefox refuse le MIDI à une page ouverte par une adresse IP
+    vrai, moi = socket.getaddrinfo, socket.gethostname().lower() + ".local"
+
+    def nomme(ip):
+        def cherche(*a, **k):
+            if ip is None:
+                raise socket.gaierror("inconnu")
+            return [(socket.AF_INET, socket.SOCK_DGRAM, 0, "", (ip, 0))]
+        socket.getaddrinfo = cherche
+        try:
+            return D.lan_name()
+        finally:
+            socket.getaddrinfo = vrai
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))                   # rien n'est envoyé : donne l'adresse de cette machine
+            ici = s.getsockname()[0]
+        except OSError:
+            ici = ""
+    check(not ici or ici.startswith("127.") or nomme(ici) == moi, "nom du réseau : donné s'il mène à cette machine", ici)
+    check(nomme("192.0.2.77") == nomme(None) == nomme("127.0.1.1") == "", "nom du réseau : pris par un autre appareil, inconnu ou local : pas donné")
+    D.lan_name = lambda: "essai.local"
+
     # ---- plugin en marche ; instruments et page d'AudioPiXx simulés
     D.Link.PING, D.Link.LOST = 0.3, 1.2
     got = {k: [] for k in d.INSTR}
@@ -237,6 +260,8 @@ def etat_allume(tree):
     check(Client(port, ws=False, path="/", extra=["Sec-Fetch-Site: cross-site"]).head.count(b"200") == 1, "arrivée depuis la page HTTP : servie")
     check(Client(port, auth=None).code == 401, "sans mot de passe : refusé")
     check(Client(port, auth=None, ws=False, path="/api/state").code == 401, "sans mot de passe : état refusé")
+    check(Client(port, origin="https://ailleurs.example", host="essai.local").code == 403, "page ouverte par son nom, autre origine : refusée")
+    check(until(lambda: d.state_json()["far"]["name"] == "essai.local"), "état : nom du réseau donné à la page", d.state_json()["far"])
     check(Client(port, origin="https://ailleurs.example").code == 403, "autre origine : refusée")
     check(Client(port, origin=f"http://127.0.0.1:{port}").code == 403, "origine en HTTP : refusée")
     check(Client(port, ws=False, path="/ws").code == 403, "sans demande de WebSocket : refusé")
@@ -254,6 +279,11 @@ def etat_allume(tree):
         c = Client(port, **k)
         c.want = base64.b64encode(hashlib.sha1((c.key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest())
         return c if c.code == 101 and c.want in c.head and until(lambda: d.MIDI.fd is not None and d.MIDI.next is None) else None
+
+    c = join(host="essai.local", link="keep-alive, Upgrade", extra=["Sec-WebSocket-Extensions: permessage-deflate"])
+    check(c and b"xtensions" not in c.head, "page ouverte par son nom, demande comme celle de Firefox : acceptée")
+    c.s.close()
+    until(lambda: d.S["device"] is None)
 
     def note(c, on, n=60):
         c.send(bytes([0x90 if on else 0x80, n, 100 if on else 0]))

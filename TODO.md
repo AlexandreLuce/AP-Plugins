@@ -115,6 +115,13 @@ livraison.
   - cause probable, lue dans `web/page/ecoute.js` et pas mesurée : la réserve de son de l'écoute ; la mesurer d'abord
   - risque : de petites coupures si le Wi-Fi est mauvais
 
+- [ ] **37. Surface MIDI dans Firefox** (2027-01-01 ; `midi` 2.12.0) : le contrôleur branché sur un PC se joue aussi depuis Firefox. Firefox
+  refuse le MIDI à une page ouverte par une adresse IP : la page s'ouvre par le nom du Pi, s'il existe, et dit quoi accepter. Essayé dans
+  Firefox 162 sur ce PC, ports MIDI simulés ; Chrome et Edge inchangés
+  - reste : essai sur un Pi avec le vrai clavier, approbation
+  - à décider : un nom donne d'abord une adresse IPv6, où ni les plugins ni les pages des projets n'écoutent ; Firefox échoue alors
+    parfois (1 fois sur 12 en simulation), et réussit en réessayant
+
 ### Fait
 
 - [x] **36. Clavier MIDI branché sur un PC ou une tablette** (2026-12-31 ; `midi` 2.10.0) : page du plugin en HTTPS, « Jouer avec », dessin du
