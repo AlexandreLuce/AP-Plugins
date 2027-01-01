@@ -129,5 +129,12 @@
  "Sous-marine": "U-Boot",
  "Caoutchouc": "Gummi",
  "associer": "zuweisen",
- "tourner…": "drehen…"
+ "tourner…": "drehen…",
+ "Synchro": "Sync",
+ "Même tempo que les autres instruments synchronisés, et départ au début de leur mesure": "Gleiches Tempo wie die anderen synchronisierten Instrumente, Start am Anfang ihres Taktes",
+ "Synchro coupée": "Sync aus",
+ "Synchro : avec les autres instruments": "Sync: mit den anderen Instrumenten",
+ "Synchro : aucun autre instrument pour l'instant": "Sync: noch kein anderes Instrument",
+ "Oui": "Ja",
+ "Non": "Nein"
 }

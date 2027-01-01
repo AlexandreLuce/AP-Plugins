@@ -152,5 +152,10 @@
  "Prêt": "Bereit",
  "Joue": "Spielt",
  "Moteur audio à mettre à jour : il attend un plugin plus ancien": "Audio-Engine aktualisieren: Sie erwartet ein älteres Plugin",
- "Plugin à mettre à jour : le moteur audio en attend un plus récent": "Plugin aktualisieren: Die Audio-Engine erwartet ein neueres"
+ "Plugin à mettre à jour : le moteur audio en attend un plus récent": "Plugin aktualisieren: Die Audio-Engine erwartet ein neueres",
+ "Synchro": "Sync",
+ "Même tempo que les autres instruments synchronisés, et départ au début de leur mesure": "Gleiches Tempo wie die anderen synchronisierten Instrumente, Start am Anfang ihres Taktes",
+ "Synchro coupée": "Sync aus",
+ "Synchro : avec les autres instruments": "Sync: mit den anderen Instrumenten",
+ "Synchro : aucun autre instrument pour l'instant": "Sync: noch kein anderes Instrument"
 }

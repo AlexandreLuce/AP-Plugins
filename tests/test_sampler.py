@@ -461,7 +461,7 @@ def main():
         exec("py.update(" + re.search(rf"^{name} = (\{{.*?\}})\n(?=[A-Z#])", src, re.S | re.M)[1] + ")", {"py": py, "FRAMES": 4 << 20})
     ui = {k: tuple(map(float, v)) for k, *v in re.findall(r'\b(\w+): \["[^"]*", "[^"]*", ([-\d.]+), ([-\d.]+), ([\d.]+), ([-\d.]+)', js)}
     want = {k: tuple(map(float, v)) for k, v in py.items()}
-    check(ui == want and len(want) == 14, "bornes, pas et valeurs de départ : main.py et panneau.js", [k for k in want if ui.get(k) != want[k]])
+    check(ui == want and len(want) == 15, "bornes, pas et valeurs de départ : main.py et panneau.js", [k for k in want if ui.get(k) != want[k]])
     c = {k: int(v, 16) if v.startswith("0x") else float(v) for k, v in re.findall(r"#define SMP_(\w+) +(0x[0-9A-F]+|[\d.]+)[uf]*\b", h)}
     consts = {k: int(re.search(rf"\b{k}\b[^=\n]*= .*?(0x[0-9A-F]+)", src)[1], 16) for k in ("MAGIC", "SONG_MAGIC")}
     check((c["TEMPO_LO"], c["TEMPO_HI"], c["PADS"], c["EVENTS"], c["TICKS"] * 16, c["LEN_MAX"]) == (*want["tempo"][:2], 64, 512, 384, 1536), "bornes : main.py et sampler.h", c)

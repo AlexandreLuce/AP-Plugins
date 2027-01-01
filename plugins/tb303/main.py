@@ -7,7 +7,8 @@ les réglages en cours sont écrits d'un bloc dans RUN_DIR/voice, que le moteur 
 pendant 2 s, il se tait.
 
 Horloge, la même pour les plugins à séquenceur : un repère (start, pas, tempo), « ce pas tombe à cet instant », écrit un peu
-d'avance. Changer le tempo pose un nouveau repère sur un pas à venir : deux instruments au même repère restent calés.
+d'avance. Changer le tempo pose un nouveau repère sur un pas à venir. Synchro (réglage « sync ») : les instruments qui l'ont en
+service partagent leur tempo et leur mesure (ap.Tempo) ; un motif part alors au début de la mesure des autres.
 
 Un périphérique MIDI n'a qu'un lecteur à la fois : si le plugin « Surface de contrôle MIDI » tourne, c'est lui qui tient le
 clavier, et il transmet ici les touches, le joystick et les changements de programme. Sinon ce plugin le lit lui-même.
@@ -16,6 +17,7 @@ Changement de programme (Program Change) reçu : 1 à 16, motif ; 17 à 24, pré
 RUN_DIR/keys.sock (Unix, datagrammes) reçoit du plugin MIDI et de la page web d'AudioPiXx :
     m + octets MIDI          message du clavier
     j + JSON                 commande de la page (voir command())
+    h                        le tempo commun a changé (voir ap.Tempo)
 RUN_DIR/state.json : l'état complet, pour la carte de la console et le plugin MIDI.
 """
 import gc, glob, json, math, os, random, re, select, socket, struct, threading, time, zlib
@@ -43,6 +45,7 @@ PARAMS = {
     # séquenceur et clavier
     "tempo": (40, 240, "lin", .5, 128), "trans": (-24, 24, "lin", 1, 0),
     "kb": (0, 1, "lin", 1, 1), "oct": (-3, 3, "lin", 1, -1), "force": (1, 127, "lin", 1, 105),
+    "sync": (0, 1, "lin", 1, 0),                         # tempo et mesure communs avec les autres instruments
 }
 ENGINE = list(PARAMS)[:11]
 PATCH = ("wave", "cut", "res", "env", "decay", "acc", "drive", "slide")        # dans un préréglage de son ; le reste ne bouge pas
@@ -239,7 +242,12 @@ def position(now):
 
 def start():
     with LOCK:
-        CLOCK.update(run=1, ref=(time.monotonic_ns() + LEAD, 0, V["tempo"]), next=None, eng=None)
+        now = time.monotonic_ns()
+        at = now + LEAD
+        if V["sync"]:
+            at, bpm = SYNC.start(V["tempo"], now)
+            V["tempo"] = clean("tempo", bpm)
+        CLOCK.update(run=1, ref=(at, 0, V["tempo"]), next=None, eng=None)
         VOICE_OUT.write()
         CHANGED.set()
 
@@ -247,6 +255,7 @@ def start():
 def stop():
     with LOCK:
         CLOCK.update(run=0, next=None, eng=None)
+        SYNC.stop()
         VOICE_OUT.write()
         CHANGED.set()
 
@@ -270,6 +279,41 @@ def retime():
             CLOCK["next"] = (now + round((k - p) / rate(ref)), k, t)
         VOICE_OUT.write()
         return True
+
+
+def move(at, pas, bpm):
+    """Tempo commun changé, ici ou sur un autre instrument : le repère de tous."""
+    V["tempo"] = clean("tempo", bpm)
+    touched()
+    if CLOCK["run"]:
+        now = time.monotonic_ns()
+        position(now)
+        CLOCK["next" if now >= CLOCK["ref"][0] else "ref"] = (at, pas, V["tempo"])
+
+
+def jump(at, bpm):
+    """Mesure des autres instruments : le motif reprend au pas 1 à cet instant. Renvoie le pas donné à cet instant, assez loin pour
+    que le moteur y voie un autre départ (tb3_run)."""
+    now, n = time.monotonic_ns(), PATS[S["pat"] - 1]["len"]
+    p = max(0, position(now) + max(0, at - now) * rate(CLOCK["ref"]), CLOCK["next"][1] if CLOCK["next"] else 0)
+    k = (math.floor(p / n) + 3) * n
+    V["tempo"] = clean("tempo", bpm)
+    CLOCK["next"] = (at, k, V["tempo"])
+    touched()
+    return k
+
+
+def clock(now):
+    """Pour SYNC.join : repère, position relevée, début du motif."""
+    if not CLOCK["run"]:
+        return None
+    pos, n, e = position(now), PATS[S["pat"] - 1]["len"], CLOCK["eng"]
+    at, pas, _ = CLOCK["next"] or CLOCK["ref"]
+    first = int(e[4]) if e and e[1] >= 0 else 0
+    return at, pas, None if CLOCK["next"] or now < at else (now, pos), first + math.floor(max(0, pos - first) / n) * n
+
+
+SYNC = ap.Tempo(move, jump)
 
 
 def pacer():
@@ -387,6 +431,16 @@ def web_keys(who, notes, vel):
 
 
 # ------------------------------------------------------------------ commandes : page, console, plugin MIDI
+def link(on):
+    """Synchro mise ou coupée."""
+    now = time.monotonic_ns()
+    if on:
+        SYNC.join(V["tempo"], now, clock(now))
+    else:
+        SYNC.leave()
+    S["last"] = "Synchro coupée" if not on else "Synchro : avec les autres instruments" if SYNC.others else "Synchro : aucun autre instrument pour l'instant"
+
+
 def put(patch):
     with LOCK:
         new = {k: clean(k, v) for k, v in patch.items()}
@@ -394,8 +448,13 @@ def put(patch):
             return
         V.update(new)
         current()
+        if "sync" in new:
+            link(new["sync"])
         if "tempo" in new:
-            RETIME.set()
+            if V["sync"]:                                # pour tous les instruments : move() donne le repère
+                V["tempo"] = clean("tempo", SYNC.set(V["tempo"], time.monotonic_ns()))
+            else:
+                RETIME.set()
         VOICE_OUT.write()
         touched()
 
@@ -490,7 +549,7 @@ def command(d):
         release()
         S["last"] = "Tout arrêté"
     if d.get("reset"):
-        put({k: DEFAULT[k] for k in PARAMS if k not in ("level", "tempo")})
+        put({k: DEFAULT[k] for k in PARAMS if k not in ("level", "tempo", "sync")})
         S["last"] = "Réglages par défaut"
     if d.get("factory"):
         with LOCK:
@@ -674,6 +733,18 @@ def datagram(buf):
             midi(ev, direct=False)
     elif buf[:1] == b"j":
         command(json.loads(buf[1:]))
+    elif buf == b"h":
+        together()
+
+
+def together():
+    """Ce que les autres instruments calés ont changé."""
+    with LOCK:
+        if V["sync"]:
+            was = CLOCK["ref"], CLOCK["next"], V["tempo"]
+            SYNC.follow(time.monotonic_ns())
+            if was != (CLOCK["ref"], CLOCK["next"], V["tempo"]):
+                VOICE_OUT.write()
 
 
 def listener():
@@ -728,6 +799,14 @@ def listen():
     if isinstance(x, list) and len(x) == 5 and all(number(v) for v in x):
         with LOCK:
             CLOCK["eng"] = x if CLOCK["run"] else None
+            position(time.monotonic_ns())                # repère atteint : il n'attend plus
+            if CLOCK["run"] and not CLOCK["next"] and x[1] >= 0 and CLOCK["ref"][0] <= x[3] \
+                    and abs(x[1] - CLOCK["ref"][1] - (x[3] - CLOCK["ref"][0]) * rate(CLOCK["ref"])) < 2:
+                SYNC.mark(x[3], x[1])
+                n = PATS[S["pat"] - 1]["len"]
+                if V["sync"] and x[2] == S["pat"] and 16 % n == 0 and (x[4] + SYNC.base) % n:
+                    SYNC.again(time.monotonic_ns())      # suivait un motif d'une autre longueur : remis sur la mesure des autres
+                    VOICE_OUT.write()
 
 
 def keyboard():
@@ -780,6 +859,7 @@ def beat():
         if CLOCK["run"]:
             listen()
             CHANGED.set()
+        together()
         VOICE_OUT.write()
         if S["dirty"] and now - S["dirty"] > 5:
             save()
@@ -870,6 +950,9 @@ def serve():
 
 def main():
     load()
+    with LOCK:
+        if V["sync"]:
+            SYNC.join(V["tempo"], time.monotonic_ns())
     VOICE_OUT.write()
     ap.log(f"Basse acid : clavier {DEVICE}, canal {CHANNEL}, page sur le port {WEB_PORT}")
     gc.collect()
@@ -903,6 +986,7 @@ def main():
     finally:
         CLOCK["run"] = 0
         with LOCK:
+            SYNC.leave()
             STACK.clear()
             sound()
         if S["dirty"]:

@@ -63,8 +63,9 @@ livraison.
 
 ### À décider
 
-- [ ] **26. Départ calé de la TB-303 et de la TR-808** (à décider par l'utilisateur) : aujourd'hui, chacune part à son propre instant et à
-  son propre tempo. Il manque de quoi partager le repère et le tempo ; les moteurs savent déjà compter à partir d'un repère commun
+- [ ] **26. Synchro des instruments** (demandée par l'utilisateur le 2027-01-01) : bouton « Synchro » de la basse, de la boîte à rythmes et
+  du sampler, même tempo et même mesure (`ap.Tempo`, kit 1.8.0, aucun moteur changé). Écrite et essayée sans Pi
+  (`tests/test_synchro.py`) ; restent l'essai sur un Pi et l'approbation
 - [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
 
 ### À essayer sur un Pi
