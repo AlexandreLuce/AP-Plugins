@@ -68,6 +68,7 @@ python tests/test_apx.py && python tests/test_coeur.py    # essais de l'outil lu
 python tests/test_synth.py && python tests/test_mpk.py    # le synthé et sa liaison avec la surface MIDI ; programmes du premier MPK mini, 2010 (simulé)
 python tests/test_tb303.py                                # la basse acid : motifs, horloge, clavier, liaison avec la surface MIDI
 python tests/test_tr808.py                                # la boîte à rythmes 808 : programmes, motifs, séquenceur, MIDI, page
+python tests/test_sampler.py                              # le sampler : kit d'usine, pads, enregistrement, découpe, MIDI, page
 python tests/essai_croise.py ../AudioPiTx ../AudioPiRx    # les plugins dans une copie des deux projets, avec leurs contrôles
 python tools/apx.py contrat ../AudioPiTx                  # relever un contrat, quand le projet change ce qu'il offre
 ```
@@ -134,6 +135,7 @@ De même pour AudioPiRx, avec `AudioPiRx.patch` et `web/audiopirx_update.py`.
 | `synth` Synthé analogique | ✓ | ✓ | textes ; le son est fabriqué par le moteur du projet, avec `synth.h` |
 | `tb303` Basse acid (esprit TB-303) | essai | essai | textes ; le son et le séquenceur sont calculés par le moteur du projet, avec `tb303.h` |
 | `tr808` Boîte à rythmes 808 | essai | essai | textes ; le son est fabriqué par le moteur du projet, avec `tr808.h` |
+| `sampler` Sampler (esprit MPC1000) | essai | essai | textes ; le son et le séquenceur sont calculés par le moteur du projet, avec `sampler.h` |
 | `wled` WLED Audio Sync | ✓ | ✓ | textes |
 | `bluetooth` Émetteur Bluetooth | ✓ | | |
 | `discord` Discord | ✓ | | à essayer sur le récepteur |

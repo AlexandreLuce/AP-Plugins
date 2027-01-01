@@ -31,6 +31,9 @@ MOTEUR = re.compile(r"\b(printf|fprintf|puts|fopen|fwrite|system|popen|fork|exec
                     r"|malloc|calloc|realloc|free|exit|abort|write|unlink|kill|sched_\w+|rand)\s*\(")
 # Par plugin, au repos sur le banc avec du son. Un Pi 2 est environ dix fois plus lent que le PC où ces limites ont été réglées.
 LIMITES = {"processeur": 8.0, "memoire": 120.0, "requetes": 12.0}
+# Au repos : un plugin qui se prépare à son premier démarrage (sons du kit du sampler) a ce temps, en secondes, pour se calmer ; passé ce
+# délai, il est mesuré tel qu'il est. Ce qu'il a pris est noté. Accord de l'utilisateur, 2027-01-01.
+PREPARATION = 45.0
 UNITES = {"processeur": "% d'un cœur de ce PC", "memoire": "Mo", "requetes": "requêtes/s à la page"}
 
 
@@ -134,17 +137,35 @@ def releve(page):
     return out
 
 
-def mesurer(page, duree=8.0):
-    """{plugin : (défauts, mesures)} ; None pour un plugin qui ne peut pas tourner ici."""
+def preparation(la, patience):
+    """Attend que le processeur de chacun soit sous la limite. {plugin : (secondes, % au plus)} de ceux qu'il a fallu attendre."""
+    out, t0, pas = {}, time.monotonic(), min(3.0, patience)
+    while time.monotonic() - t0 < patience:
+        u, t = {p: usage(q.proc)[0] for p, q in la.items() if q.proc.poll() is None}, time.monotonic()
+        time.sleep(pas)
+        dt = time.monotonic() - t
+        pris = {p: 100 * (usage(la[p].proc)[0] - s) / dt for p, s in u.items() if la[p].proc.poll() is None}
+        hauts = {p: v for p, v in pris.items() if v > LIMITES["processeur"]}
+        if not hauts:
+            break
+        for p, v in hauts.items():
+            out[p] = (round(time.monotonic() - t0), round(max(v, out.get(p, (0, 0))[1]), 1))
+    return out
+
+
+def mesurer(page, duree=8.0, patience=PREPARATION):
+    """{plugin : (défauts, mesures)} ; None pour un plugin qui ne peut pas tourner ici. Ce qui touche aux autres est surveillé dès la
+    préparation."""
     fin = time.monotonic() + 25
     vivants = lambda: {p: q for p, q in page.plugins.items() if q.proc.poll() is None}                    # noqa: E731
     while time.monotonic() < fin and any(not q.statut() for q in vivants().values()):
         time.sleep(0.2)
     time.sleep(2)                           # fin des démarrages
     la, avant, eq, zones = vivants(), releve(page), dict(page.eq), dict(page.zones)
+    prep = preparation(la, patience)
     with page.verrou:
         page.appels.clear()
-    u0, t0 = {p: usage(q.proc) for p, q in la.items()}, time.monotonic()
+    u0, t0 = {p: usage(q.proc) for p, q in la.items() if q.proc.poll() is None}, time.monotonic()
     time.sleep(duree)
     dt = time.monotonic() - t0
     out, communs = {}, []
@@ -165,6 +186,8 @@ def mesurer(page, duree=8.0):
         s, mo = usage(q.proc)
         ecrits = page.ecrits.get(pid, [])
         v = {"processeur": round(100 * (s - u0[pid][0]) / dt, 1), "memoire": round(mo, 1), "requetes": round(page.appels.get(pid, 0) / dt, 1)}
+        if pid in prep:
+            v["preparation"] = "{} s, {} % au plus".format(*prep[pid])
         bad = [f"{k} : {v[k]} {UNITES[k]}, limite {LIMITES[k]:g}" for k in LIMITES if v[k] > LIMITES[k]]
         if ecrits:
             bad.append(f"écrit des réglages du cœur au démarrage ou au repos : {', '.join(ecrits[:6])}")
@@ -242,6 +265,7 @@ def examiner(hotes, voulus=(), dire=print):
         for (hh, pid), (bad, v) in out.items():
             if hh == h:
                 m = "pas mesurable sur ce PC" if v is None else f"{v.get('processeur')} %, {v.get('memoire')} Mo, {v.get('requetes')} req/s" if v else ""
+                m += f" ; préparation : {v['preparation']}" if v and v.get("preparation") else ""
                 m += f" ; {v['epreuve']}" if v and v.get("epreuve") else ""
                 dire(f"{'REFUS' if bad else 'ok':6}{pid:16}{m}")
                 for x in bad:

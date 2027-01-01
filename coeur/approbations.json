@@ -179,27 +179,27 @@
  },
  "midi": {
   "tx": {
-   "version": "2.10.0",
-   "empreinte": "587ab2558e05385f076c6410cfe6e7de9f3cb29344dc2dd2efe79d5eb4e5c18c",
-   "date": "2026-12-31",
-   "motif": "Tout le changement (midi 2.9.1 à 2.10.0) relu par la session du cœur, qui ne l'a pas écrit : clavier branché sur un PC ou une tablette, « Jouer avec », dessin du MPK mini, modèle reconnu par son identité, écriture refusée dans tout autre modèle que le premier MPK mini (2010). Ce contenu exact essayé sur le Pi 3 d'AudioPiTx le 2026-12-31, joué par l'utilisateur avec son clavier depuis son PC (« midi ok ») : une minute mesurée en jeu, 0 coupure, moteur 22 % en moyenne ; pire période audio pas mesurée. Pas essayé : vrai mk2, note tenue pendant une coupure avec le vrai clavier (bonne avec un client simulé), liaison ouverte après un changement de mot de passe, Chrome et Android. L'utilisateur sent un retard en jouant : cause pas encore trouvée.",
+   "version": "2.11.0",
+   "empreinte": "d919409c86020ee1fb5f43a114f665814db3a95880de4740fabf97b25b1e4e00",
+   "date": "2027-01-01",
+   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
    "mesures": {
-    "processeur": 0.2,
-    "memoire": 35.4,
+    "processeur": 2.0,
+    "memoire": 35.7,
     "requetes": 0.5,
-    "epreuve": "2469 commandes sur 16083 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "epreuve": "2495 commandes sur 16311 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   },
   "rx": {
-   "version": "2.10.0",
-   "empreinte": "23473602bd184b8b98786bb4524e2a52add8b105af7a9b5483fabc8ae2627a95",
-   "date": "2026-12-31",
-   "motif": "Tout le changement (midi 2.9.1 à 2.10.0) relu par la session du cœur, qui ne l'a pas écrit : clavier branché sur un PC ou une tablette, « Jouer avec », dessin du MPK mini, modèle reconnu par son identité, écriture refusée dans tout autre modèle que le premier MPK mini (2010). Pas encore essayé sur le Pi d'AudioPiRx ; essayé sur celui d'AudioPiTx le 2026-12-31, joué par l'utilisateur, 0 coupure ; essais croisés d'AudioPiRx bons. Pas essayé : vrai mk2, note tenue pendant une coupure avec le vrai clavier (bonne avec un client simulé), liaison ouverte après un changement de mot de passe, Chrome et Android. L'utilisateur sent un retard en jouant : cause pas encore trouvée.",
+   "version": "2.11.0",
+   "empreinte": "7441a23a2ce337427992c443657335ff5a3449b09a42ad83e09d4ab1423175b5",
+   "date": "2027-01-01",
+   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
    "mesures": {
-    "processeur": 0.6,
-    "memoire": 36.2,
+    "processeur": 1.0,
+    "memoire": 36.4,
     "requetes": 0.5,
-    "epreuve": "1248 commandes sur 19665 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
+    "epreuve": "2309 commandes sur 19917 ; mapping.json jamais enregistré : abîmé en entier seulement ; mpk-sauvegarde.json jamais enregistré : abîmé en entier seulement"
    }
   }
  },
@@ -263,6 +263,33 @@
     "processeur": 0.2,
     "memoire": 25.9,
     "requetes": 0.0
+   }
+  }
+ },
+ "sampler": {
+  "tx": {
+   "version": "1.0.0",
+   "empreinte": "9f31aa398f771379e76c022090c5a2d8768d23fad4f03f930548653a82c4e223",
+   "date": "2027-01-01",
+   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "mesures": {
+    "processeur": 0.8,
+    "memoire": 36.7,
+    "requetes": 0.0,
+    "preparation": "9 s, 39.6 % au plus",
+    "epreuve": "4809 commandes"
+   }
+  },
+  "rx": {
+   "version": "1.0.0",
+   "empreinte": "4c93f1ea714a4e158e2e588bb91c774098083bd989bdbd0d036bd0d659173c21",
+   "date": "2027-01-01",
+   "motif": "Relu en entier par la session du cœur : sampler, moteurs des deux projets, cartes des consoles, midi 2.11.0. Essayé sur les deux Pi 3 (64 bits) le 2027-01-01 pendant trois heures, autres plugins intacts. Pi d'AudioPiRx : sampler joué par l'utilisateur, trois flux mélangés et des effets, deux coupures de cause inconnue ; 0 coupure à l'essai contrôlé du 2026-12-31 (16 voix). Pi d'AudioPiTx : 0 coupure, MPK mini joué à distance (synthé) ; charge du sampler en jeu pas mesurée. Pas essayé : moteur entier en 32 bits, Pi 2, plusieurs zones",
+   "mesures": {
+    "processeur": 0.8,
+    "memoire": 34.7,
+    "requetes": 0.0,
+    "epreuve": "4734 commandes"
    }
   }
  },
