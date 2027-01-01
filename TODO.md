@@ -66,6 +66,9 @@ livraison.
 - [ ] **26. Synchro des instruments** (demandée par l'utilisateur le 2027-01-01) : bouton « Synchro » de la basse, de la boîte à rythmes et
   du sampler, même tempo et même mesure (`ap.Tempo`, kit 1.8.0, aucun moteur changé). Écrite et essayée sans Pi
   (`tests/test_synchro.py`) ; restent l'essai sur un Pi et l'approbation
+- [ ] **Boîte à rythmes et basse renommées Beat88 et Bass33** (demandé par l'utilisateur le 2027-01-01) : identifiants `beat88` et `bass33`, surface
+  MIDI 2.13.0, même branche `plugin/synchro` dans les trois dépôts. La page web remplace les anciens au démarrage, réglages et motifs gardés.
+  À installer ensemble : moteur, page, midi, sampler et les deux instruments ; restent l'essai de ce passage sur un Pi et l'approbation
 - [ ] **27. Programme « acid » du MPK mini depuis le pad B6** des programmes Synthé et Sirène (à décider par l'utilisateur)
 
 ### À essayer sur un Pi
