@@ -8,7 +8,7 @@ qui lit une trame de 20 ms toutes les 20 ms. Les horloges de la carte son et du 
 absorbe l'écart et se recale (une coupure brève) quand il est trop plein ou vide, au plus toutes les dizaines
 de minutes.
 """
-import asyncio, audioop, logging, os, re, shutil, signal, subprocess, threading, time
+import asyncio, audioop, inspect, logging, os, re, shutil, signal, subprocess, threading, time
 
 import discord
 
@@ -22,6 +22,8 @@ SILENCE_LEAVE = ap.setting("SILENCE_LEAVE", 120.0, float)
 PAUSE_SILENT = ap.setting("PAUSE_SILENT", True, bool)
 BITRATE = ap.setting("BITRATE", 0, int)
 COMPLEXITY = max(0, min(10, ap.setting("COMPLEXITY", 10, int)))
+ZONE_SETTING = (ap.setting("ZONE", "1") or "").strip()
+ZONE_API = "zone" in inspect.signature(ap.Audio).parameters
 
 PAUSE_AFTER = 2.0                   # s sous le seuil avant de se taire
 KICK_WAIT = 60.0                    # s avant de revenir si quelqu'un a sorti le bot du salon
@@ -193,6 +195,51 @@ class Stream(discord.AudioSource):
 
 
 STREAM = Stream()
+ZONE = None
+
+
+def zone_choices(level):
+    """Zones actives du récepteur ; l'émetteur ne propose que son flux unique."""
+    zones = level.get("zones") if isinstance(level, dict) else None
+    active = []
+    if isinstance(zones, list):
+        for i, item in enumerate(zones, 1):
+            if isinstance(item, dict) and item.get("on"):
+                number = item.get("zone", i)
+                if isinstance(number, int) and not isinstance(number, bool) and 1 <= number <= 4:
+                    active.append(number)
+    return [[str(n), f"Zone {n}"] for n in (active or [1])]
+
+
+def zone_level(level, zone):
+    zones = level.get("zones") if isinstance(level, dict) else None
+    if isinstance(zones, list):
+        return next((entry for entry in zones if isinstance(entry, dict) and entry.get("zone") == zone), None)
+    return None
+
+
+def signal_peak(level, zone):
+    if not ZONE_API:
+        return ap.peak_db(level)
+    entry = zone_level(level, zone)
+    if entry and entry.get("on"):
+        peak = entry.get("peak_out")
+        if isinstance(peak, (int, float)):
+            return peak
+    return -120.0
+
+
+def audio_options(zone):
+    options = {"bits": 32, "timeout": 0.5}
+    if ZONE_API:
+        options["zone"] = zone
+    return options
+
+
+def selected_zone():
+    if not re.fullmatch(r"[1-4]", ZONE_SETTING):
+        return None
+    return int(ZONE_SETTING)
 
 
 def audio_loop():
@@ -202,7 +249,7 @@ def audio_loop():
         if not STREAM.active:
             ap.stopping.wait(0.1)
             continue
-        with ap.Audio(bits=32, timeout=0.5) as audio:
+        with ap.Audio(**audio_options(ZONE)) as audio:
             while STREAM.active and not ap.stopping.is_set():
                 pkt = audio.read()
                 if pkt is not None:
@@ -299,7 +346,8 @@ async def control(client):
         await asyncio.sleep(0.05 if client.voice_clients else 0.25)
         try:
             now = time.monotonic()
-            db = ap.peak_db()
+            level = ap.level()
+            db = signal_peak(level, ZONE)
             if db >= THRESHOLD:
                 c.last_loud = now
             quiet_for = now - c.last_loud if c.last_loud is not None else float("inf")
@@ -351,7 +399,7 @@ async def control(client):
 
             if now - shown >= 1 or act:
                 shown = now
-                publish(client, vc, c, db)
+                publish(client, vc, c, db, level)
         except asyncio.CancelledError:
             raise
         except Exception as e:
@@ -376,18 +424,23 @@ def encryption(vc):
         return "inconnu"
 
 
-def publish(client, vc, c, db):
+def publish(client, vc, c, db, level):
     items = {}
-    lv = ap.level()
+    lv = level
     if lv is None:
-        items["Son reçu"] = "émetteur arrêté"
-    elif lv.get("stall"):
+        items["Son reçu"] = "moteur arrêté"
+    elif ZONE_API and not (zone_level(lv, ZONE) or {}).get("on"):
+        items["Son reçu"] = "zone inactive"
+    elif not ZONE_API and lv.get("stall"):
         items["Son reçu"] = "pas de signal I2S"
     else:
         try:
             items["Son reçu"] = f"{lv['rate'] / 1000:g} kHz · {lv['bits']} bits · {lv['ch']} canaux · {db:.0f} dBFS"
         except (KeyError, TypeError):
             items["Son reçu"] = f"{db:.0f} dBFS"
+    if ZONE is not None:
+        items["Zone"] = f"Zone {ZONE}"
+    choices = {"ZONE": zone_choices(lv)}
     if vc is not None and vc.channel is not None:
         ch = vc.channel
         items["Salon"] = f"{ch.name} ({ch.guild.name})"
@@ -404,19 +457,19 @@ def publish(client, vc, c, db):
     if c.note:
         items["Remarque"] = c.note
     if vc is not None and not vc.is_connected():
-        ap.status("Connexion au salon vocal…", None, **items)
+        ap.status("Connexion au salon vocal…", None, choices=choices, **items)
     elif vc is not None and vc.is_paused():
-        ap.status("Dans le salon · silence (bot muet)", True, **items)
+        ap.status("Dans le salon · silence (bot muet)", True, choices=choices, **items)
     elif vc is not None:
-        ap.status("Diffusion dans le salon", True, **items)
+        ap.status("Diffusion dans le salon", True, choices=choices, **items)
     elif c.error:
-        ap.status("Hors du salon", False, **items)
+        ap.status("Hors du salon", False, choices=choices, **items)
     elif MODE == "signal":
-        ap.status("Connecté à Discord · en attente du son", None, **items)
+        ap.status("Connecté à Discord · en attente du son", None, choices=choices, **items)
     elif MODE == "manual":
-        ap.status("Connecté à Discord · hors du salon (bouton « Rejoindre »)", None, **items)
+        ap.status("Connecté à Discord · hors du salon (bouton « Rejoindre »)", None, choices=choices, **items)
     else:
-        ap.status("Connecté à Discord", None, **items)
+        ap.status("Connecté à Discord", None, choices=choices, **items)
 
 
 # ---------------------------------------------------------------- démarrage
@@ -469,13 +522,20 @@ async def run():
 def wait_forever(text):
     """Réglage ou installation incomplète : l'afficher jusqu'à l'arrêt (redémarrage après « Appliquer »)."""
     ap.log(text)
-    ap.status(text, False)
-    while not ap.stopping.wait(10):
-        ap.status(text, False)
+    while True:
+        ap.status(text, False, choices={"ZONE": zone_choices(ap.level())})
+        if ap.stopping.wait(10):
+            break
 
 
 def main():
     logging.basicConfig(level=logging.WARNING, format="%(name)s : %(message)s")
+    global ZONE
+    ZONE = selected_zone()
+    if ZONE is None:
+        return wait_forever("Zone invalide : choisir une zone de 1 à 4")
+    if ZONE != 1 and not ZONE_API:
+        return wait_forever("Cette version de l'API du récepteur ne permet pas de choisir une zone")
     if not discord.opus.is_loaded():
         for name in ("libopus.so.0", "opus"):
             try:
@@ -493,7 +553,7 @@ def main():
         return wait_forever("Jeton du bot à saisir dans les réglages")
     if CHANNEL_ID is None:
         return wait_forever("Identifiant du salon vocal à saisir dans les réglages")
-    ap.log(f"Salon {CHANNEL_ID}, mode {MODE}, seuil {THRESHOLD:g} dBFS, Opus "
+    ap.log(f"Zone {ZONE}, salon {CHANNEL_ID}, mode {MODE}, seuil {THRESHOLD:g} dBFS, Opus "
            f"{BITRATE or 'débit du salon'}{' kbit/s' if BITRATE else ''}, complexité {COMPLEXITY}")
     threading.Thread(target=audio_loop, daemon=True).start()
     asyncio.run(run())

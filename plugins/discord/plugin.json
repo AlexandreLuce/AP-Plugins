@@ -1,10 +1,10 @@
 {
   "id": "discord",
   "name": "Discord",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "AudioPiXx",
   "category": "stream",
-  "description": "Diffuse l'entrée ligne (après l'égaliseur) dans un salon vocal Discord, par un bot : en permanence, quand le son arrive, ou à la demande. Le bot se tait pendant les silences.",
+  "description": "Diffuse le son de l'émetteur ou d'une zone choisie du récepteur dans un salon vocal Discord, par un bot : en permanence, quand le son arrive, ou à la demande. Le bot se tait pendant les silences.",
   "exec": ["python3", "main.py"],
   "apt": ["libopus0", "ffmpeg"],
   "settings": [
@@ -12,6 +12,8 @@
      "help": "Portail des développeurs Discord → votre application → Bot → Reset Token (voir le README)"},
     {"key": "CHANNEL", "label": "Salon vocal (identifiant ou lien)", "type": "text", "required": true,
      "help": "Clic droit sur le salon → Copier l'identifiant (mode développeur), ou son lien https://discord.com/channels/…"},
+    {"key": "ZONE", "label": "Zone du récepteur", "type": "text", "default": "1", "choices": true,
+     "help": "Zone dont le son est diffusé (1 à 4). Sans liste de zones, saisir son numéro. L'émetteur utilise uniquement le flux 1."},
     {"key": "MODE", "label": "Présence dans le salon", "type": "select", "default": "always",
      "options": [["always", "En permanence"], ["signal", "Quand le son arrive (quitte après un silence)"],
                  ["manual", "À la demande (boutons ci-dessous)"]]},

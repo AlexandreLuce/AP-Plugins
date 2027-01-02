@@ -115,6 +115,8 @@ def _settings(raw):
         if spec["type"] in ("text", "password", "url"):
             spec["maxlength"] = min(1000, max(1, int(_num(s.get("maxlength", 500 if spec["type"] == "url" else 200),
                                                           f"« maxlength » de {key}"))))
+        if spec["type"] == "text" and s.get("choices") is True:
+            spec["choices"] = True
         if spec["type"] == "select":
             opts = s.get("options")
             if not isinstance(opts, list) or not 1 <= len(opts) <= 50:
